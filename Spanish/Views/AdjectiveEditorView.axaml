@@ -3,7 +3,22 @@
              xmlns:vm="using:Spanish.ViewModels"
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.AdjectiveEditorView"
-             x:DataType="vm:AdjectiveEditorViewModel">
+             x:DataType="vm:AdjectiveEditorViewModel"
+             views:Narrow.Below="420">
+
+    <UserControl.Styles>
+        <!--
+        Three irregular-form boxes abreast leaves ~65px each in a phone-width editor, where the
+        captions ("masculine plural") overdraw their neighbours and the boxes overflow their cells.
+        Set from a style, because Columns on the element would outrank the narrow override.
+        -->
+        <Style Selector="views|AdjectiveEditorView UniformGrid#FormBoxes">
+            <Setter Property="Columns" Value="3" />
+        </Style>
+        <Style Selector="views|AdjectiveEditorView.narrow UniformGrid#FormBoxes">
+            <Setter Property="Columns" Value="1" />
+        </Style>
+    </UserControl.Styles>
 
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Classes="heading" Margin="0,0,0,16" />
@@ -11,7 +26,7 @@
                               IsVisible="{Binding HasExceptionNotes}" Margin="0,0,0,16" />
         <views:EditorFooter DockPanel.Dock="Bottom" />
 
-        <ScrollViewer>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="12" ColumnSpacing="16">
                 <TextBlock Grid.Row="0" Text="Spanish" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
@@ -31,21 +46,21 @@
 
                 <TextBlock Grid.Row="2" Text="Forms" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
-                    <UniformGrid Columns="3">
+                    <UniformGrid x:Name="FormBoxes">
                         <StackPanel Spacing="4" Margin="0,0,4,0">
                             <TextBox Text="{Binding Feminine}" PlaceholderText="{Binding Suggested.Feminine}"
                                      AutomationProperties.Name="Feminine singular" />
-                            <TextBlock Text="feminine" Classes="muted" />
+                            <TextBlock Text="feminine" Classes="muted" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Spacing="4" Margin="4,0">
                             <TextBox Text="{Binding MasculinePlural}" PlaceholderText="{Binding Suggested.MasculinePlural}"
                                      AutomationProperties.Name="Masculine plural" />
-                            <TextBlock Text="masculine plural" Classes="muted" />
+                            <TextBlock Text="masculine plural" Classes="muted" TextWrapping="Wrap" />
                         </StackPanel>
                         <StackPanel Spacing="4" Margin="4,0,0,0">
                             <TextBox Text="{Binding FemininePlural}" PlaceholderText="{Binding Suggested.FemininePlural}"
                                      AutomationProperties.Name="Feminine plural" />
-                            <TextBlock Text="feminine plural" Classes="muted" />
+                            <TextBlock Text="feminine plural" Classes="muted" TextWrapping="Wrap" />
                         </StackPanel>
                     </UniformGrid>
                     <TextBlock Text="Empty boxes use the regular form shown; type a form only for irregular adjectives." Classes="muted" TextWrapping="Wrap" />

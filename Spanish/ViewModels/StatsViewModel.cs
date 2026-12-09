@@ -23,26 +23,32 @@ public class StatsRowViewModel(StatsRow row, DateTime now)
     public string Word => Row.Word;
     public string Kind => DisplayNames.Singular(Row.Kind);
     public string Translation => Row.Translation;
-    public double OverallPercent => Math.Round((Row.OverallIndex ?? 0) * 100);
-    public string OverallText => Row.OverallIndex is null ? "new" : $"{OverallPercent:0}%";
+    // Computed once rather than on every binding evaluation: the row is immutable, and a
+    // virtualised list re-reads these each time a row scrolls back into view.
+    public double OverallPercent { get; } = Math.Round((row.OverallIndex ?? 0) * 100);
+    public string OverallText { get; } =
+        row.OverallIndex is null ? "new" : $"{Math.Round((row.OverallIndex ?? 0) * 100):0}%";
     public bool IsLow => Row.OverallIndex is < 0.5;
     public bool IsMedium => Row.OverallIndex is >= 0.5 and < 0.8;
     public bool IsHigh => Row.OverallIndex is >= 0.8;
 
-    public string Breakdown
-    {
-        get
-        {
-            var practiced = Row.Breakdown
-                .Select(b => b.Index is { } index ? $"{DisplayNames.Scenario(b.Type)} {Math.Round(index * 100):0}" : null)
-                .OfType<string>()
-                .ToList();
-            return practiced.Count == 0 ? "not practiced" : string.Join(" · ", practiced);
-        }
-    }
+    public string Breakdown { get; } = BuildBreakdown(row);
 
     public int Attempts => Row.Attempts;
     public string LastPracticedText => Relative(Row.LastPracticed, now);
+
+    /// <summary>Kind, attempts and recency on one line, for the phone card that has no columns.</summary>
+    public string Meta { get; } =
+        $"{DisplayNames.Singular(row.Kind)} · {row.Attempts} {(row.Attempts == 1 ? "attempt" : "attempts")} · {Relative(row.LastPracticed, now)}";
+
+    private static string BuildBreakdown(StatsRow row)
+    {
+        var practiced = row.Breakdown
+            .Select(b => b.Index is { } index ? $"{DisplayNames.Scenario(b.Type)} {Math.Round(index * 100):0}" : null)
+            .OfType<string>()
+            .ToList();
+        return practiced.Count == 0 ? "not practiced" : string.Join(" · ", practiced);
+    }
 
     public static string Relative(DateTime? at, DateTime now)
     {
@@ -105,8 +111,25 @@ public partial class StatsViewModel : ObservableObject, IPage
 
     public void OnActivated() => Refresh();
 
-    partial void OnSelectedKindChanged(Option<WordKind?> value) => FillRows();
-    partial void OnSelectedTopicChanged(Option<string?>? value) => FillRows();
+    // Guarded because Refresh reassigns SelectedTopic while rebuilding the filter list, which would
+    // otherwise fill all 822 rows twice on the first build - at the slowest moment of the app's life.
+    private bool _rebuildingFilters;
+
+    partial void OnSelectedKindChanged(Option<WordKind?> value)
+    {
+        if (!_rebuildingFilters)
+        {
+            FillRows();
+        }
+    }
+
+    partial void OnSelectedTopicChanged(Option<string?>? value)
+    {
+        if (!_rebuildingFilters)
+        {
+            FillRows();
+        }
+    }
 
     [RelayCommand]
     private void SortBy(StatsColumn column)
@@ -125,6 +148,7 @@ public partial class StatsViewModel : ObservableObject, IPage
 
     public void Refresh()
     {
+        _rebuildingFilters = true;
         var topic = SelectedTopic?.Value;
         TopicFilters.Clear();
         TopicFilters.Add(new Option<string?>(null, "All topics"));
@@ -133,6 +157,7 @@ public partial class StatsViewModel : ObservableObject, IPage
             TopicFilters.Add(new Option<string?>(t, t));
         }
         SelectedTopic = TopicFilters.FirstOrDefault(t => t.Value == topic) ?? TopicFilters[0];
+        _rebuildingFilters = false;
         FillRows();
     }
 

@@ -29,7 +29,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
-                            <Border Classes="chipLabel"><TextBlock Text="{Binding}" FontSize="12" /></Border>
+                            <Border Classes="chipLabel"><TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" /></Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

@@ -3,35 +3,83 @@
              xmlns:vm="using:Spanish.ViewModels"
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.LibraryView"
-             x:DataType="vm:LibraryViewModel">
+             x:DataType="vm:LibraryViewModel"
+             views:Narrow.Below="520"
+             Classes.canAdd="{Binding IsAddVisible}">
 
-    <Grid>
-        <TabControl SelectedIndex="{Binding SelectedTabIndex}" Padding="0" Margin="12,4,0,0">
-            <!-- Keeps the tab headers clear of the Add button; they wrap when the window is narrow. The reserve
-                 must cover the widest Add label ("Add preposition", about 130px) plus the button's 20px margin. -->
-            <TabControl.ItemsPanel>
-                <ItemsPanelTemplate><WrapPanel Margin="0,0,160,0" /></ItemsPanelTemplate>
-            </TabControl.ItemsPanel>
-            <TabItem Header="Nouns" FontSize="15">
-                <views:WordListView DataContext="{Binding Nouns}" />
-            </TabItem>
-            <TabItem Header="Verbs" FontSize="15">
-                <views:WordListView DataContext="{Binding Verbs}" />
-            </TabItem>
-            <TabItem Header="Adjectives" FontSize="15">
-                <views:WordListView DataContext="{Binding Adjectives}" />
-            </TabItem>
-            <TabItem Header="Prepositions" FontSize="15">
-                <views:WordListView DataContext="{Binding Prepositions}" />
-            </TabItem>
-            <TabItem Header="Numerals" FontSize="15">
-                <views:NumeralListView DataContext="{Binding Numerals}" />
-            </TabItem>
-            <TabItem Header="Topics" FontSize="15">
-                <views:TopicsView DataContext="{Binding Topics}" />
-            </TabItem>
-        </TabControl>
-        <Button Content="{Binding AddLabel}" Command="{Binding AddCommand}" IsVisible="{Binding IsAddVisible}"
-                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,20,0" />
-    </Grid>
+    <UserControl.Resources>
+        <!-- Keeps the tab headers clear of the Add button; they wrap when the window is narrow. The reserve
+             must cover the widest Add label ("Add preposition", about 130px) plus the button's 20px margin. -->
+        <ItemsPanelTemplate x:Key="TabsWithReserve">
+            <WrapPanel Margin="0,0,160,0" />
+        </ItemsPanelTemplate>
+        <!-- No reserve on a phone: the Add button moves to a bar at the bottom, so the headers get the
+             full width and fit in two rows instead of four. -->
+        <ItemsPanelTemplate x:Key="TabsFullWidth">
+            <WrapPanel />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Defaults from styles, never on the elements: a local value outranks a narrow override. -->
+        <Style Selector="views|LibraryView TabControl#Tabs">
+            <Setter Property="ItemsPanel" Value="{StaticResource TabsWithReserve}" />
+            <Setter Property="Margin" Value="12,4,0,0" />
+        </Style>
+        <Style Selector="views|LibraryView Button#AddOverlay">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|LibraryView.canAdd Button#AddOverlay">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|LibraryView Border#AddBar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="views|LibraryView.narrow TabControl#Tabs">
+            <Setter Property="ItemsPanel" Value="{StaticResource TabsFullWidth}" />
+            <Setter Property="Margin" Value="12,4,12,0" />
+        </Style>
+        <!-- Last wins: narrow hides the corner button whether or not adding is available here. -->
+        <Style Selector="views|LibraryView.narrow Button#AddOverlay">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|LibraryView.narrow.canAdd Border#AddBar">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- Within a thumb's reach, unlike the top-right corner of a tall phone. -->
+        <Border x:Name="AddBar" DockPanel.Dock="Bottom" Padding="12,8"
+                BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
+            <Button Content="{Binding AddLabel}" Command="{Binding AddCommand}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+        </Border>
+
+        <Grid>
+            <TabControl x:Name="Tabs" SelectedIndex="{Binding SelectedTabIndex}" Padding="0">
+                <TabItem Header="Nouns" FontSize="15">
+                    <views:WordListView DataContext="{Binding Nouns}" />
+                </TabItem>
+                <TabItem Header="Verbs" FontSize="15">
+                    <views:WordListView DataContext="{Binding Verbs}" />
+                </TabItem>
+                <TabItem Header="Adjectives" FontSize="15">
+                    <views:WordListView DataContext="{Binding Adjectives}" />
+                </TabItem>
+                <TabItem Header="Prepositions" FontSize="15">
+                    <views:WordListView DataContext="{Binding Prepositions}" />
+                </TabItem>
+                <TabItem Header="Numerals" FontSize="15">
+                    <views:NumeralListView DataContext="{Binding Numerals}" />
+                </TabItem>
+                <TabItem Header="Topics" FontSize="15">
+                    <views:TopicsView DataContext="{Binding Topics}" />
+                </TabItem>
+            </TabControl>
+            <Button x:Name="AddOverlay" Content="{Binding AddLabel}" Command="{Binding AddCommand}"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,20,0" />
+        </Grid>
+    </DockPanel>
 </UserControl>

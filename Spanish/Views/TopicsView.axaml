@@ -1,11 +1,69 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Spanish.ViewModels"
+             xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.TopicsView"
-             x:DataType="vm:TopicsViewModel">
+             x:DataType="vm:TopicsViewModel"
+             views:Narrow.Below="640"
+             Classes.editing="{Binding HasSelection}">
+
+    <UserControl.Resources>
+        <ItemsPanelTemplate x:Key="ThreeColumns">
+            <UniformGrid Columns="3" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="TwoColumns">
+            <UniformGrid Columns="2" />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!--
+        Same one-pane-at-a-time deal as the word list: side by side, the detail pane was 128px wide
+        on a phone, which arranged the rename box and the word chips at zero width. Defaults are set
+        from styles, never inline, because a local value outranks the narrow override.
+        -->
+        <Style Selector="views|TopicsView Border#ListPane">
+            <Setter Property="BorderThickness" Value="0,1,1,0" />
+        </Style>
+        <Style Selector="views|TopicsView Border#DetailPane">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="views|TopicsView Button#BackToTopics">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|TopicsView ItemsControl#WordChips">
+            <Setter Property="ItemsPanel" Value="{StaticResource ThreeColumns}" />
+        </Style>
+
+        <Style Selector="views|TopicsView.narrow Button#BackToTopics">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|TopicsView.narrow Border#ListPane">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="views|TopicsView.narrow Border#DetailPane">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|TopicsView.narrow.editing Border#DetailPane">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|TopicsView.narrow.editing Border#ListPane">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|TopicsView.narrow ItemsControl#WordChips">
+            <Setter Property="ItemsPanel" Value="{StaticResource TwoColumns}" />
+        </Style>
+        <!-- 32dp is below the ~44dp a thumb needs; chips are most of the tapping on these screens. -->
+        <Style Selector="views|TopicsView.narrow ToggleButton.chip">
+            <Setter Property="MinHeight" Value="44" />
+        </Style>
+    </UserControl.Styles>
 
     <Grid ColumnDefinitions="220,*">
-        <Border Grid.Column="0" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,1,0" Padding="12,16">
+        <Border x:Name="ListPane" Grid.Column="0" BorderBrush="{DynamicResource Divider}" Padding="12,16">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,10">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
@@ -16,19 +74,22 @@
                         </TextBox>
                         <Button Grid.Column="1" Content="Add" Command="{Binding AddTopicCommand}" />
                     </Grid>
-                    <TextBlock Text="{Binding TopicError}" Classes="error"
+                    <TextBlock Text="{Binding TopicError}" Classes="error" TextWrapping="Wrap"
                                IsVisible="{Binding TopicError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
                 <ListBox ItemsSource="{Binding Topics}" SelectedItem="{Binding SelectedTopic}" Background="Transparent" />
             </DockPanel>
         </Border>
 
-        <Border Grid.Column="1" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="20,16">
+        <Border x:Name="DetailPane" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="20,16">
             <Panel>
-                <TextBlock Text="Select a topic or add a new one." Classes="label"
+                <TextBlock Text="Select a topic or add a new one." Classes="label" TextWrapping="Wrap"
                            HorizontalAlignment="Center" IsVisible="{Binding !HasSelection}" />
 
                 <DockPanel IsVisible="{Binding HasSelection}">
+                    <Button x:Name="BackToTopics" DockPanel.Dock="Top" Content="← All topics"
+                            Command="{Binding CloseDetailCommand}" HorizontalAlignment="Left" Margin="0,0,0,14" />
+
                     <Grid DockPanel.Dock="Top" ColumnDefinitions="96,*,Auto" ColumnSpacing="16" Margin="0,0,0,20">
                         <TextBlock Text="Name" Classes="label" />
                         <TextBox Grid.Column="1" Text="{Binding RenameText}" />
@@ -42,11 +103,8 @@
 
                     <Grid ColumnDefinitions="96,*" ColumnSpacing="16">
                         <TextBlock Text="Words" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
-                        <ScrollViewer Grid.Column="1">
-                            <ItemsControl ItemsSource="{Binding Words}" VerticalAlignment="Top">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
+                        <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="WordChips" ItemsSource="{Binding Words}" VerticalAlignment="Top">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:ToggleOption">
                                         <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsSelected}"

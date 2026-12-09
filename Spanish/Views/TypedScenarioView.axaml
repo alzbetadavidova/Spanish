@@ -13,10 +13,17 @@
                        IsVisible="{Binding PromptDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
 
-        <!-- Wraps long answers (dates with times); Enter still submits because AcceptsReturn stays off. -->
+        <!--
+        Deliberately not wrapped. A wrapped TextBox lays out as several visual lines, and Avalonia's
+        Android IME reports only the caret's line to the keyboard, so each composition update appends
+        instead of replacing and typing gains stray letters. A long answer scrolls sideways instead.
+        ShowSuggestions off stops the keyboard autocorrecting Spanish words into English ones.
+        Enter still submits because AcceptsReturn stays off.
+        -->
         <TextBox x:Name="AnswerBox" Text="{Binding Answer}" PlaceholderText="Type your answer"
                  FontSize="20" Padding="12,10"
-                 HorizontalContentAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                 HorizontalContentAlignment="Center" TextAlignment="Center"
+                 TextInputOptions.ShowSuggestions="False"
                  IsReadOnly="{Binding IsChecked}">
             <TextBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />

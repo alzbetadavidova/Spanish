@@ -147,7 +147,8 @@
         </Style>
 
         <Style Selector="ToggleButton.chip">
-            <Setter Property="Height" Value="32" />
+            <!-- MinHeight, not Height, so the narrow views can raise it to a thumb-sized target. -->
+            <Setter Property="MinHeight" Value="32" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />

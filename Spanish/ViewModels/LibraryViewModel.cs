@@ -260,6 +260,10 @@ public partial class TopicsViewModel : ObservableObject
         FillWords();
     }
 
+    /// <summary>The narrow layout shows one pane at a time; this is its way back to the list.</summary>
+    [RelayCommand]
+    private void CloseDetail() => SelectedTopic = null;
+
     [RelayCommand]
     private Task AddTopic() => Modify(() =>
     {

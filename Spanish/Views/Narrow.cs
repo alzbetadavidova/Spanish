@@ -46,6 +46,15 @@ public static class Narrow
         }
     }
 
-    private static void Update(Control control) =>
+    private static void Update(Control control)
+    {
+        // Width is 0 until the first layout pass. Treating that as "narrow" would class every view
+        // narrow on its first frame and then snap, which flickers on a desktop window.
+        if (control.Bounds.Width <= 0)
+        {
+            return;
+        }
+
         control.Classes.Set(ClassName, control.Bounds.Width < GetBelow(control));
+    }
 }

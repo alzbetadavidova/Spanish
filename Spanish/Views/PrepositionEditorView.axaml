@@ -11,7 +11,7 @@
                               IsVisible="{Binding HasExceptionNotes}" Margin="0,0,0,16" />
         <views:EditorFooter DockPanel.Dock="Bottom" />
 
-        <ScrollViewer>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12" ColumnSpacing="16">
                 <TextBlock Grid.Row="0" Text="Spanish" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">

@@ -3,7 +3,52 @@
              xmlns:vm="using:Spanish.ViewModels"
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.VerbEditorView"
-             x:DataType="vm:VerbEditorViewModel">
+             x:DataType="vm:VerbEditorViewModel"
+             views:Narrow.Below="420">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="ConjugationColumns" x:DataType="vm:ConjugationRow">
+            <Grid ColumnDefinitions="150,*,*" ColumnSpacing="8" Margin="0,0,0,6">
+                <TextBlock Text="{Binding Person}" Classes="label" />
+                <TextBox Grid.Column="1" Text="{Binding Present}" />
+                <TextBox Grid.Column="2" Text="{Binding Preterite}" />
+            </Grid>
+        </DataTemplate>
+
+        <!--
+        Phone layout. Side by side, the 150px person column - sized for "ellos / ellas / ustedes" -
+        leaves about 15px for each conjugation box in a phone-width editor, so both boxes overflow
+        their cells and the Preterite column lands off-screen. Stacked, each box gets the full width
+        and carries its own label, so the shared header is not needed.
+        -->
+        <DataTemplate x:Key="ConjugationStacked" x:DataType="vm:ConjugationRow">
+            <StackPanel Margin="0,0,0,12" Spacing="3">
+                <TextBlock Text="{Binding Person}" Classes="label" TextWrapping="Wrap" />
+                <!-- Captions, not just placeholders: a placeholder disappears once the box is filled,
+                     and stacked boxes give no other clue which tense is which. -->
+                <TextBlock Text="present" Classes="muted" FontSize="11" Margin="0,2,0,0" />
+                <TextBox Text="{Binding Present}" AutomationProperties.Name="Present" />
+                <TextBlock Text="preterite (past)" Classes="muted" FontSize="11" Margin="0,4,0,0" />
+                <TextBox Text="{Binding Preterite}" AutomationProperties.Name="Preterite" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Defaults from styles: a local value would outrank the narrow override. -->
+        <Style Selector="views|VerbEditorView ItemsControl#ConjugationRows">
+            <Setter Property="ItemTemplate" Value="{StaticResource ConjugationColumns}" />
+        </Style>
+        <Style Selector="views|VerbEditorView Grid#ConjugationHeader">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|VerbEditorView.narrow ItemsControl#ConjugationRows">
+            <Setter Property="ItemTemplate" Value="{StaticResource ConjugationStacked}" />
+        </Style>
+        <Style Selector="views|VerbEditorView.narrow Grid#ConjugationHeader">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
 
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Classes="heading" Margin="0,0,0,16" />
@@ -11,7 +56,7 @@
                               IsVisible="{Binding HasExceptionNotes}" Margin="0,0,0,16" />
         <views:EditorFooter DockPanel.Dock="Bottom" />
 
-        <ScrollViewer>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="12" ColumnSpacing="16">
                 <TextBlock Grid.Row="0" Text="Infinitive" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
@@ -30,21 +75,11 @@
 
                 <TextBlock Grid.Row="2" Text="Conjugation" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6">
-                    <Grid ColumnDefinitions="150,*,*" ColumnSpacing="8">
-                        <TextBlock Grid.Column="1" Text="Present" Classes="muted" />
-                        <TextBlock Grid.Column="2" Text="Preterite (past)" Classes="muted" />
+                    <Grid x:Name="ConjugationHeader" ColumnDefinitions="150,*,*" ColumnSpacing="8">
+                        <TextBlock Grid.Column="1" Text="Present" Classes="muted" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="2" Text="Preterite (past)" Classes="muted" TextWrapping="Wrap" />
                     </Grid>
-                    <ItemsControl ItemsSource="{Binding Conjugations}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ConjugationRow">
-                                <Grid ColumnDefinitions="150,*,*" ColumnSpacing="8" Margin="0,0,0,6">
-                                    <TextBlock Text="{Binding Person}" Classes="label" />
-                                    <TextBox Grid.Column="1" Text="{Binding Present}" />
-                                    <TextBox Grid.Column="2" Text="{Binding Preterite}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <ItemsControl x:Name="ConjugationRows" ItemsSource="{Binding Conjugations}" />
                     <TextBlock Text="{Binding ConjugationError}" Classes="error"
                                IsVisible="{Binding ConjugationError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
