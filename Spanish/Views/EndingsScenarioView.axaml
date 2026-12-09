@@ -14,7 +14,7 @@
         </Style>
     </UserControl.Styles>
 
-    <StackPanel Spacing="14" Width="540">
+    <StackPanel Spacing="14" MaxWidth="540">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
         <StackPanel Spacing="6">
             <TextBlock Text="{Binding Prompt}" Classes="prompt" />

@@ -6,18 +6,23 @@
              xmlns:views="using:Spanish.Views"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="680"
              x:Class="Spanish.Views.MainView"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainWindowViewModel"
+             views:Narrow.Below="700">
 
     <!--
     The shell for every platform. Wide enough for a side rail it shows one; narrower than that - a phone,
     or a desktop window dragged small - the same nav moves to a bar along the bottom, where a thumb reaches it.
     -->
     <UserControl.Styles>
-        <Style Selector="views|MainView:narrow Border#Rail">
+        <Style Selector="views|MainView.narrow Border#Rail">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="views|MainView:not(:narrow) Border#BottomNav">
+        <!-- Both set from styles, never inline: a local value would outrank the narrow override. -->
+        <Style Selector="views|MainView Border#BottomNav">
             <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|MainView.narrow Border#BottomNav">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
         <!-- Touch targets, rather than the pointer-sized rows the rail can get away with. -->
         <Style Selector="views|MainView ListBox.bottomNav ListBoxItem">

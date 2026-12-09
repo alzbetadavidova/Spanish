@@ -23,7 +23,7 @@
                 <TextBlock Grid.Row="1" Text="English" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
                     <TextBox Text="{Binding English}" PlaceholderText="to speak; to talk" />
-                    <TextBlock Text="Separate alternatives with a semicolon." Classes="muted" />
+                    <TextBlock Text="Separate alternatives with a semicolon." Classes="muted" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding EnglishError}" Classes="error"
                                IsVisible="{Binding EnglishError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>

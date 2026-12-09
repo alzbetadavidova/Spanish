@@ -1,14 +1,35 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Spanish.ViewModels"
+             xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.TopicChips"
-             x:DataType="vm:WordEditorViewModel">
+             x:DataType="vm:WordEditorViewModel"
+             views:Narrow.Below="340">
+
+    <UserControl.Resources>
+        <ItemsPanelTemplate x:Key="FourColumns">
+            <UniformGrid Columns="4" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="TwoColumns">
+            <UniformGrid Columns="2" />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!--
+        Four chips to a row cuts "furniture" down to "furnitu" once the editor is phone width.
+        Set from styles rather than on the ItemsControl, because a local value outranks the override.
+        -->
+        <Style Selector="views|TopicChips ItemsControl">
+            <Setter Property="ItemsPanel" Value="{StaticResource FourColumns}" />
+        </Style>
+        <Style Selector="views|TopicChips.narrow ItemsControl">
+            <Setter Property="ItemsPanel" Value="{StaticResource TwoColumns}" />
+        </Style>
+    </UserControl.Styles>
 
     <StackPanel Spacing="4">
         <ItemsControl ItemsSource="{Binding Topics}" IsVisible="{Binding HasTopics}" VerticalAlignment="Top">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ToggleOption">
                     <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,8,8" />
@@ -16,8 +37,8 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
         <TextBlock Text="No topics yet. Add them on the Topics tab." Classes="muted" Margin="0,7,0,0"
-                   IsVisible="{Binding !HasTopics}" />
-        <TextBlock Text="{Binding TopicsError}" Classes="error"
+                   TextWrapping="Wrap" IsVisible="{Binding !HasTopics}" />
+        <TextBlock Text="{Binding TopicsError}" Classes="error" TextWrapping="Wrap"
                    IsVisible="{Binding TopicsError, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
 </UserControl>

@@ -135,6 +135,17 @@ public partial class WordListViewModel : ObservableObject
         Editor = CreateEditor(null);
     }
 
+    /// <summary>
+    /// Closes the editor and the selection. The narrow layout shows one pane at a time, so this is
+    /// its way back to the list - from a word that was picked and from a new one alike.
+    /// </summary>
+    [RelayCommand]
+    private void CloseEditor()
+    {
+        Selected = null;
+        Editor = null;
+    }
+
     public void Refresh()
     {
         var selected = Selected;

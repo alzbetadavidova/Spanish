@@ -16,7 +16,7 @@
                 <TextBlock Grid.Row="0" Text="Spanish" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
                     <TextBox Text="{Binding Spanish}" PlaceholderText="bajo" />
-                    <TextBlock Text="The masculine singular form." Classes="muted" />
+                    <TextBlock Text="The masculine singular form." Classes="muted" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding SpanishError}" Classes="error"
                                IsVisible="{Binding SpanishError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
@@ -24,7 +24,7 @@
                 <TextBlock Grid.Row="1" Text="English" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
                     <TextBox Text="{Binding English}" PlaceholderText="short; low" />
-                    <TextBlock Text="Separate alternatives with a semicolon." Classes="muted" />
+                    <TextBlock Text="Separate alternatives with a semicolon." Classes="muted" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding EnglishError}" Classes="error"
                                IsVisible="{Binding EnglishError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
@@ -48,7 +48,7 @@
                             <TextBlock Text="feminine plural" Classes="muted" />
                         </StackPanel>
                     </UniformGrid>
-                    <TextBlock Text="Empty boxes use the regular form shown; type a form only for irregular adjectives." Classes="muted" />
+                    <TextBlock Text="Empty boxes use the regular form shown; type a form only for irregular adjectives." Classes="muted" TextWrapping="Wrap" />
                 </StackPanel>
 
                 <TextBlock Grid.Row="3" Text="Nouns" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />

@@ -5,7 +5,7 @@
              x:Class="Spanish.Views.TypedScenarioView"
              x:DataType="vm:TypedScenarioViewModel">
 
-    <StackPanel Spacing="14" Width="460">
+    <StackPanel Spacing="14" MaxWidth="460">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
         <StackPanel Spacing="6">
             <TextBlock Text="{Binding Prompt}" Classes="prompt" />

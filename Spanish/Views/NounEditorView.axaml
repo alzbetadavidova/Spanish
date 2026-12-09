@@ -23,7 +23,7 @@
                 <TextBlock Grid.Row="1" Text="English" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
                     <TextBox Text="{Binding English}" PlaceholderText="city; town" />
-                    <TextBlock Text="Separate alternatives with a semicolon." Classes="muted" />
+                    <TextBlock Text="Separate alternatives with a semicolon." Classes="muted" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding EnglishError}" Classes="error"
                                IsVisible="{Binding EnglishError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
@@ -41,7 +41,7 @@
                 <TextBlock Grid.Row="3" Text="Plural" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
                     <TextBox Text="{Binding Plural}" PlaceholderText="ciudades" />
-                    <TextBlock Text="Suggested from the Spanish word; fix it for irregular nouns." Classes="muted" />
+                    <TextBlock Text="Suggested from the Spanish word; fix it for irregular nouns." Classes="muted" TextWrapping="Wrap" />
                 </StackPanel>
 
                 <TextBlock Grid.Row="4" Text="Topics" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
