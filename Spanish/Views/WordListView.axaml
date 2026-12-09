@@ -8,6 +8,47 @@
              views:Narrow.Below="640"
              Classes.editing="{Binding HasEditor}">
 
+    <UserControl.Resources>
+        <!--
+        Two row templates that differ only in how wide the translation may get. The cap exists
+        because the list pane is 220px beside the editor; on a phone that pane goes full width and
+        the 90px cap was ellipsising translations like "carpet; rug" with most of the row empty.
+        Swapping the whole template, rather than styling the TextBlock inside it, because swapping
+        ItemTemplate by selector is the pattern used elsewhere in this project.
+        -->
+        <DataTemplate x:Key="WordRow" x:DataType="core:LearnUnit">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="{Binding BaseValue}" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="1" Classes="banner warning" CornerRadius="8" Padding="5,0"
+                        Margin="6,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Converter={x:Static views:IrregularWordConverter.Instance}}"
+                        ToolTip.Tip="Breaks a rule; select it to see why"
+                        AutomationProperties.Name="Breaks a rule">
+                    <TextBlock Text="!" FontWeight="Bold" FontSize="11" />
+                </Border>
+                <TextBlock Grid.Column="2" Text="{Binding Translation}" Classes="muted"
+                           MaxWidth="90" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="WordRowWide" x:DataType="core:LearnUnit">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="{Binding BaseValue}" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="1" Classes="banner warning" CornerRadius="8" Padding="5,0"
+                        Margin="6,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Converter={x:Static views:IrregularWordConverter.Instance}}"
+                        ToolTip.Tip="Breaks a rule; select it to see why"
+                        AutomationProperties.Name="Breaks a rule">
+                    <TextBlock Text="!" FontWeight="Bold" FontSize="11" />
+                </Border>
+                <TextBlock Grid.Column="2" Text="{Binding Translation}" Classes="muted"
+                           MaxWidth="170" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <UserControl.Styles>
         <!--
         Side by side the list and the editor need about 640px between them. Under that they take
@@ -43,6 +84,12 @@
         <Style Selector="views|WordListView.narrow.editing Border#ListPane">
             <Setter Property="IsVisible" Value="False" />
         </Style>
+        <Style Selector="views|WordListView ListBox#WordRows">
+            <Setter Property="ItemTemplate" Value="{StaticResource WordRow}" />
+        </Style>
+        <Style Selector="views|WordListView.narrow ListBox#WordRows">
+            <Setter Property="ItemTemplate" Value="{StaticResource WordRowWide}" />
+        </Style>
     </UserControl.Styles>
 
     <Grid ColumnDefinitions="220,*">
@@ -51,25 +98,8 @@
                 <TextBox DockPanel.Dock="Top" Text="{Binding SearchText}" PlaceholderText="{Binding SearchPlaceholder}"
                          Margin="0,0,0,10" />
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding CountText}" Classes="muted" Margin="10,10,0,0" />
-                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="core:LearnUnit">
-                            <Grid ColumnDefinitions="*,Auto,Auto">
-                                <TextBlock Text="{Binding BaseValue}" TextTrimming="CharacterEllipsis" />
-                                <Border Grid.Column="1" Classes="banner warning" CornerRadius="8" Padding="5,0"
-                                        Margin="6,0,0,0" VerticalAlignment="Center"
-                                        IsVisible="{Binding Converter={x:Static views:IrregularWordConverter.Instance}}"
-                                        ToolTip.Tip="Breaks a rule; select it to see why"
-                                        AutomationProperties.Name="Breaks a rule">
-                                    <TextBlock Text="!" FontWeight="Bold" FontSize="11" />
-                                </Border>
-                                <TextBlock Grid.Column="2" Text="{Binding Translation}" Classes="muted"
-                                           MaxWidth="90" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"
-                                           VerticalAlignment="Center" />
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                <ListBox x:Name="WordRows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"
+                         Background="Transparent" />
             </DockPanel>
         </Border>
 
