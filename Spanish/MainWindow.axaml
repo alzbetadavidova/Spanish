@@ -3,68 +3,17 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Spanish.ViewModels"
+        xmlns:views="using:Spanish.Views"
         mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="680"
         x:Class="Spanish.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Spanish"
         Icon="/Assets/spanish.ico"
-        Width="1000" Height="680" MinWidth="760" MinHeight="520">
+        Width="1000" Height="680" MinWidth="360" MinHeight="480">
 
-    <Grid ColumnDefinitions="180,*">
-        <!-- The rail's edge is the one place the whole palette shows at once. -->
-        <Border Grid.Column="0" Background="{DynamicResource SubtleSurface}"
-                BorderBrush="{StaticResource PastelRainbowVertical}" BorderThickness="0,0,2,0">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Spanish" FontSize="18" FontWeight="SemiBold" Margin="20,18,20,14" />
-
-                <!--
-                The label stays put because it would clip in this 180px rail; the checked state and
-                the icon, swapped in code-behind, carry whether full screen is on.
-                -->
-                <ToggleButton DockPanel.Dock="Bottom" x:Name="FullScreenToggle" Click="OnFullScreenToggleClick"
-                              Margin="12,12,12,14" Padding="10,7" HorizontalAlignment="Stretch"
-                              HorizontalContentAlignment="Left" ToolTip.Tip="Toggle full screen (F11)">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <PathIcon x:Name="FullScreenIcon" Width="14" Height="14" />
-                        <TextBlock Text="Full screen" VerticalAlignment="Center" />
-                    </StackPanel>
-                </ToggleButton>
-
-                <ListBox Classes="nav" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}"
-                         Background="Transparent" Margin="8,0">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:NavItem">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <PathIcon Data="{Binding Icon, Converter={StaticResource Geometry}}" Width="16" Height="16" />
-                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
-        </Border>
-
-        <DockPanel Grid.Column="1">
-            <Border DockPanel.Dock="Top" Classes="banner warning"
-                    IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Content="Dismiss" Command="{Binding DismissNoticeCommand}" Margin="12,0,0,0" />
-                </Grid>
-            </Border>
-            <Border DockPanel.Dock="Top" Classes="banner danger"
-                    IsVisible="{Binding Context.SaveError, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-                <TextBlock Text="{Binding Context.SaveError}" TextWrapping="Wrap" />
-            </Border>
-
-            <Grid>
-                <TextBlock Text="Loading your library…" Classes="label"
-                           HorizontalAlignment="Center" IsVisible="{Binding IsLoading}" />
-                <TextBlock Text="{Binding LoadError}" Classes="error" MaxWidth="480"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                           IsVisible="{Binding LoadError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <ContentControl Content="{Binding CurrentPage}" />
-            </Grid>
-        </DockPanel>
-    </Grid>
+    <!--
+    The desktop shell is only the window itself; everything in it is shared with Android.
+    MinWidth is phone-narrow on purpose, so the narrow layout can be checked by dragging the edge.
+    -->
+    <views:MainView />
 </Window>

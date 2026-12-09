@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Spanish.ViewModels"
+             xmlns:views="using:Spanish.Views"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="680"
+             x:Class="Spanish.Views.MainView"
+             x:DataType="vm:MainWindowViewModel">
+
+    <!--
+    The shell for every platform. Wide enough for a side rail it shows one; narrower than that - a phone,
+    or a desktop window dragged small - the same nav moves to a bar along the bottom, where a thumb reaches it.
+    -->
+    <UserControl.Styles>
+        <Style Selector="views|MainView:narrow Border#Rail">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|MainView:not(:narrow) Border#BottomNav">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!-- Touch targets, rather than the pointer-sized rows the rail can get away with. -->
+        <Style Selector="views|MainView ListBox.bottomNav ListBoxItem">
+            <Setter Property="MinHeight" Value="56" />
+            <Setter Property="Padding" Value="4,6" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- The rail's edge is the one place the whole palette shows at once. -->
+        <Border x:Name="Rail" DockPanel.Dock="Left" Width="180" Background="{DynamicResource SubtleSurface}"
+                BorderBrush="{StaticResource PastelRainbowVertical}" BorderThickness="0,0,2,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Spanish" FontSize="18" FontWeight="SemiBold" Margin="20,18,20,14" />
+
+                <!--
+                The label stays put because it would clip in this 180px rail; the checked state and
+                the icon, swapped in code-behind, carry whether full screen is on. Hidden where there
+                is no window to resize.
+                -->
+                <ToggleButton DockPanel.Dock="Bottom" x:Name="FullScreenToggle" Click="OnFullScreenToggleClick"
+                              Margin="12,12,12,14" Padding="10,7" HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Left" ToolTip.Tip="Toggle full screen (F11)">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <PathIcon x:Name="FullScreenIcon" Width="14" Height="14" />
+                        <TextBlock Text="Full screen" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+
+                <ListBox Classes="nav" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}"
+                         Background="Transparent" Margin="8,0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NavItem">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="{Binding Icon, Converter={StaticResource Geometry}}" Width="16" Height="16" />
+                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="BottomNav" DockPanel.Dock="Bottom" Background="{DynamicResource SubtleSurface}"
+                BorderBrush="{StaticResource PastelRainbow}" BorderThickness="0,2,0,0">
+            <ListBox Classes="nav bottomNav" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav}"
+                     Background="Transparent">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NavItem">
+                        <StackPanel Spacing="3" HorizontalAlignment="Center">
+                            <PathIcon Data="{Binding Icon, Converter={StaticResource Geometry}}" Width="20" Height="20"
+                                      HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Label}" FontSize="12" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Classes="banner warning"
+                    IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="Dismiss" Command="{Binding DismissNoticeCommand}" Margin="12,0,0,0" />
+                </Grid>
+            </Border>
+            <Border DockPanel.Dock="Top" Classes="banner danger"
+                    IsVisible="{Binding Context.SaveError, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+                <TextBlock Text="{Binding Context.SaveError}" TextWrapping="Wrap" />
+            </Border>
+
+            <Grid>
+                <TextBlock Text="Loading your library…" Classes="label"
+                           HorizontalAlignment="Center" IsVisible="{Binding IsLoading}" />
+                <TextBlock Text="{Binding LoadError}" Classes="error" MaxWidth="480"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding LoadError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ContentControl Content="{Binding CurrentPage}" />
+            </Grid>
+        </DockPanel>
+    </DockPanel>
+</UserControl>

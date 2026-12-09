@@ -24,6 +24,10 @@
       <None Update="test.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
+      <!-- The seed now ships as an Avalonia resource, so copy it next to the tests to keep asserting on it. -->
+      <None Include="..\Spanish\Assets\library.json" Link="library.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
     <ItemGroup>

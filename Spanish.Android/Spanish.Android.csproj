@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+    The Android entry point. Everything it shows comes from the shared Spanish project, which stays on
+    net9.0; only this head needs net10.0, because Avalonia 12 ships its Android support for
+    net10.0-android36.0 alone. Building it needs the .NET 10 SDK and its android workload.
+    -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0-android36.0</TargetFramework>
+        <!-- 23 is the floor AndroidX lifecycle imposes, not a choice; Android 6, 2015. -->
+        <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Spanish.Android</RootNamespace>
+        <AndroidManifest>Properties\AndroidManifest.xml</AndroidManifest>
+        <!-- Change this before publishing anywhere; it is the app's permanent identity on a device. -->
+        <ApplicationId>io.github.alzbetadavidova.spanish</ApplicationId>
+        <ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <!--
+        Pinned, not inherited. "partial" trims only assemblies marked trimmable, which leaves
+        Spanish and Spanish.Core whole. They must stay whole: JsonFileStore reads and writes the
+        library through reflection-based System.Text.Json (three IL2026 warnings say so), so under
+        "full" the trimmer could drop a LearnUnit property that only JSON ever touches and quietly
+        lose part of the user's library. Moving to "full" means moving to a JsonSerializerContext first.
+        -->
+        <TrimMode>partial</TrimMode>
+    </PropertyGroup>
+
+    <!-- An apk sideloads onto a phone; the Play Store would want an .aab instead. -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+        <AndroidPackageFormat>apk</AndroidPackageFormat>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- One source for the launcher icon, shared with the desktop head's window icon. -->
+        <AndroidResource Include="..\Spanish\Assets\spanish.png" Link="Resources\mipmap\icon.png" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Android" Version="12.0.3" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Spanish\Spanish.csproj" />
+    </ItemGroup>
+</Project>

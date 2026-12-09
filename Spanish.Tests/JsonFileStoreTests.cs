@@ -23,7 +23,13 @@ public class JsonFileStoreTests
     }
 
     private JsonFileStore<LearnLibrary> Store(string file = "library.json", string? seed = null) =>
-        new(Path.Combine(_directory, file), seed, () => new LearnLibrary { Topics = ["empty"] }, _clock);
+        new(Path.Combine(_directory, file), Seed(seed), () => new LearnLibrary { Topics = ["empty"] }, _clock);
+
+    /// <summary>
+    /// Mirrors how the app opens its packaged seed: a stream, or null when there is nothing to seed from.
+    /// </summary>
+    private static Func<Stream?>? Seed(string? path) =>
+        path is null ? null : () => File.Exists(path) ? File.OpenRead(path) : null;
 
     [Test]
     public async Task Load_MissingFileWithoutSeed_CreatesEmpty()
@@ -51,6 +57,20 @@ public class JsonFileStoreTests
         var result = await Store(seed: seed).LoadAsync();
 
         Assert.That(result.Value.Words.Count(), Is.EqualTo(3));
+    }
+
+    // The apk's asset streams are handed to the store, so it has to close them rather than leak one per load.
+    [Test]
+    public async Task Load_MissingFile_DisposesSeedStream()
+    {
+        var seed = new MemoryStream("""{ "Topics": ["seeded"] }"""u8.ToArray());
+        var store = new JsonFileStore<LearnLibrary>(
+            Path.Combine(_directory, "library.json"), () => seed, () => new LearnLibrary(), _clock);
+
+        var result = await store.LoadAsync();
+
+        Assert.That(result.Value.Topics, Is.EqualTo(new[] { "seeded" }));
+        Assert.That(() => seed.Position, Throws.TypeOf<ObjectDisposedException>());
     }
 
     [Test]

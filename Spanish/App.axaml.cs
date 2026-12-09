@@ -3,13 +3,17 @@ using System.IO;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform;
 using Spanish.Core;
 using Spanish.ViewModels;
+using Spanish.Views;
 
 namespace Spanish;
 
 public partial class App : Application
 {
+    private static readonly Uri SeedLibraryUri = new("avares://Spanish/Assets/library.json");
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -17,28 +21,47 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            // User data lives outside the build output so builds never overwrite it.
-            var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Spanish");
-            var clock = new SystemClock();
-            var libraryStore = new JsonFileStore<LearnLibrary>(
-                Path.Combine(dataDirectory, "library.json"),
-                Path.Combine(AppContext.BaseDirectory, "library.json"),
-                () => new LearnLibrary(),
-                clock);
-            var settingsStore = new JsonFileStore<SessionSettings>(
-                Path.Combine(dataDirectory, "settings.json"),
-                seedPath: null,
-                () => new SessionSettings(),
-                clock);
+        var viewModel = CreateMainViewModel();
 
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainWindowViewModel(libraryStore, settingsStore, new SystemRandomSource(), clock)
-            };
+        switch (ApplicationLifetime)
+        {
+            case IClassicDesktopStyleApplicationLifetime desktop:
+                desktop.MainWindow = new MainWindow { DataContext = viewModel };
+                break;
+            // Android (and the browser) give the app a single view instead of a window.
+            case ISingleViewApplicationLifetime singleView:
+                singleView.MainView = new MainView { DataContext = viewModel };
+                break;
         }
 
         base.OnFrameworkInitializationCompleted();
     }
+
+    private static MainWindowViewModel CreateMainViewModel()
+    {
+        // User data lives outside the build output so builds never overwrite it. On Android this is the
+        // app's own private directory, which only an uninstall clears.
+        var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Spanish");
+        var clock = new SystemClock();
+        var libraryStore = new JsonFileStore<LearnLibrary>(
+            Path.Combine(dataDirectory, "library.json"),
+            OpenSeedLibrary,
+            () => new LearnLibrary(),
+            clock);
+        var settingsStore = new JsonFileStore<SessionSettings>(
+            Path.Combine(dataDirectory, "settings.json"),
+            openSeed: null,
+            () => new SessionSettings(),
+            clock);
+
+        return new MainWindowViewModel(libraryStore, settingsStore, new SystemRandomSource(), clock);
+    }
+
+    /// <summary>
+    /// The starter library travels inside the assembly rather than as a file next to the executable,
+    /// because an apk has no such file. Deliberately not guarded with <c>AssetLoader.Exists</c>: if the
+    /// resource ever stops being packed, the user should see "Couldn't open your library" rather than a
+    /// silently empty one.
+    /// </summary>
+    private static Stream? OpenSeedLibrary() => AssetLoader.Open(SeedLibraryUri);
 }

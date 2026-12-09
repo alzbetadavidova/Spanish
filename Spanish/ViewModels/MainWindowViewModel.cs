@@ -36,16 +36,28 @@ public partial class MainWindowViewModel(
 
     public bool IsLoading => NavItems.Count == 0 && LoadError is null;
 
-    /// <summary>Loads the data and builds the pages. Failures are shown through <see cref="LoadError"/>.</summary>
+    private bool _initialized;
+
+    /// <summary>
+    /// Loads the data and builds the pages, once. Failures are shown through <see cref="LoadError"/>.
+    /// The view calls this whenever it attaches, which on Android can happen more than once per run,
+    /// so a second call must not reload the library and throw away the session in progress.
+    /// </summary>
     public async Task InitializeAsync()
     {
+        if (_initialized)
+        {
+            return;
+        }
+        _initialized = true;
+
         try
         {
             await LoadAsync();
         }
         catch (Exception e)
         {
-            // Top-level boundary: this runs from the window's Opened handler, where an exception would
+            // Top-level boundary: this runs from the view attaching, where an exception would
             // end the app while it still shows "Loading". Show the reason instead.
             LoadError = $"Couldn't open your library: {e.Message}";
             OnPropertyChanged(nameof(IsLoading));
