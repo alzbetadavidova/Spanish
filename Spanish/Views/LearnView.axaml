@@ -7,7 +7,11 @@
              views:Narrow.Below="700">
 
     <UserControl.Styles>
-        <!-- 24px of side margin is a quarter of a phone's width; the card needs it more. -->
+        <!-- 24px of side margin is a quarter of a phone's width; the card needs it more.
+             Both from styles, never inline: a local value would outrank the narrow override. -->
+        <Style Selector="views|LearnView DockPanel#Body">
+            <Setter Property="Margin" Value="24,20" />
+        </Style>
         <Style Selector="views|LearnView.narrow DockPanel#Body">
             <Setter Property="Margin" Value="12,14" />
         </Style>
@@ -21,7 +25,7 @@
             <views:SessionSettingsView />
         </SplitView.Pane>
 
-        <DockPanel x:Name="Body" Margin="24,20">
+        <DockPanel x:Name="Body">
             <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
                 <ItemsControl Classes="pastelCycle" ItemsSource="{Binding SummaryChips}" VerticalAlignment="Center">
                     <ItemsControl.ItemsPanel>
