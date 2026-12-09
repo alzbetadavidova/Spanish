@@ -40,6 +40,18 @@
                     <SolidColorBrush x:Key="Pastel6Foreground" Color="#573E7C" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
+                    <!--
+                    Fluent's dark defaults are pure black behind pure white, about 21:1 contrast,
+                    which glares on an OLED phone in a dark room. These three colours are what the
+                    rest of the theme derives from, so softening them here softens everything.
+                    Warm charcoal rather than neutral grey, to match SubtleSurface below.
+                    Text on background is 13.8:1 and muted text 6.9:1 - still past WCAG AAA and AA
+                    respectively, so this is less glare, not less legibility.
+                    -->
+                    <Color x:Key="SystemAltHighColor">#FF1B1B19</Color>
+                    <Color x:Key="SystemBaseHighColor">#FFE8E6E1</Color>
+                    <Color x:Key="SystemBaseMediumColor">#FFA8A49C</Color>
+
                     <SolidColorBrush x:Key="SuccessBackground" Color="#173404" />
                     <SolidColorBrush x:Key="SuccessForeground" Color="#C0DD97" />
                     <SolidColorBrush x:Key="SuccessBorder" Color="#3B6D11" />
@@ -48,7 +60,7 @@
                     <SolidColorBrush x:Key="DangerBorder" Color="#A32D2D" />
                     <SolidColorBrush x:Key="WarningBackground" Color="#412402" />
                     <SolidColorBrush x:Key="WarningForeground" Color="#FAC775" />
-                    <SolidColorBrush x:Key="SubtleSurface" Color="#262624" />
+                    <SolidColorBrush x:Key="SubtleSurface" Color="#2B2B28" />
                     <SolidColorBrush x:Key="Divider" Color="#26FFFFFF" />
 
                     <!-- Same six hues, dimmed so they sit on a dark surface without glowing. -->
