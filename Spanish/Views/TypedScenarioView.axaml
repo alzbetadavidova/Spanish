@@ -8,22 +8,33 @@
     <StackPanel Spacing="14" MaxWidth="460">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
         <StackPanel Spacing="6">
-            <TextBlock Text="{Binding Prompt}" Classes="prompt" />
+            <!-- Sized from its own length: a numeral date runs long enough to crowd out the box. -->
+            <TextBlock Text="{Binding Prompt}" Classes="prompt"
+                       FontSize="{Binding Prompt, Converter={StaticResource PromptSize}}"
+                       LineHeight="{Binding Prompt, Converter={StaticResource PromptSize}, ConverterParameter=line}" />
             <TextBlock Text="{Binding PromptDetail}" Classes="translation"
                        IsVisible="{Binding PromptDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
 
         <!--
-        Deliberately not wrapped. A wrapped TextBox lays out as several visual lines, and Avalonia's
-        Android IME reports only the caret's line to the keyboard, so each composition update appends
-        instead of replacing and typing gains stray letters. A long answer scrolls sideways instead.
-        ShowSuggestions off stops the keyboard autocorrecting Spanish words into English ones.
+        Three input options, not one, because the stray letters were the keyboard's predictive text.
+        Confirmed on the device: turning predictions off in the Samsung keyboard's own settings made
+        typing behave, so the app has to ask for the same thing rather than leave the phone
+        configured around it. ShowSuggestions alone is routinely ignored by Samsung's keyboard;
+        IsSensitive is what actually stops prediction and personalised learning. It does not hide
+        what is typed - Avalonia draws the text itself, and masking would need PasswordChar.
+
+        Deliberately not wrapped either. A wrapped TextBox lays out as several visual lines, and
+        Avalonia's Android IME reports only the caret's line, so a composition update can append
+        rather than replace. A long answer scrolls sideways instead.
         Enter still submits because AcceptsReturn stays off.
         -->
         <TextBox x:Name="AnswerBox" Text="{Binding Answer}" PlaceholderText="Type your answer"
                  FontSize="20" Padding="12,10"
                  HorizontalContentAlignment="Center" TextAlignment="Center"
                  TextInputOptions.ShowSuggestions="False"
+                 TextInputOptions.IsSensitive="True"
+                 TextInputOptions.AutoCapitalization="False"
                  IsReadOnly="{Binding IsChecked}">
             <TextBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />

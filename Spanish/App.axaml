@@ -89,6 +89,7 @@
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <views:StringToGeometryConverter x:Key="Geometry" />
+            <views:PromptSizeConverter x:Key="PromptSize" />
 
             <!-- The full arc of the palette, for the sidebar edge and the card's top rule. -->
             <LinearGradientBrush x:Key="PastelRainbow" StartPoint="0%,0%" EndPoint="100%,0%">

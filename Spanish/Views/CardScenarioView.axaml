@@ -24,13 +24,17 @@
                 <Border Background="{StaticResource PastelRainbow}" CornerRadius="12,12,0,0" />
                 <Border Grid.Row="1" MinHeight="216" Padding="24">
                     <StackPanel VerticalAlignment="Center" Spacing="6">
-                        <TextBlock Text="{Binding Front}" Classes="prompt" IsVisible="{Binding !IsFlipped}" />
+                        <TextBlock Text="{Binding Front}" Classes="prompt" IsVisible="{Binding !IsFlipped}"
+                                   FontSize="{Binding Front, Converter={StaticResource PromptSize}}"
+                                   LineHeight="{Binding Front, Converter={StaticResource PromptSize}, ConverterParameter=line}" />
                         <TextBlock Text="Click or press Space to flip" Classes="muted" HorizontalAlignment="Center"
                                    Margin="0,8,0,0" IsVisible="{Binding !IsFlipped}" />
 
                         <!-- Once flipped the question becomes the context line and the answer takes the focus. -->
                         <TextBlock Text="{Binding Front}" Classes="translation" IsVisible="{Binding IsFlipped}" />
-                        <TextBlock Text="{Binding Back}" Classes="prompt" IsVisible="{Binding IsFlipped}" />
+                        <TextBlock Text="{Binding Back}" Classes="prompt" IsVisible="{Binding IsFlipped}"
+                                   FontSize="{Binding Back, Converter={StaticResource PromptSize}}"
+                                   LineHeight="{Binding Back, Converter={StaticResource PromptSize}, ConverterParameter=line}" />
                         <TextBlock Text="{Binding BackDetail}" Classes="translation" IsVisible="{Binding IsFlipped}" />
                     </StackPanel>
                 </Border>

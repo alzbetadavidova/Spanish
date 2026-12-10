@@ -36,7 +36,9 @@
     <StackPanel Spacing="14" MaxWidth="460">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
         <StackPanel Spacing="6">
-            <TextBlock Text="{Binding Word}" Classes="prompt" />
+            <TextBlock Text="{Binding Word}" Classes="prompt"
+                       FontSize="{Binding Word, Converter={StaticResource PromptSize}}"
+                       LineHeight="{Binding Word, Converter={StaticResource PromptSize}, ConverterParameter=line}" />
             <TextBlock Text="{Binding Translation}" Classes="translation" />
         </StackPanel>
 

@@ -22,6 +22,8 @@
                 <TextBox Grid.Column="2" Text="{Binding Answer}" PlaceholderText="{Binding Placeholder}"
                          FontSize="20" IsReadOnly="{Binding IsChecked}"
                          TextInputOptions.ShowSuggestions="False"
+                         TextInputOptions.IsSensitive="True"
+                         TextInputOptions.AutoCapitalization="False"
                          AutomationProperties.Name="{Binding AccessibleName}"
                          AutomationProperties.HelpText="{Binding AccessibleFeedback}" />
                 <TextBlock Grid.Column="3" Text="{Binding Feedback}" Margin="10,0,0,0"
@@ -46,6 +48,8 @@
                     <TextBox Grid.Column="1" Text="{Binding Answer}" PlaceholderText="{Binding Placeholder}"
                              FontSize="20" IsReadOnly="{Binding IsChecked}"
                              TextInputOptions.ShowSuggestions="False"
+                             TextInputOptions.IsSensitive="True"
+                             TextInputOptions.AutoCapitalization="False"
                              AutomationProperties.Name="{Binding AccessibleName}"
                              AutomationProperties.HelpText="{Binding AccessibleFeedback}" />
                 </Grid>
@@ -76,7 +80,9 @@
     <StackPanel Spacing="14" MaxWidth="540">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
         <StackPanel Spacing="6">
-            <TextBlock Text="{Binding Prompt}" Classes="prompt" />
+            <TextBlock Text="{Binding Prompt}" Classes="prompt"
+                       FontSize="{Binding Prompt, Converter={StaticResource PromptSize}}"
+                       LineHeight="{Binding Prompt, Converter={StaticResource PromptSize}, ConverterParameter=line}" />
             <TextBlock Text="{Binding PromptDetail}" Classes="translation"
                        IsVisible="{Binding PromptDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
