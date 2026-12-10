@@ -32,7 +32,13 @@
         </Style>
     </UserControl.Styles>
 
-    <DockPanel>
+    <!--
+    The page's own colours, set here rather than left to Fluent's defaults of pure white on pure
+    black. Foreground is an inherited attached property, so every plain TextBlock below picks it up
+    while controls that set their own - buttons, list items - keep theirs.
+    -->
+    <DockPanel Background="{DynamicResource PageBackground}"
+               TextElement.Foreground="{DynamicResource PageForeground}">
         <!-- The rail's edge is the one place the whole palette shows at once. -->
         <Border x:Name="Rail" DockPanel.Dock="Left" Width="180" Background="{DynamicResource SubtleSurface}"
                 BorderBrush="{StaticResource PastelRainbowVertical}" BorderThickness="0,0,2,0">

@@ -21,6 +21,11 @@
                     <SolidColorBrush x:Key="SubtleSurface" Color="#F6F5F2" />
                     <SolidColorBrush x:Key="Divider" Color="#1F000000" />
 
+                    <!-- The page itself. Light keeps Fluent's look; only Dark needed softening. -->
+                    <SolidColorBrush x:Key="PageBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="PageForeground" Color="#1A1A1A" />
+                    <SolidColorBrush x:Key="MutedForeground" Color="#5C5C5C" />
+
                     <!--
                     A six-step pastel rainbow used for decoration only: chips, nav icons, the article
                     buttons and the card's top edge. Nothing that carries meaning is colour-coded with
@@ -42,15 +47,20 @@
                 <ResourceDictionary x:Key="Dark">
                     <!--
                     Fluent's dark defaults are pure black behind pure white, about 21:1 contrast,
-                    which glares on an OLED phone in a dark room. These three colours are what the
-                    rest of the theme derives from, so softening them here softens everything.
-                    Warm charcoal rather than neutral grey, to match SubtleSurface below.
+                    which glares on an OLED phone in a dark room.
+
+                    These are our own keys, applied by MainView, rather than overrides of Fluent's
+                    SystemAltHighColor and friends. Overriding those did nothing: Fluent binds its
+                    brushes to its own colours with StaticResource inside its own dictionary, so an
+                    app-level Color of the same name never participates. A brush we define and
+                    consume ourselves cannot miss that way.
+
                     Text on background is 13.8:1 and muted text 6.9:1 - still past WCAG AAA and AA
                     respectively, so this is less glare, not less legibility.
                     -->
-                    <Color x:Key="SystemAltHighColor">#FF1B1B19</Color>
-                    <Color x:Key="SystemBaseHighColor">#FFE8E6E1</Color>
-                    <Color x:Key="SystemBaseMediumColor">#FFA8A49C</Color>
+                    <SolidColorBrush x:Key="PageBackground" Color="#1B1B19" />
+                    <SolidColorBrush x:Key="PageForeground" Color="#E8E6E1" />
+                    <SolidColorBrush x:Key="MutedForeground" Color="#A8A49C" />
 
                     <SolidColorBrush x:Key="SuccessBackground" Color="#173404" />
                     <SolidColorBrush x:Key="SuccessForeground" Color="#C0DD97" />
@@ -120,11 +130,11 @@
 
         <Style Selector="TextBlock.muted">
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
         </Style>
         <Style Selector="TextBlock.label">
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="TextBlock.error">
@@ -310,7 +320,7 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="4,6" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
         </Style>
     </Application.Styles>
 </Application>
