@@ -14,8 +14,8 @@
         <AndroidManifest>Properties\AndroidManifest.xml</AndroidManifest>
         <!-- Change this before publishing anywhere; it is the app's permanent identity on a device. -->
         <ApplicationId>io.github.alzbetadavidova.spanish</ApplicationId>
-        <ApplicationVersion>1</ApplicationVersion>
-        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>2</ApplicationVersion>
+        <ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
         <!--
         Pinned, not inherited. "partial" trims only assemblies marked trimmable, which leaves
         Spanish and Spanish.Core whole. They must stay whole: JsonFileStore reads and writes the
@@ -26,8 +26,13 @@
         <TrimMode>partial</TrimMode>
     </PropertyGroup>
 
-    <!-- An apk sideloads onto a phone; the Play Store would want an .aab instead. -->
-    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <!--
+    An apk sideloads onto a phone; the Play Store would want an .aab instead. Not conditioned on
+    Debug: this app is installed by sending the file to a phone and tapping it, and a Release build
+    that quietly produced an .aab instead shipped a file Android refuses to install, which looks
+    exactly like a build whose changes did not take. Switch to aab when there is a store listing.
+    -->
+    <PropertyGroup>
         <AndroidPackageFormat>apk</AndroidPackageFormat>
     </PropertyGroup>
 
