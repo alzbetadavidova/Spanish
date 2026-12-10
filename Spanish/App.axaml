@@ -19,6 +19,10 @@
                     <SolidColorBrush x:Key="PageBackground" Color="#FBF8FD" />
                     <SolidColorBrush x:Key="PageForeground" Color="#1A1622" />
                     <SolidColorBrush x:Key="MutedForeground" Color="#6B6380" />
+                    <SolidColorBrush x:Key="FieldWell" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="FieldFocus" Color="#6A55F0" />
+                    <SolidColorBrush x:Key="NavSelected" Color="#E6E1FF" />
+                    <SolidColorBrush x:Key="CardSurface" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="SubtleSurface" Color="#F2EDF7" />
                     <SolidColorBrush x:Key="Divider" Color="#1A000000" />
 
@@ -57,6 +61,10 @@
                     </LinearGradientBrush>
                     <SolidColorBrush x:Key="PageForeground" Color="#F7F3FB" />
                     <SolidColorBrush x:Key="MutedForeground" Color="#9A91AD" />
+                    <SolidColorBrush x:Key="FieldWell" Color="#17141D" />
+                    <SolidColorBrush x:Key="FieldFocus" Color="#9B8CFF" />
+                    <SolidColorBrush x:Key="NavSelected" Color="#2E2552" />
+                    <SolidColorBrush x:Key="CardSurface" Color="#211D2A" />
                     <SolidColorBrush x:Key="SubtleSurface" Color="#211D2A" />
                     <SolidColorBrush x:Key="Divider" Color="#403750" />
 
@@ -193,7 +201,7 @@
         </Style>
 
         <Style Selector="Button.card">
-            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSurface}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="20" />
@@ -292,6 +300,22 @@
         </Style>
 
         <!-- One hue per nav entry, on the icon only so the labels stay plain text. -->
+
+        <!--
+        The selected nav item. Left to Fluent it takes the platform accent, which on this palette
+        came out a loud magenta-purple against everything else; deep iris keeps it in the family.
+        Both the rail and the bottom bar use Classes="nav", so this covers the two of them.
+        -->
+        <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavSelected}" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <Style Selector="ListBox.nav ListBoxItem:selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavSelected}" />
+        </Style>
+        <Style Selector="ListBox.nav ListBoxItem:selected:focus /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavSelected}" />
+        </Style>
         <Style Selector="ListBox.nav > ListBoxItem:nth-child(1) PathIcon">
             <Setter Property="Foreground" Value="{DynamicResource Pastel1Foreground}" />
         </Style>
@@ -355,6 +379,29 @@
         </Style>
 
         <!-- Everything typed into: a well, not a raised object. -->
+
+        <!--
+        The answer box, carved in rather than raised. Styled on the template border because that is
+        the element Fluent actually paints; setting Background on the TextBox leaves the inner
+        border showing through. Without this the focused state picks up the platform accent, which
+        on a bare X server came out neon magenta around a pure black hole.
+        -->
+        <Style Selector="TextBox /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldWell}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+        <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldWell}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MutedForeground}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldWell}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldFocus}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
         <Style Selector="TextBox">
             <Setter Property="CornerRadius" Value="14" />
         </Style>
