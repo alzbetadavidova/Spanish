@@ -44,13 +44,13 @@
                        HorizontalAlignment="Center" Margin="0,12,0,0" />
 
             <Grid>
-                <!-- A wrong conjugation adds the table of all forms, which can be taller than the window. -->
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <!-- Stretch, not Center: the scenarios cap themselves with MaxWidth and centre
-                         within it, so they can give back width instead of overflowing. -->
-                    <ContentControl Content="{Binding CurrentScenario}"
-                                    HorizontalAlignment="Stretch" VerticalAlignment="Center" />
-                </ScrollViewer>
+                <!-- Each scenario owns its own vertical layout now: the typed one docks its
+                     controls to the bottom and scrolls its card, the others centre and scroll
+                     themselves. So this hands over the whole area instead of centring in it.
+                     Stretch horizontally too: they cap themselves with MaxWidth and centre within
+                     it, so they can give back width instead of overflowing. -->
+                <ContentControl Content="{Binding CurrentScenario}"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                 <StackPanel IsVisible="{Binding IsEmpty}" Spacing="8"
                             HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
                     <TextBlock Text="Nothing to practice" Classes="heading" HorizontalAlignment="Center" />

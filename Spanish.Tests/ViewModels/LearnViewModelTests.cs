@@ -31,6 +31,81 @@ public class LearnViewModelTests
     private LearnViewModel Create(SessionSettings? settings = null) =>
         new(_context, _settingsStore, settings ?? GenderOnly, new FakeRandom(), new FakeClock());
 
+    private static readonly SessionSettings FillOnly = new()
+    {
+        IncludeVerbs = false,
+        IncludeAdjectives = false,
+        IncludePrepositions = false,
+        IncludeNumerals = false,
+        NounScenarioTypes = [ScenarioType.Fill]
+    };
+
+    [Test]
+    public void FirstScenarioOfASession_HasNothingToRecap()
+    {
+        var learn = Create(FillOnly);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.LastAnswer, Is.Null);
+            Assert.That(learn.CurrentScenario!.PreviousAnswer, Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task CompletingAScenario_HandsItsRecapToTheNextOne()
+    {
+        var learn = Create(FillOnly);
+        var first = (TypedScenarioViewModel)learn.CurrentScenario!;
+        first.Answer = "nonsense";
+        await first.SubmitCommand.ExecuteAsync(null); // checks
+        await first.SubmitCommand.ExecuteAsync(null); // moves on
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.CurrentScenario, Is.Not.SameAs(first));
+            Assert.That(learn.CurrentScenario!.PreviousAnswer, Is.Not.Null);
+            Assert.That(learn.CurrentScenario.PreviousAnswer!.Correct, Is.False);
+            Assert.That(learn.CurrentScenario.PreviousAnswer.Summary, Is.EqualTo("you put nonsense"));
+        });
+    }
+
+    [Test]
+    public async Task CompletingAScenarioThatCannotBeRecapped_LeavesTheTileEmpty()
+    {
+        var learn = Create();
+        var first = (GenderScenarioViewModel)learn.CurrentScenario!;
+
+        first.ChooseCommand.Execute(Article.La);
+        await first.SubmitCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.LastAnswer, Is.Null, "a gender pick has nothing to quote back");
+            Assert.That(learn.CurrentScenario!.PreviousAnswer, Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task StartingANewSession_ForgetsTheRecapFromTheOldOne()
+    {
+        var learn = Create(FillOnly);
+        var first = (TypedScenarioViewModel)learn.CurrentScenario!;
+        first.Answer = "nonsense";
+        await first.SubmitCommand.ExecuteAsync(null);
+        await first.SubmitCommand.ExecuteAsync(null);
+        Assert.That(learn.LastAnswer, Is.Not.Null, "precondition: there is something to forget");
+
+        learn.OpenSettingsCommand.Execute(null);
+        await learn.StartSessionCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.LastAnswer, Is.Null);
+            Assert.That(learn.CurrentScenario!.PreviousAnswer, Is.Null);
+        });
+    }
+
     [Test]
     public void Constructor_ShowsFirstScenario()
     {

@@ -77,7 +77,11 @@
         </Style>
     </UserControl.Styles>
 
-    <StackPanel Spacing="14" MaxWidth="540">
+    <!-- LearnView hands over the whole area, so the centring and the scrolling that
+         used to live there belong here now. Centred while the content is shorter than
+         the space, scrolling once it is taller. -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14" MaxWidth="540" VerticalAlignment="Center">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
         <StackPanel Spacing="6">
             <TextBlock Text="{Binding Prompt}" Classes="prompt"
@@ -105,5 +109,6 @@
                 <TextBlock Text="Next · Enter" IsVisible="{Binding IsChecked}" />
             </Panel>
         </Button>
-    </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

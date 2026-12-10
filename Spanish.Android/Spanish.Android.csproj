@@ -14,8 +14,8 @@
         <AndroidManifest>Properties\AndroidManifest.xml</AndroidManifest>
         <!-- Change this before publishing anywhere; it is the app's permanent identity on a device. -->
         <ApplicationId>io.github.alzbetadavidova.spanish</ApplicationId>
-        <ApplicationVersion>6</ApplicationVersion>
-        <ApplicationDisplayVersion>1.5</ApplicationDisplayVersion>
+        <ApplicationVersion>7</ApplicationVersion>
+        <ApplicationDisplayVersion>1.6</ApplicationDisplayVersion>
         <!--
         Pinned, not inherited. "partial" trims only assemblies marked trimmable, which leaves
         Spanish and Spanish.Core whole. They must stay whole: JsonFileStore reads and writes the

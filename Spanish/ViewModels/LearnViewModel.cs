@@ -53,6 +53,14 @@ public partial class LearnViewModel : ObservableObject, IPage
     [ObservableProperty]
     private bool _isSettingsOpen;
 
+    /// <summary>
+    /// How the previous question went, shown above the answer box. It survives into the next
+    /// question on purpose - that is the whole point of it - and is cleared when a new session
+    /// starts, since it would otherwise describe a question from a different set of settings.
+    /// </summary>
+    [ObservableProperty]
+    private AnswerRecap? _lastAnswer;
+
     public bool IsEmpty => CurrentScenario is null;
 
     public string ProgressText => $"{_session.Answered} answered · {_session.CorrectCount} correct";
@@ -77,6 +85,7 @@ public partial class LearnViewModel : ObservableObject, IPage
     {
         var settings = Settings.ToSettings();
         _session = CreateSession(settings);
+        LastAnswer = null;
         IsSettingsOpen = false;
         OnPropertyChanged(nameof(SummaryChips));
         OnPropertyChanged(nameof(ProgressText));
@@ -93,7 +102,12 @@ public partial class LearnViewModel : ObservableObject, IPage
     private void ShowNext()
     {
         var scenario = _session.Next();
-        CurrentScenario = scenario is null ? null : ScenarioViewModel.Create(scenario, OnCompletedAsync);
+        var next = scenario is null ? null : ScenarioViewModel.Create(scenario, OnCompletedAsync);
+        if (next is not null)
+        {
+            next.PreviousAnswer = LastAnswer;
+        }
+        CurrentScenario = next;
     }
 
     private async Task OnCompletedAsync(Scenario scenario, bool correct)
@@ -103,6 +117,7 @@ public partial class LearnViewModel : ObservableObject, IPage
         {
             return;
         }
+        LastAnswer = CurrentScenario?.Recap;
         _session.Record(scenario, correct);
         OnPropertyChanged(nameof(ProgressText));
         ShowNext();

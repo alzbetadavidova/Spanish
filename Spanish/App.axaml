@@ -23,6 +23,12 @@
                     <SolidColorBrush x:Key="FieldFocus" Color="#6A55F0" />
                     <SolidColorBrush x:Key="NavSelected" Color="#E6E1FF" />
                     <SolidColorBrush x:Key="CardSurface" Color="#FFFFFF" />
+                    <!-- The prompt card's face. A gentle diagonal so it reads as a lit surface
+                         rather than a flat rectangle; the dark one carries most of the effect. -->
+                    <LinearGradientBrush x:Key="PromptCardFace" StartPoint="0%,0%" EndPoint="40%,100%">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#FBF8FE" Offset="1" />
+                    </LinearGradientBrush>
                     <SolidColorBrush x:Key="SubtleSurface" Color="#F2EDF7" />
                     <SolidColorBrush x:Key="Divider" Color="#1A000000" />
 
@@ -65,6 +71,11 @@
                     <SolidColorBrush x:Key="FieldFocus" Color="#9B8CFF" />
                     <SolidColorBrush x:Key="NavSelected" Color="#2E2552" />
                     <SolidColorBrush x:Key="CardSurface" Color="#211D2A" />
+                    <LinearGradientBrush x:Key="PromptCardFace" StartPoint="0%,0%" EndPoint="40%,100%">
+                        <GradientStop Color="#2B2537" Offset="0" />
+                        <GradientStop Color="#221E2C" Offset="0.46" />
+                        <GradientStop Color="#1B1724" Offset="1" />
+                    </LinearGradientBrush>
                     <SolidColorBrush x:Key="SubtleSurface" Color="#211D2A" />
                     <SolidColorBrush x:Key="Divider" Color="#403750" />
 
@@ -401,6 +412,59 @@
             <Setter Property="Background" Value="{DynamicResource FieldWell}" />
             <Setter Property="BorderBrush" Value="{DynamicResource FieldFocus}" />
             <Setter Property="BorderThickness" Value="2" />
+        </Style>
+
+        <!--
+        The prompt card. Its top edge is fixed and it grows downward, so a two-word prompt and a
+        full written-out date are the same screen with a taller card rather than two layouts that
+        move everything around.
+        -->
+        <Style Selector="Border.promptCard">
+            <Setter Property="Background" Value="{DynamicResource PromptCardFace}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="22,20" />
+            <Setter Property="BoxShadow" Value="0 14 32 -16 #B3000000" />
+        </Style>
+
+        <!-- The instruction, demoted to a label on the card rather than a line of its own. -->
+        <Style Selector="TextBlock.eyebrow">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="1.1" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+        </Style>
+
+        <!--
+        The last answer, kept above the answer box. The space freed by pinning the controls was
+        dead otherwise, and seeing the previous correction while typing the next answer is the
+        point of it.
+        -->
+        <Style Selector="Border.recap">
+            <Setter Property="Background" Value="{DynamicResource SubtleSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="11,9" />
+        </Style>
+        <Style Selector="Border.recapMark">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="11" />
+        </Style>
+        <Style Selector="Border.recapMark.success">
+            <Setter Property="Background" Value="{DynamicResource SuccessBorder}" />
+        </Style>
+        <Style Selector="Border.recapMark.danger">
+            <Setter Property="Background" Value="{DynamicResource DangerBorder}" />
+        </Style>
+        <!-- Both mark colours are the same in either theme, so the ink on them is fixed too. -->
+        <Style Selector="Border.recapMark.success TextBlock">
+            <Setter Property="Foreground" Value="#07331F" />
+        </Style>
+        <Style Selector="Border.recapMark.danger TextBlock">
+            <Setter Property="Foreground" Value="#3A0414" />
         </Style>
         <Style Selector="TextBox">
             <Setter Property="CornerRadius" Value="14" />

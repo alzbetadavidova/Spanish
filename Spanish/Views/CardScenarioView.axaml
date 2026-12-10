@@ -14,7 +14,11 @@
         <KeyBinding Gesture="NumPad2" Command="{Binding KnewItCommand}" />
     </UserControl.KeyBindings>
 
-    <StackPanel Spacing="16" MaxWidth="460">
+    <!-- LearnView hands over the whole area, so the centring and the scrolling that
+         used to live there belong here now. Centred while the content is shorter than
+         the space, scrolling once it is taller. -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" MaxWidth="460" VerticalAlignment="Center">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
 
         <Button Classes="card" Command="{Binding FlipCommand}" HorizontalAlignment="Stretch"
@@ -53,5 +57,6 @@
                 <TextBlock Text="Knew it · 2" />
             </Button>
         </UniformGrid>
-    </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

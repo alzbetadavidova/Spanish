@@ -343,6 +343,71 @@ public class ScenarioViewModelTests
     }
 
     [Test]
+    public void Typed_Recap_IsEmptyUntilSomethingIsAnswered()
+    {
+        var typed = Typed();
+
+        Assert.That(typed.Recap, Is.Null);
+    }
+
+    [Test]
+    public async Task Typed_Recap_AfterACorrectAnswer_SaysSo()
+    {
+        var typed = Typed();
+        typed.Answer = "hablás";
+
+        await typed.SubmitCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typed.Recap!.Correct, Is.True);
+            Assert.That(typed.Recap.Expected, Is.EqualTo("hablás"));
+            Assert.That(typed.Recap.Summary, Is.EqualTo("you had it"));
+        });
+    }
+
+    [Test]
+    public async Task Typed_Recap_AfterAWrongAnswer_QuotesWhatWasTyped()
+    {
+        var typed = Typed();
+        typed.Answer = "hablas tu";
+
+        await typed.SubmitCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typed.Recap!.Correct, Is.False);
+            Assert.That(typed.Recap.Expected, Is.EqualTo("hablás"));
+            Assert.That(typed.Recap.Summary, Is.EqualTo("you put hablas tu"));
+        });
+    }
+
+    [Test]
+    public void Typed_Recap_AfterGivingUp_SaysItWasSkippedRatherThanQuotingNothing()
+    {
+        var typed = Typed();
+
+        typed.RevealCommand.Execute(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typed.Recap!.Correct, Is.False);
+            Assert.That(typed.Recap.Expected, Is.EqualTo("hablás"));
+            Assert.That(typed.Recap.Summary, Is.EqualTo("you skipped it"));
+        });
+    }
+
+    [Test]
+    public void Card_Recap_IsEmpty_BecauseSelfAssessmentHasNothingToQuote()
+    {
+        var card = new CardScenarioViewModel(
+            new CardScenario(TestData.Ciudad(), Direction.EnglishToSpanish, "city", "la ciudad", "las ciudades"),
+            OnCompleted);
+
+        Assert.That(card.Recap, Is.Null);
+    }
+
+    [Test]
     public void Typed_DontKnow_WithSeveralAcceptedAnswers_ShowsTheFirst()
     {
         var typed = new TypedScenarioViewModel(
