@@ -88,11 +88,15 @@ public partial class TypedScenarioViewModel(TypedScenario scenario, Func<Scenari
     private string? _validationMessage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsChecked), nameof(IsCorrect), nameof(IsIncorrect), nameof(Feedback), nameof(ShowNotes),
-        nameof(ShowVerbForms))]
+    [NotifyPropertyChangedFor(nameof(IsChecked), nameof(IsNotChecked), nameof(IsCorrect), nameof(IsIncorrect), nameof(Feedback),
+        nameof(ShowNotes), nameof(ShowVerbForms))]
+    [NotifyCanExecuteChangedFor(nameof(RevealCommand))]
     private AnswerResult? _result;
 
     public bool IsChecked => Result is not null;
+
+    /// <summary>Nothing has been answered yet, so giving up is still on offer.</summary>
+    public bool IsNotChecked => Result is null;
     public bool ShowNotes => IsChecked && HasNotes;
     public bool IsCorrect => Result?.IsCorrect == true;
     public bool IsIncorrect => Result is { IsCorrect: false };
@@ -124,6 +128,18 @@ public partial class TypedScenarioViewModel(TypedScenario scenario, Func<Scenari
         }
         Result = AnswerChecker.Check(Answer, scenario.ExpectedAnswers);
     }
+
+    /// <summary>
+    /// Gives up on the question: shows the answer and counts it wrong, so a word you do not know
+    /// can be moved past without typing nonsense at it. The card exercise calls its equivalent
+    /// DidNotKnow and finishes straight away; here the answer is revealed first, as a wrong guess
+    /// would be, so the correction is still read before moving on.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(IsNotChecked))]
+    private void Reveal() =>
+        // An empty answer is incorrect by definition, and Check is already the one place deciding
+        // which of several accepted answers is the one worth showing.
+        Result = AnswerChecker.Check(null, scenario.ExpectedAnswers);
 }
 
 /// <summary>One person of an endings exercise: the root is shown, the ending is typed.</summary>
