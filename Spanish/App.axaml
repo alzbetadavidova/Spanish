@@ -28,6 +28,9 @@
                     <SolidColorBrush x:Key="NavSelected" Color="#E6E1FF" />
                     <SolidColorBrush x:Key="ControlSurface" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="ControlBorder" Color="#E2DAEC" />
+                    <SolidColorBrush x:Key="ChipSelected" Color="#6A55F0" />
+                    <SolidColorBrush x:Key="ChipSelectedBorder" Color="#5A46E0" />
+                    <SolidColorBrush x:Key="ChipSelectedForeground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="CardSurface" Color="#FFFFFF" />
                     <!-- The prompt card's face. A gentle diagonal so it reads as a lit surface
                          rather than a flat rectangle; the dark one carries most of the effect. -->
@@ -78,6 +81,9 @@
                     <SolidColorBrush x:Key="NavSelected" Color="#2E2552" />
                     <SolidColorBrush x:Key="ControlSurface" Color="#2E2838" />
                     <SolidColorBrush x:Key="ControlBorder" Color="#403750" />
+                    <SolidColorBrush x:Key="ChipSelected" Color="#5B48D8" />
+                    <SolidColorBrush x:Key="ChipSelectedBorder" Color="#7D6BFF" />
+                    <SolidColorBrush x:Key="ChipSelectedForeground" Color="#F4F1FF" />
                     <SolidColorBrush x:Key="CardSurface" Color="#211D2A" />
                     <LinearGradientBrush x:Key="PromptCardFace" StartPoint="0%,0%" EndPoint="40%,100%">
                         <GradientStop Color="#2B2537" Offset="0" />
@@ -302,6 +308,27 @@
         <Style Selector="Border.banner.danger">
             <Setter Property="Background" Value="{DynamicResource DangerBackground}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource DangerForeground}" />
+        </Style>
+
+        <!--
+        A ticked chip. Left to Fluent this is the platform accent, the same loud magenta-purple
+        that was already replaced on the nav and the answer box, and it was the last place it
+        showed. The colour goes on the ToggleButton rather than straight onto the template part so
+        there is one source of truth: hover and press bind back to the button's own Background, so
+        they follow this without a rule each.
+
+        The part still needs saying explicitly, because Fluent's own checked style paints the
+        ContentPresenter directly and a template binding does not outrank a setter on the part.
+        -->
+        <Style Selector="ToggleButton.chip:checked">
+            <Setter Property="Background" Value="{DynamicResource ChipSelected}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ChipSelectedBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource ChipSelectedForeground}" />
+        </Style>
+        <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[ToggleButton].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[ToggleButton].BorderBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{Binding $parent[ToggleButton].Foreground}" />
         </Style>
 
         <Style Selector="Border.chipLabel">
