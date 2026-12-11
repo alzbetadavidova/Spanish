@@ -152,6 +152,30 @@
                     </Grid>
                 </Border>
 
+                <!--
+                Appearance is in this pane because it is where a user goes looking for settings,
+                but it is not one of the staged session settings: it takes effect as it is clicked,
+                and Reset and Start session leave it alone. The note says so, because a pane with
+                a Start session button at the bottom otherwise implies everything in it is waiting.
+                -->
+                <Border Classes="separator">
+                    <Grid Classes="row" ColumnDefinitions="Auto,*">
+                        <TextBlock Text="Appearance" Classes="rowLabel" />
+                        <StackPanel Grid.Column="1">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <RadioButton GroupName="Theme" Content="System"
+                                             IsChecked="{Binding Appearance.IsSystem, Mode=TwoWay}" />
+                                <RadioButton GroupName="Theme" Content="Light"
+                                             IsChecked="{Binding Appearance.IsLight, Mode=TwoWay}" />
+                                <RadioButton GroupName="Theme" Content="Dark"
+                                             IsChecked="{Binding Appearance.IsDark, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Text="Applies straight away, and is remembered next time. System follows your computer's setting."
+                                       Classes="muted" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Border Classes="separator">
                     <Grid Classes="row" ColumnDefinitions="Auto,*">
                         <TextBlock Text="Order" Classes="rowLabel" />

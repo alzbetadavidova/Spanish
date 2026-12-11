@@ -22,7 +22,7 @@ public partial class LearnViewModel : ObservableObject, IPage
     private bool _settingsNeedSaving;
 
     public LearnViewModel(LibraryContext context, IFileStore<SessionSettings> settingsStore, SessionSettings settings,
-        IRandomSource random, IClock clock)
+        IRandomSource random, IClock clock, AppearanceViewModel appearance)
     {
         _context = context;
         _settingsStore = settingsStore;
@@ -33,7 +33,7 @@ public partial class LearnViewModel : ObservableObject, IPage
         // Saved settings may name topics that were deleted since.
         var valid = settings.WithTopicsFrom(context.Library.Topics);
         _settingsNeedSaving = !ReferenceEquals(valid, settings);
-        Settings = new SessionSettingsViewModel(context.Library, valid);
+        Settings = new SessionSettingsViewModel(context.Library, valid, appearance);
         Settings.PropertyChanged += OnSettingsPropertyChanged;
         _session = CreateSession(valid);
 

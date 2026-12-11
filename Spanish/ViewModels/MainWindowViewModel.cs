@@ -12,6 +12,8 @@ public record NavItem(string Label, string Icon, IPage Page);
 public partial class MainWindowViewModel(
     IFileStore<LearnLibrary> libraryStore,
     IFileStore<SessionSettings> settingsStore,
+    IFileStore<AppPreferences> preferencesStore,
+    IThemeHost themeHost,
     IRandomSource random,
     IClock clock) : ObservableObject
 {
@@ -68,6 +70,10 @@ public partial class MainWindowViewModel(
     {
         var library = await libraryStore.LoadAsync();
         var settings = await settingsStore.LoadAsync();
+        // A damaged preferences file just falls back to following the system; it is not worth a
+        // notice of its own next to a damaged library or settings file.
+        var preferences = await preferencesStore.LoadAsync();
+        var appearance = new AppearanceViewModel(preferencesStore, themeHost, preferences.Value);
 
         if (library.CorruptFileBackupPath is not null)
         {
@@ -81,7 +87,7 @@ public partial class MainWindowViewModel(
         Context = new LibraryContext(library.Value, libraryStore);
         NavItems =
         [
-            new("Learn", "M12 3L1 9l11 6 9-4.9V17h2V9L12 3z", new LearnViewModel(Context, settingsStore, settings.Value, random, clock)),
+            new("Learn", "M12 3L1 9l11 6 9-4.9V17h2V9L12 3z", new LearnViewModel(Context, settingsStore, settings.Value, random, clock, appearance)),
             new("Library", "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z", new LibraryViewModel(Context)),
             new("Stats", "M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z", new StatsViewModel(Context, clock))
         ];
