@@ -22,16 +22,17 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var viewModel = CreateMainViewModel();
-
+        // Built inside the cases, not before them: with no lifetime to host it there is nothing to
+        // build it for, and the UI tests start this app headless precisely so that they get the
+        // real styles and resources without the real library and settings files behind them.
         switch (ApplicationLifetime)
         {
             case IClassicDesktopStyleApplicationLifetime desktop:
-                desktop.MainWindow = new MainWindow { DataContext = viewModel };
+                desktop.MainWindow = new MainWindow { DataContext = CreateMainViewModel() };
                 break;
             // Android (and the browser) give the app a single view instead of a window.
             case ISingleViewApplicationLifetime singleView:
-                singleView.MainView = new MainView { DataContext = viewModel };
+                singleView.MainView = new MainView { DataContext = CreateMainViewModel() };
                 break;
         }
 
