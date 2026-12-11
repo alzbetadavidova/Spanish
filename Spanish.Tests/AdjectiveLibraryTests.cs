@@ -308,6 +308,26 @@ public class AdjectiveLibraryTests
         });
     }
 
+    /// <summary>
+    /// Reported from real use: "amable" was marked wrong for "nice". It is a fair translation, and
+    /// three of its nearest neighbours already accepted it, so the entry was the odd one out
+    /// rather than the checker being strict. Pinned because this is a lexical judgement no rule
+    /// can derive - nothing in the data says these four words overlap.
+    /// </summary>
+    [TestCase("amable")]
+    [TestCase("simpático")]
+    [TestCase("agradable")]
+    [TestCase("bonito")]
+    public void SeedLibrary_TheAdjectivesThatMeanNice_AllAcceptIt(string word)
+    {
+        var adjective = SeedLibrary.Load().Adjectives.Single(a => a.BaseValue == word);
+
+        var result = AnswerChecker.Check("nice", adjective.TranslationAlternatives);
+
+        Assert.That(result.IsCorrect, Is.True,
+            $"{word} means nice among other things, so typing \"nice\" has to count");
+    }
+
     [Test]
     public void SeedLibrary_AdjectivesAreValidAndPracticable()
     {

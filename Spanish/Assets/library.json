@@ -4440,7 +4440,7 @@
     },
     {
       "BaseValue": "amable",
-      "Translation": "kind",
+      "Translation": "kind; nice",
       "LinkedNouns": ["señor", "señora", "enfermera", "médico"],
       "Topics": ["people"]
     },
