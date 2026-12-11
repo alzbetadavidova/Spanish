@@ -16,12 +16,18 @@
                 now hold the saturated hues of that palette rather than the old chalky tints.
                 -->
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="PageBackground" Color="#FBF8FD" />
+                    <LinearGradientBrush x:Key="PageBackground" StartPoint="0%,0%" EndPoint="35%,100%">
+                        <GradientStop Color="#FDFCFF" Offset="0" />
+                        <GradientStop Color="#F8F4FC" Offset="0.5" />
+                        <GradientStop Color="#F3EDF9" Offset="1" />
+                    </LinearGradientBrush>
                     <SolidColorBrush x:Key="PageForeground" Color="#1A1622" />
                     <SolidColorBrush x:Key="MutedForeground" Color="#6B6380" />
                     <SolidColorBrush x:Key="FieldWell" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="FieldFocus" Color="#6A55F0" />
                     <SolidColorBrush x:Key="NavSelected" Color="#E6E1FF" />
+                    <SolidColorBrush x:Key="ControlSurface" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ControlBorder" Color="#E2DAEC" />
                     <SolidColorBrush x:Key="CardSurface" Color="#FFFFFF" />
                     <!-- The prompt card's face. A gentle diagonal so it reads as a lit surface
                          rather than a flat rectangle; the dark one carries most of the effect. -->
@@ -70,6 +76,8 @@
                     <SolidColorBrush x:Key="FieldWell" Color="#17141D" />
                     <SolidColorBrush x:Key="FieldFocus" Color="#9B8CFF" />
                     <SolidColorBrush x:Key="NavSelected" Color="#2E2552" />
+                    <SolidColorBrush x:Key="ControlSurface" Color="#2E2838" />
+                    <SolidColorBrush x:Key="ControlBorder" Color="#403750" />
                     <SolidColorBrush x:Key="CardSurface" Color="#211D2A" />
                     <LinearGradientBrush x:Key="PromptCardFace" StartPoint="0%,0%" EndPoint="40%,100%">
                         <GradientStop Color="#2B2537" Offset="0" />
@@ -146,6 +154,46 @@
 
     <Application.Styles>
         <FluentTheme />
+
+        <!--
+        Ordinary buttons. This block has to come before the classed button styles below, not after:
+        Avalonia resolves competing style setters by document order rather than by how specific the
+        selector is, so a generic Button style placed last silently overrides every .accent and
+        .pastel setter it shares a property with. That is what was quietly turning the accent
+        button's corner radius back down to 14.
+
+        Fluent's own light button is SystemBaseLowColor, 20% black, which lands at #C9C7CB on a
+        near-white page and reads as a disabled control rather than a button. These give it a real
+        surface in both themes instead.
+        -->
+        <Style Selector=":is(Button)">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource ControlSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <!--
+        Hover and press, for every button at once. Fluent paints its own grey over the template
+        part in these states, which would throw away whatever colour the button actually has - the
+        accent button went grey under the pointer. Binding the part back to its own button's
+        Background keeps each one its own colour, and the feedback comes from opacity instead, so
+        this needs no per-class repetition. Desktop-only in practice: there is no hover on a phone.
+        -->
+        <Style Selector=":is(Button):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}" />
+        </Style>
+        <Style Selector=":is(Button):pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}" />
+        </Style>
+        <Style Selector=":is(Button):pointerover">
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector=":is(Button):pressed">
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
 
         <Style Selector="TextBlock.muted">
             <Setter Property="FontSize" Value="12" />
@@ -377,6 +425,7 @@
 
         <Style Selector="Button.accent">
             <Setter Property="Background" Value="{DynamicResource AccentSweep}" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Foreground" Value="#2E1706" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="CornerRadius" Value="16" />
@@ -470,10 +519,6 @@
             <Setter Property="CornerRadius" Value="14" />
         </Style>
 
-        <!-- Ordinary buttons keep the rounding of everything else so the shapes stay one family. -->
-        <Style Selector="Button">
-            <Setter Property="CornerRadius" Value="14" />
-        </Style>
         <Style Selector="Border.banner">
             <Setter Property="CornerRadius" Value="14" />
         </Style>
