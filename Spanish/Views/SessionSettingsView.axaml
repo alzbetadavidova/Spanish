@@ -1,24 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Spanish.ViewModels"
+             xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.SessionSettingsView"
-             x:DataType="vm:LearnViewModel">
+             x:DataType="vm:LearnViewModel"
+             views:Narrow.Below="520">
 
-    <UserControl.Styles>
-        <Style Selector="Grid.row">
-            <Setter Property="Margin" Value="20,14" />
-        </Style>
-        <Style Selector="Border.separator">
-            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-        </Style>
-        <Style Selector="TextBlock.rowLabel">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
-            <Setter Property="Margin" Value="0,7,0,0" />
-        </Style>
-    </UserControl.Styles>
-
+    <!-- Resources before Styles: the narrow styles below look TwoColumns up by name. -->
     <UserControl.Resources>
         <DataTemplate x:Key="ChipTemplate" x:DataType="vm:ToggleOption">
             <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,8,8" />
@@ -30,7 +18,61 @@
         <ItemsPanelTemplate x:Key="ThreeColumns">
             <UniformGrid Columns="3" />
         </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="TwoColumns">
+            <UniformGrid Columns="2" />
+        </ItemsPanelTemplate>
     </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Grid.row">
+            <Setter Property="Margin" Value="20,14" />
+        </Style>
+        <Style Selector="Border.separator">
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="TextBlock.rowLabel">
+            <!-- The label column is Auto, so this width is what sets it; a style can change it, ColumnDefinitions cannot. -->
+            <Setter Property="Width" Value="128" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="Margin" Value="0,7,0,0" />
+        </Style>
+
+        <!-- Defaults live in styles, not on the elements: a local value would outrank the narrow override. -->
+        <Style Selector="views|SessionSettingsView ItemsControl.chips3">
+            <Setter Property="ItemsPanel" Value="{StaticResource ThreeColumns}" />
+        </Style>
+        <Style Selector="views|SessionSettingsView ItemsControl.chips4">
+            <Setter Property="ItemsPanel" Value="{StaticResource FourColumns}" />
+        </Style>
+        <Style Selector="views|SessionSettingsView UniformGrid#WordTypes">
+            <Setter Property="Columns" Value="3" />
+        </Style>
+
+        <!--
+        On a phone this pane is the whole screen, and 128px of label column plus three chips to a row
+        leaves "Prepositions" and "Preterite endings" clipped. Narrow buys the chips room by trimming
+        the label column to what the labels need and putting two chips on a row instead of three or four.
+        -->
+        <Style Selector="views|SessionSettingsView.narrow TextBlock.rowLabel">
+            <Setter Property="Width" Value="88" />
+        </Style>
+        <Style Selector="views|SessionSettingsView.narrow Grid.row">
+            <Setter Property="Margin" Value="14,14" />
+        </Style>
+        <Style Selector="views|SessionSettingsView.narrow ItemsControl">
+            <Setter Property="ItemsPanel" Value="{StaticResource TwoColumns}" />
+        </Style>
+        <Style Selector="views|SessionSettingsView.narrow UniformGrid#WordTypes">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+        <!-- 32dp is below the ~44dp a thumb needs; chips are most of the tapping on these screens. -->
+        <Style Selector="views|SessionSettingsView.narrow ToggleButton.chip">
+            <Setter Property="MinHeight" Value="44" />
+        </Style>
+    </UserControl.Styles>
+
 
     <DockPanel DataContext="{Binding Settings}" x:DataType="vm:SessionSettingsViewModel">
         <Border DockPanel.Dock="Top" Classes="separator" Padding="20,14">
@@ -53,12 +95,12 @@
             </Grid>
         </Border>
 
-        <ScrollViewer>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <Border Classes="separator">
-                    <Grid Classes="row" ColumnDefinitions="128,*">
+                    <Grid Classes="row" ColumnDefinitions="Auto,*">
                         <TextBlock Text="Word types" Classes="rowLabel" />
-                        <UniformGrid Grid.Column="1" Columns="3" RowSpacing="8">
+                        <UniformGrid x:Name="WordTypes" Grid.Column="1" RowSpacing="8">
                             <ToggleButton Classes="chip" Content="Nouns" IsChecked="{Binding IncludeNouns}" Margin="0,0,8,0" />
                             <ToggleButton Classes="chip" Content="Verbs" IsChecked="{Binding IncludeVerbs}" Margin="0,0,8,0" />
                             <ToggleButton Classes="chip" Content="Adjectives" IsChecked="{Binding IncludeAdjectives}" Margin="0,0,8,0" />
@@ -69,40 +111,40 @@
                 </Border>
 
                 <Border Classes="separator">
-                    <Grid Classes="row" ColumnDefinitions="128,*">
+                    <Grid Classes="row" ColumnDefinitions="Auto,*">
                         <TextBlock Text="Scenarios" Classes="rowLabel" />
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Nouns" Classes="muted" Margin="0,0,0,6" />
                             <ItemsControl ItemsSource="{Binding NounScenarios}" IsEnabled="{Binding IncludeNouns}"
                                           ItemTemplate="{StaticResource ChipTemplate}"
-                                          ItemsPanel="{StaticResource ThreeColumns}" />
+                                          Classes="chips3" />
                             <TextBlock Text="Verbs" Classes="muted" Margin="0,6,0,6" />
                             <ItemsControl ItemsSource="{Binding VerbScenarios}" IsEnabled="{Binding IncludeVerbs}"
                                           ItemTemplate="{StaticResource ChipTemplate}"
-                                          ItemsPanel="{StaticResource ThreeColumns}" />
+                                          Classes="chips3" />
                             <TextBlock Text="Adjectives" Classes="muted" Margin="0,6,0,6" />
                             <ItemsControl ItemsSource="{Binding AdjectiveScenarios}" IsEnabled="{Binding IncludeAdjectives}"
                                           ItemTemplate="{StaticResource ChipTemplate}"
-                                          ItemsPanel="{StaticResource ThreeColumns}" />
+                                          Classes="chips3" />
                             <TextBlock Text="Prepositions" Classes="muted" Margin="0,6,0,6" />
                             <ItemsControl ItemsSource="{Binding PrepositionScenarios}" IsEnabled="{Binding IncludePrepositions}"
                                           ItemTemplate="{StaticResource ChipTemplate}"
-                                          ItemsPanel="{StaticResource ThreeColumns}" />
+                                          Classes="chips3" />
                             <TextBlock Text="Numerals" Classes="muted" Margin="0,6,0,6" />
                             <ItemsControl ItemsSource="{Binding NumeralScenarios}" IsEnabled="{Binding IncludeNumerals}"
                                           ItemTemplate="{StaticResource ChipTemplate}"
-                                          ItemsPanel="{StaticResource ThreeColumns}" />
+                                          Classes="chips3" />
                         </StackPanel>
                     </Grid>
                 </Border>
 
                 <Border Classes="separator">
-                    <Grid Classes="row" ColumnDefinitions="128,*">
+                    <Grid Classes="row" ColumnDefinitions="Auto,*">
                         <TextBlock Text="Topics" Classes="rowLabel" />
                         <StackPanel Grid.Column="1">
                             <ItemsControl ItemsSource="{Binding Topics}"
                                           ItemTemplate="{StaticResource ChipTemplate}"
-                                          ItemsPanel="{StaticResource FourColumns}" />
+                                          Classes="chips4" />
                             <TextBlock Text="None selected means all topics." Classes="muted" />
                             <TextBlock Text="Numerals have no topics; they're practiced whatever topics you pick." Classes="muted"
                                        TextWrapping="Wrap" IsVisible="{Binding IncludeNumerals}" />
@@ -110,8 +152,32 @@
                     </Grid>
                 </Border>
 
+                <!--
+                Appearance is in this pane because it is where a user goes looking for settings,
+                but it is not one of the staged session settings: it takes effect as it is clicked,
+                and Reset and Start session leave it alone. The note says so, because a pane with
+                a Start session button at the bottom otherwise implies everything in it is waiting.
+                -->
                 <Border Classes="separator">
-                    <Grid Classes="row" ColumnDefinitions="128,*">
+                    <Grid Classes="row" ColumnDefinitions="Auto,*">
+                        <TextBlock Text="Appearance" Classes="rowLabel" />
+                        <StackPanel Grid.Column="1">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <RadioButton GroupName="Theme" Content="System"
+                                             IsChecked="{Binding Appearance.IsSystem, Mode=TwoWay}" />
+                                <RadioButton GroupName="Theme" Content="Light"
+                                             IsChecked="{Binding Appearance.IsLight, Mode=TwoWay}" />
+                                <RadioButton GroupName="Theme" Content="Dark"
+                                             IsChecked="{Binding Appearance.IsDark, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Text="Applies straight away, and is remembered next time. System follows your computer's setting."
+                                       Classes="muted" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Classes="separator">
+                    <Grid Classes="row" ColumnDefinitions="Auto,*">
                         <TextBlock Text="Order" Classes="rowLabel" />
                         <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
                                   ItemsSource="{x:Static vm:SessionSettingsViewModel.Orders}"
@@ -119,7 +185,7 @@
                     </Grid>
                 </Border>
 
-                <Grid Classes="row" ColumnDefinitions="128,*">
+                <Grid Classes="row" ColumnDefinitions="Auto,*">
                     <TextBlock Text="Direction" Classes="rowLabel" />
                     <StackPanel Grid.Column="1" Spacing="8">
                         <ComboBox HorizontalAlignment="Stretch"

@@ -5,38 +5,118 @@
              x:Class="Spanish.Views.TypedScenarioView"
              x:DataType="vm:TypedScenarioViewModel">
 
-    <StackPanel Spacing="14" Width="460">
-        <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
-        <StackPanel Spacing="6">
-            <TextBlock Text="{Binding Prompt}" Classes="prompt" />
-            <TextBlock Text="{Binding PromptDetail}" Classes="translation"
-                       IsVisible="{Binding PromptDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <!--
+    Two fixed edges and one that moves. The controls are docked to the bottom so the answer box
+    sits in the same place on every question, and the card is pinned to the top of what is left,
+    growing downward as the prompt gets longer. Before this, a long prompt pushed the box down the
+    screen and a short one pulled it up, so the thing you reach for every single question was the
+    one thing that never stayed put.
+    -->
+    <DockPanel MaxWidth="460">
+
+        <StackPanel DockPanel.Dock="Bottom" Spacing="10">
+            <!--
+            How the last question went, which is worth reading while typing the next answer. It is
+            the session's memory rather than this question's, handed over when the scenario is
+            created; it stays empty on the first question and wherever a recap would be meaningless.
+            -->
+            <Border Classes="recap"
+                    IsVisible="{Binding PreviousAnswer, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Border Classes="recapMark"
+                            Classes.success="{Binding PreviousAnswer.Correct}"
+                            Classes.danger="{Binding !PreviousAnswer.Correct}">
+                        <Panel>
+                            <TextBlock Text="&#x2713;" FontSize="17" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       IsVisible="{Binding PreviousAnswer.Correct}" />
+                            <TextBlock Text="&#x2715;" FontSize="15" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       IsVisible="{Binding !PreviousAnswer.Correct}" />
+                        </Panel>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PreviousAnswer.Expected}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding PreviousAnswer.Summary}" Classes="muted" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--
+            Three input options, not one, because the stray letters were the keyboard's predictive
+            text. Confirmed on the device: turning predictions off in the Samsung keyboard's own
+            settings made typing behave, so the app has to ask for the same thing rather than leave
+            the phone configured around it. ShowSuggestions alone is routinely ignored by Samsung's
+            keyboard; IsSensitive is what actually stops prediction and personalised learning. It
+            does not hide what is typed - Avalonia draws the text itself, and masking would need
+            PasswordChar.
+
+            Deliberately not wrapped either. A wrapped TextBox lays out as several visual lines, and
+            Avalonia's Android IME reports only the caret's line, so a composition update can append
+            rather than replace. A long answer scrolls sideways instead.
+            Enter still submits because AcceptsReturn stays off.
+            -->
+            <TextBox x:Name="AnswerBox" Text="{Binding Answer}" PlaceholderText="Type your answer"
+                     FontSize="20" Padding="14,13"
+                     HorizontalContentAlignment="Center" TextAlignment="Center"
+                     TextInputOptions.ShowSuggestions="False"
+                     TextInputOptions.IsSensitive="True"
+                     TextInputOptions.AutoCapitalization="False"
+                     IsReadOnly="{Binding IsChecked}">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />
+                </TextBox.KeyBindings>
+            </TextBox>
+            <TextBlock Text="{Binding ValidationMessage}" Classes="error" HorizontalAlignment="Center"
+                       IsVisible="{Binding ValidationMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <!--
+            Giving up is offered only while there is something to give up on, so once the answer is
+            on screen the row is just the one button that moves on. Both stretch, so the pair is one
+            bar across the dock rather than two buttons floating in the middle of it.
+            -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Button Content="Don't know" Command="{Binding RevealCommand}"
+                        IsVisible="{Binding IsNotChecked}" VerticalAlignment="Stretch" />
+                <Button Grid.Column="1" Command="{Binding SubmitCommand}" Classes="accent"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                    <Panel>
+                        <TextBlock Text="Check · Enter" IsVisible="{Binding !IsChecked}" />
+                        <TextBlock Text="Next · Enter" IsVisible="{Binding IsChecked}" />
+                    </Panel>
+                </Button>
+            </Grid>
         </StackPanel>
 
-        <!-- Wraps long answers (dates with times); Enter still submits because AcceptsReturn stays off. -->
-        <TextBox x:Name="AnswerBox" Text="{Binding Answer}" PlaceholderText="Type your answer"
-                 FontSize="20" Padding="12,10"
-                 HorizontalContentAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                 IsReadOnly="{Binding IsChecked}">
-            <TextBox.KeyBindings>
-                <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />
-            </TextBox.KeyBindings>
-        </TextBox>
-        <TextBlock Text="{Binding ValidationMessage}" Classes="error" HorizontalAlignment="Center"
-                   IsVisible="{Binding ValidationMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <!--
+        The card takes the space the dock leaves. It scrolls because a wrong conjugation adds the
+        table of every form, which can be taller than a phone; VerticalAlignment=Top is what keeps
+        the top edge still when the content is shorter than the space.
+        -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                      Margin="0,0,0,14">
+            <Border Classes="promptCard" VerticalAlignment="Top">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{Binding Heading}" Classes="eyebrow" />
+                    <StackPanel Spacing="6">
+                        <!-- Sized from its own length: a numeral date runs long enough to crowd out the box. -->
+                        <TextBlock Text="{Binding Prompt}" Classes="prompt"
+                                   FontSize="{Binding Prompt, Converter={StaticResource PromptSize}}"
+                                   LineHeight="{Binding Prompt, Converter={StaticResource PromptSize}, ConverterParameter=line}" />
+                        <TextBlock Text="{Binding PromptDetail}" Classes="translation"
+                                   IsVisible="{Binding PromptDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
 
-        <Border Classes="feedback" Classes.success="{Binding IsCorrect}" Classes.danger="{Binding IsIncorrect}"
-                IsVisible="{Binding IsChecked}">
-            <TextBlock Text="{Binding Feedback}" HorizontalAlignment="Center" TextWrapping="Wrap" />
-        </Border>
-        <views:ExceptionNotes Notes="{Binding Notes}" IsVisible="{Binding ShowNotes}" />
-        <ContentControl Content="{Binding VerbForms}" IsVisible="{Binding ShowVerbForms}" />
-
-        <Button Command="{Binding SubmitCommand}" HorizontalAlignment="Center" Classes="accent">
-            <Panel>
-                <TextBlock Text="Check · Enter" IsVisible="{Binding !IsChecked}" />
-                <TextBlock Text="Next · Enter" IsVisible="{Binding IsChecked}" />
-            </Panel>
-        </Button>
-    </StackPanel>
+                    <Border Classes="feedback" Classes.success="{Binding IsCorrect}" Classes.danger="{Binding IsIncorrect}"
+                            IsVisible="{Binding IsChecked}">
+                        <TextBlock Text="{Binding Feedback}" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                    </Border>
+                    <views:ExceptionNotes Notes="{Binding Notes}" IsVisible="{Binding ShowNotes}" />
+                    <ContentControl Content="{Binding VerbForms}" IsVisible="{Binding ShowVerbForms}" />
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

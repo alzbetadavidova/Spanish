@@ -1,7 +1,7 @@
-﻿using Avalonia;
+using Avalonia;
 using System;
 
-namespace Spanish;
+namespace Spanish.Desktop;
 
 class Program
 {

@@ -146,7 +146,7 @@ public class NumeralPagesTests
         var store = new InMemoryStore<LearnLibrary>(_library);
         var context = new LibraryContext(_library, store);
         var learn = new LearnViewModel(context, new InMemoryStore<SessionSettings>(NumeralsOnly), NumeralsOnly,
-            new FakeRandom(), new FakeClock());
+            new FakeRandom(), new FakeClock(), TestAppearance.Create());
 
         // Least learned first: every numeral ties, and the random source picks the first one, 0.
         var typed = (TypedScenarioViewModel)learn.CurrentScenario!;
@@ -174,7 +174,7 @@ public class NumeralPagesTests
     public async Task Learn_LibraryChangedWhileAnsweringNumeral_KeepsCurrentScenario()
     {
         var learn = new LearnViewModel(_context, new InMemoryStore<SessionSettings>(NumeralsOnly), NumeralsOnly,
-            new FakeRandom(), new FakeClock());
+            new FakeRandom(), new FakeClock(), TestAppearance.Create());
         var current = learn.CurrentScenario;
         Assert.That(current?.Scenario.Unit, Is.TypeOf<Numeral>());
 

@@ -29,7 +29,82 @@ public class LearnViewModelTests
     };
 
     private LearnViewModel Create(SessionSettings? settings = null) =>
-        new(_context, _settingsStore, settings ?? GenderOnly, new FakeRandom(), new FakeClock());
+        new(_context, _settingsStore, settings ?? GenderOnly, new FakeRandom(), new FakeClock(), TestAppearance.Create());
+
+    private static readonly SessionSettings FillOnly = new()
+    {
+        IncludeVerbs = false,
+        IncludeAdjectives = false,
+        IncludePrepositions = false,
+        IncludeNumerals = false,
+        NounScenarioTypes = [ScenarioType.Fill]
+    };
+
+    [Test]
+    public void FirstScenarioOfASession_HasNothingToRecap()
+    {
+        var learn = Create(FillOnly);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.LastAnswer, Is.Null);
+            Assert.That(learn.CurrentScenario!.PreviousAnswer, Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task CompletingAScenario_HandsItsRecapToTheNextOne()
+    {
+        var learn = Create(FillOnly);
+        var first = (TypedScenarioViewModel)learn.CurrentScenario!;
+        first.Answer = "nonsense";
+        await first.SubmitCommand.ExecuteAsync(null); // checks
+        await first.SubmitCommand.ExecuteAsync(null); // moves on
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.CurrentScenario, Is.Not.SameAs(first));
+            Assert.That(learn.CurrentScenario!.PreviousAnswer, Is.Not.Null);
+            Assert.That(learn.CurrentScenario.PreviousAnswer!.Correct, Is.False);
+            Assert.That(learn.CurrentScenario.PreviousAnswer.Summary, Is.EqualTo("you put nonsense"));
+        });
+    }
+
+    [Test]
+    public async Task CompletingAScenarioThatCannotBeRecapped_LeavesTheTileEmpty()
+    {
+        var learn = Create();
+        var first = (GenderScenarioViewModel)learn.CurrentScenario!;
+
+        first.ChooseCommand.Execute(Article.La);
+        await first.SubmitCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.LastAnswer, Is.Null, "a gender pick has nothing to quote back");
+            Assert.That(learn.CurrentScenario!.PreviousAnswer, Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task StartingANewSession_ForgetsTheRecapFromTheOldOne()
+    {
+        var learn = Create(FillOnly);
+        var first = (TypedScenarioViewModel)learn.CurrentScenario!;
+        first.Answer = "nonsense";
+        await first.SubmitCommand.ExecuteAsync(null);
+        await first.SubmitCommand.ExecuteAsync(null);
+        Assert.That(learn.LastAnswer, Is.Not.Null, "precondition: there is something to forget");
+
+        learn.OpenSettingsCommand.Execute(null);
+        await learn.StartSessionCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.LastAnswer, Is.Null);
+            Assert.That(learn.CurrentScenario!.PreviousAnswer, Is.Null);
+        });
+    }
 
     [Test]
     public void Constructor_ShowsFirstScenario()
@@ -245,7 +320,7 @@ public class LearnViewModelTests
     public async Task SettingsChangedDuringSave_StayPending()
     {
         var gated = new GatedStore<SessionSettings>();
-        var learn = new LearnViewModel(_context, gated, GenderOnly with { Topics = ["gone", "animals"] }, new FakeRandom(), new FakeClock());
+        var learn = new LearnViewModel(_context, gated, GenderOnly with { Topics = ["gone", "animals"] }, new FakeRandom(), new FakeClock(), TestAppearance.Create());
 
         var firstSave = _context.SaveAsync(); // saves the cleaned settings, blocked by the gate
         _context.RenameTopic("animals", "pets"); // changes the settings while that save runs
@@ -395,7 +470,7 @@ public class SessionSettingsViewModelTests
             Direction = Direction.SpanishToEnglish
         };
 
-        var vm = new SessionSettingsViewModel(library, settings);
+        var vm = new SessionSettingsViewModel(library, settings, TestAppearance.Create());
 
         Assert.Multiple(() =>
         {
@@ -416,7 +491,7 @@ public class SessionSettingsViewModelTests
     [Test]
     public void Changes_UpdateMatchCount()
     {
-        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings());
+        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings(), TestAppearance.Create());
         Assert.That(vm.MatchText, Is.EqualTo("28 exercises match"));
 
         vm.IncludeNumerals = false;
@@ -443,7 +518,7 @@ public class SessionSettingsViewModelTests
             NumeralScenarioTypes = [ScenarioType.TextToNumber]
         };
 
-        var vm = new SessionSettingsViewModel(TestData.Library(), settings);
+        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create());
 
         Assert.Multiple(() =>
         {
@@ -469,7 +544,7 @@ public class SessionSettingsViewModelTests
     [Test]
     public void ToSettings_ReflectsSelection()
     {
-        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings());
+        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings(), TestAppearance.Create());
         vm.SelectedOrder = SessionSettingsViewModel.Orders[1];
         vm.SelectedDirection = SessionSettingsViewModel.Directions[2];
         vm.VerbScenarios.Single(s => s.Value == ScenarioType.Gerund).IsSelected = true;
@@ -488,7 +563,7 @@ public class SessionSettingsViewModelTests
     [Test]
     public void Reset_RestoresDefaults()
     {
-        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings { IncludeNouns = false, Order = SessionOrder.Random });
+        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings { IncludeNouns = false, Order = SessionOrder.Random }, TestAppearance.Create());
 
         vm.ResetCommand.Execute(null);
 
@@ -500,7 +575,7 @@ public class SessionSettingsViewModelTests
     public void RenameTopic_RenamesOnlyMatchingSelection()
     {
         var library = TestData.Library();
-        var vm = new SessionSettingsViewModel(library, new SessionSettings { Topics = ["animals", "city"] });
+        var vm = new SessionSettingsViewModel(library, new SessionSettings { Topics = ["animals", "city"] }, TestAppearance.Create());
         library.RenameTopic("city", "town");
 
         vm.RenameTopic("CITY", "town");
@@ -512,7 +587,7 @@ public class SessionSettingsViewModelTests
     public void RefreshTopics_KeepsSelectionAndAddsNew()
     {
         var library = TestData.Library();
-        var vm = new SessionSettingsViewModel(library, new SessionSettings { Topics = ["city"] });
+        var vm = new SessionSettingsViewModel(library, new SessionSettings { Topics = ["city"] }, TestAppearance.Create());
         library.Topics.Add("food");
 
         vm.RefreshTopics();

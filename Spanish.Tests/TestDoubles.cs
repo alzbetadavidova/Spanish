@@ -1,3 +1,4 @@
+using Spanish.ViewModels;
 using System.Text.Json;
 using Spanish.Core;
 
@@ -195,4 +196,25 @@ public static class SeedLibrary
 
     public static LearnLibrary Load() =>
         JsonSerializer.Deserialize<LearnLibrary>(File.ReadAllText(Path), JsonFileStore<LearnLibrary>.Options)!;
+}
+
+/// <summary>Records what the appearance view model asked the app to look like.</summary>
+public class FakeThemeHost : IThemeHost
+{
+    public List<ThemeChoice> Applied { get; } = [];
+
+    public ThemeChoice? Last => Applied.Count == 0 ? null : Applied[^1];
+
+    public void Apply(ThemeChoice theme) => Applied.Add(theme);
+}
+
+public static class TestAppearance
+{
+    /// <summary>An appearance view model wired to throwaway doubles, for tests that only need one
+    /// to satisfy a constructor.</summary>
+    public static AppearanceViewModel Create(
+        IFileStore<AppPreferences>? store = null, IThemeHost? host = null, ThemeChoice theme = ThemeChoice.System) =>
+        new(store ?? new InMemoryStore<AppPreferences>(new AppPreferences()),
+            host ?? new FakeThemeHost(),
+            new AppPreferences { Theme = theme });
 }

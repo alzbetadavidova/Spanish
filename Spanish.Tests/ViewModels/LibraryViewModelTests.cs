@@ -418,6 +418,36 @@ public class WordListViewModelTests
         Assert.That(list.Editor!.IsNew, Is.True);
     }
 
+    // The narrow layout hides the list while the editor is up, so closing it is the only way back.
+    [Test]
+    public void CloseEditor_AfterSelecting_ClearsSelectionAndEditor()
+    {
+        var list = new WordListViewModel(_context, WordKind.Noun);
+        list.Selected = list.Items[0];
+        Assert.That(list.HasEditor, Is.True);
+
+        list.CloseEditorCommand.Execute(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(list.Selected, Is.Null);
+            Assert.That(list.Editor, Is.Null);
+            Assert.That(list.HasEditor, Is.False);
+        });
+    }
+
+    [Test]
+    public void CloseEditor_AfterAdd_ClosesTheUnsavedEditor()
+    {
+        var list = new WordListViewModel(_context, WordKind.Noun);
+        list.AddCommand.Execute(null);
+
+        list.CloseEditorCommand.Execute(null);
+
+        Assert.That(list.HasEditor, Is.False);
+        Assert.That(list.Items, Has.Count.EqualTo(3));
+    }
+
     [Test]
     public async Task SavingNewWord_SelectsIt()
     {

@@ -3,7 +3,62 @@
              xmlns:vm="using:Spanish.ViewModels"
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.EndingsScenarioView"
-             x:DataType="vm:EndingsScenarioViewModel">
+             x:DataType="vm:EndingsScenarioViewModel"
+             views:Narrow.Below="480">
+
+    <UserControl.Resources>
+        <!-- The root sits right before its box (habl|o); Enter is handled in code-behind. -->
+        <DataTemplate x:Key="TableRow" x:DataType="vm:EndingRowViewModel">
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Root" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Person}" Classes="label" FontSize="15" Margin="0,0,16,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Root}" FontSize="20"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,2,0" />
+                <TextBox Grid.Column="2" Text="{Binding Answer}" PlaceholderText="{Binding Placeholder}"
+                         FontSize="20" IsReadOnly="{Binding IsChecked}"
+                         TextInputOptions.ShowSuggestions="False"
+                         TextInputOptions.IsSensitive="True"
+                         TextInputOptions.AutoCapitalization="False"
+                         AutomationProperties.Name="{Binding AccessibleName}"
+                         AutomationProperties.HelpText="{Binding AccessibleFeedback}" />
+                <TextBlock Grid.Column="3" Text="{Binding Feedback}" Margin="10,0,0,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding Feedback}"
+                           Classes.success="{Binding IsCorrect}" Classes.danger="{Binding IsIncorrect}" />
+            </Grid>
+        </DataTemplate>
+
+        <!--
+        Phone layout. The table needs about 460px: "ellos / ellas / ustedes" alone is ~150px at
+        FontSize 15, and with a 140px answer box the feedback column arrives at zero width, where it
+        was trimmed to an ellipsis whose tooltip a touchscreen can never show. Stacked, each row gets
+        the person on its own line and the feedback wrapped underneath, where it can actually be read.
+        -->
+        <DataTemplate x:Key="StackedRow" x:DataType="vm:EndingRowViewModel">
+            <StackPanel Margin="0,0,0,12" Spacing="3">
+                <TextBlock Text="{Binding Person}" Classes="label" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Text="{Binding Root}" FontSize="20"
+                               VerticalAlignment="Center" Margin="0,0,2,0" />
+                    <TextBox Grid.Column="1" Text="{Binding Answer}" PlaceholderText="{Binding Placeholder}"
+                             FontSize="20" IsReadOnly="{Binding IsChecked}"
+                             TextInputOptions.ShowSuggestions="False"
+                             TextInputOptions.IsSensitive="True"
+                             TextInputOptions.AutoCapitalization="False"
+                             AutomationProperties.Name="{Binding AccessibleName}"
+                             AutomationProperties.HelpText="{Binding AccessibleFeedback}" />
+                </Grid>
+                <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap"
+                           Classes.success="{Binding IsCorrect}" Classes.danger="{Binding IsIncorrect}"
+                           IsVisible="{Binding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
 
     <UserControl.Styles>
         <Style Selector="TextBlock.success">
@@ -12,42 +67,32 @@
         <Style Selector="TextBlock.danger">
             <Setter Property="Foreground" Value="{DynamicResource DangerForeground}" />
         </Style>
+
+        <!-- Set from styles, never inline: a local value would outrank the narrow override. -->
+        <Style Selector="views|EndingsScenarioView ItemsControl#RowList">
+            <Setter Property="ItemTemplate" Value="{StaticResource TableRow}" />
+        </Style>
+        <Style Selector="views|EndingsScenarioView.narrow ItemsControl#RowList">
+            <Setter Property="ItemTemplate" Value="{StaticResource StackedRow}" />
+        </Style>
     </UserControl.Styles>
 
-    <StackPanel Spacing="14" Width="540">
+    <!-- LearnView hands over the whole area, so the centring and the scrolling that
+         used to live there belong here now. Centred while the content is shorter than
+         the space, scrolling once it is taller. -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14" MaxWidth="540" VerticalAlignment="Center">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
         <StackPanel Spacing="6">
-            <TextBlock Text="{Binding Prompt}" Classes="prompt" />
+            <TextBlock Text="{Binding Prompt}" Classes="prompt"
+                       FontSize="{Binding Prompt, Converter={StaticResource PromptSize}}"
+                       LineHeight="{Binding Prompt, Converter={StaticResource PromptSize}, ConverterParameter=line}" />
             <TextBlock Text="{Binding PromptDetail}" Classes="translation"
                        IsVisible="{Binding PromptDetail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
 
-        <!-- The root sits right before its box (habl|o); Enter is handled in code-behind. -->
-        <ItemsControl x:Name="RowList" ItemsSource="{Binding Rows}" Grid.IsSharedSizeScope="True">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:EndingRowViewModel">
-                    <Grid Margin="0,0,0,6">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="Root" />
-                            <ColumnDefinition Width="140" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Person}" Classes="label" FontSize="15" Margin="0,0,16,0" />
-                        <TextBlock Grid.Column="1" Text="{Binding Root}" FontSize="20"
-                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,2,0" />
-                        <TextBox Grid.Column="2" Text="{Binding Answer}" PlaceholderText="{Binding Placeholder}"
-                                 FontSize="20" IsReadOnly="{Binding IsChecked}"
-                                 AutomationProperties.Name="{Binding AccessibleName}"
-                                 AutomationProperties.HelpText="{Binding AccessibleFeedback}" />
-                        <TextBlock Grid.Column="3" Text="{Binding Feedback}" Margin="10,0,0,0"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                   ToolTip.Tip="{Binding Feedback}"
-                                   Classes.success="{Binding IsCorrect}" Classes.danger="{Binding IsIncorrect}" />
-                    </Grid>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <ItemsControl x:Name="RowList" ItemsSource="{Binding Rows}" Grid.IsSharedSizeScope="True" />
+
         <TextBlock Text="{Binding ValidationMessage}" Classes="error" HorizontalAlignment="Center"
                    IsVisible="{Binding ValidationMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
@@ -64,5 +109,6 @@
                 <TextBlock Text="Next · Enter" IsVisible="{Binding IsChecked}" />
             </Panel>
         </Button>
-    </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

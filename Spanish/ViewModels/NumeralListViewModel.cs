@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Spanish.Core;
 
 namespace Spanish.ViewModels;
@@ -23,6 +24,10 @@ public partial class NumeralListViewModel(LearnLibrary library) : ObservableObje
     public bool HasSelection => Selected is not null;
 
     partial void OnSelectedChanged(Numeral? value) => Details = value is null ? null : new NumeralDetailsViewModel(value);
+
+    /// <summary>The narrow layout shows one pane at a time; this is its way back to the list.</summary>
+    [RelayCommand]
+    private void CloseDetail() => Selected = null;
 }
 
 /// <summary>What a numeral practices, with examples.</summary>
