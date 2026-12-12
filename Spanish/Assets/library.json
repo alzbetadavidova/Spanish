@@ -16,7 +16,7 @@
     },
     {
       "BaseValue": "mujer",
-      "Translation": "woman",
+      "Translation": "woman; wife",
       "PluralValue": "mujeres",
       "Gender": "Feminine",
       "Topics": ["people"]
@@ -541,7 +541,7 @@
     },
     {
       "BaseValue": "foto",
-      "Translation": "photo",
+      "Translation": "photo; picture; photograph",
       "PluralValue": "fotos",
       "Gender": "Feminine",
       "Topics": ["leisure"]
@@ -919,7 +919,7 @@
     },
     {
       "BaseValue": "vecino",
-      "Translation": "neighbour",
+      "Translation": "neighbour; neighbor",
       "PluralValue": "vecinos",
       "Gender": "Masculine",
       "Topics": ["people"]
@@ -996,7 +996,7 @@
     },
     {
       "BaseValue": "escritor",
-      "Translation": "writer",
+      "Translation": "writer; author",
       "PluralValue": "escritores",
       "Gender": "Masculine",
       "Topics": ["work"]
@@ -2095,7 +2095,7 @@
     },
     {
       "BaseValue": "nevera",
-      "Translation": "fridge",
+      "Translation": "fridge; refrigerator",
       "PluralValue": "neveras",
       "Gender": "Feminine",
       "Topics": ["home"]
@@ -2501,7 +2501,7 @@
     },
     {
       "BaseValue": "bolso",
-      "Translation": "handbag",
+      "Translation": "handbag; purse",
       "PluralValue": "bolsos",
       "Gender": "Masculine",
       "Topics": ["clothes"]
@@ -2536,14 +2536,14 @@
     },
     {
       "BaseValue": "barrio",
-      "Translation": "neighbourhood",
+      "Translation": "neighbourhood; neighborhood",
       "PluralValue": "barrios",
       "Gender": "Masculine",
       "Topics": ["city"]
     },
     {
       "BaseValue": "pueblo",
-      "Translation": "village",
+      "Translation": "village; town",
       "PluralValue": "pueblos",
       "Gender": "Masculine",
       "Topics": ["city"]
@@ -2613,7 +2613,7 @@
     },
     {
       "BaseValue": "universidad",
-      "Translation": "university",
+      "Translation": "university; college",
       "PluralValue": "universidades",
       "Gender": "Feminine",
       "Topics": ["school"]
@@ -2669,14 +2669,14 @@
     },
     {
       "BaseValue": "cine",
-      "Translation": "cinema",
+      "Translation": "cinema; movie theater",
       "PluralValue": "cines",
       "Gender": "Masculine",
       "Topics": ["city", "leisure"]
     },
     {
       "BaseValue": "teatro",
-      "Translation": "theatre",
+      "Translation": "theatre; theater",
       "PluralValue": "teatros",
       "Gender": "Masculine",
       "Topics": ["city", "leisure"]
@@ -2704,7 +2704,7 @@
     },
     {
       "BaseValue": "avión",
-      "Translation": "plane",
+      "Translation": "plane; airplane",
       "PluralValue": "aviones",
       "Gender": "Masculine",
       "Topics": ["travel"]
@@ -2725,7 +2725,7 @@
     },
     {
       "BaseValue": "moto",
-      "Translation": "motorbike",
+      "Translation": "motorbike; motorcycle",
       "PluralValue": "motos",
       "Gender": "Feminine",
       "Topics": ["travel"]
@@ -2739,7 +2739,7 @@
     },
     {
       "BaseValue": "metro",
-      "Translation": "underground; metro; metre",
+      "Translation": "underground; subway; metro; metre; meter",
       "PluralValue": "metros",
       "Gender": "Masculine",
       "Topics": ["travel"]
@@ -2991,7 +2991,7 @@
     },
     {
       "BaseValue": "piedra",
-      "Translation": "stone",
+      "Translation": "stone; rock",
       "PluralValue": "piedras",
       "Gender": "Feminine",
       "Topics": ["nature"]
@@ -3054,7 +3054,7 @@
     },
     {
       "BaseValue": "examen",
-      "Translation": "exam",
+      "Translation": "exam; test",
       "PluralValue": "exámenes",
       "Gender": "Masculine",
       "Topics": ["school"]
@@ -3138,7 +3138,7 @@
     },
     {
       "BaseValue": "móvil",
-      "Translation": "mobile phone",
+      "Translation": "mobile phone; cell phone; mobile",
       "PluralValue": "móviles",
       "Gender": "Masculine",
       "Topics": ["technology"]
@@ -3383,7 +3383,7 @@
     },
     {
       "BaseValue": "piscina",
-      "Translation": "swimming pool",
+      "Translation": "swimming pool; pool",
       "PluralValue": "piscinas",
       "Gender": "Feminine",
       "Topics": ["leisure"]
@@ -3558,7 +3558,7 @@
     },
     {
       "BaseValue": "hacha",
-      "Translation": "axe",
+      "Translation": "axe; ax",
       "PluralValue": "hachas",
       "Gender": "Feminine",
       "TakesElInSingular": true,
@@ -3673,14 +3673,14 @@
     },
     {
       "BaseValue": "poner",
-      "Translation": "to put",
+      "Translation": "to put; to place",
       "PresentConjugations": ["pongo", "pones", "pone", "ponemos", "ponen"],
       "PreteriteConjugations": ["puse", "pusiste", "puso", "pusimos", "pusieron"],
       "NonPersonalGerund": "poniendo"
     },
     {
       "BaseValue": "parecer",
-      "Translation": "to seem",
+      "Translation": "to seem; to appear",
       "PresentConjugations": ["parezco", "pareces", "parece", "parecemos", "parecen"],
       "PreteriteConjugations": ["parecí", "pareciste", "pareció", "parecimos", "parecieron"],
       "NonPersonalGerund": "pareciendo"
@@ -3911,7 +3911,7 @@
     },
     {
       "BaseValue": "cerrar",
-      "Translation": "to close",
+      "Translation": "to close; to shut",
       "PresentConjugations": ["cierro", "cierras", "cierra", "cerramos", "cierran"],
       "PreteriteConjugations": ["cerré", "cerraste", "cerró", "cerramos", "cerraron"],
       "NonPersonalGerund": "cerrando"
@@ -4023,7 +4023,7 @@
     },
     {
       "BaseValue": "comprar",
-      "Translation": "to buy",
+      "Translation": "to buy; to purchase",
       "PresentConjugations": ["compro", "compras", "compra", "compramos", "compran"],
       "PreteriteConjugations": ["compré", "compraste", "compró", "compramos", "compraron"],
       "NonPersonalGerund": "comprando"
@@ -4200,7 +4200,7 @@
     },
     {
       "BaseValue": "barato",
-      "Translation": "cheap",
+      "Translation": "cheap; inexpensive",
       "LinkedNouns": ["billete", "camiseta", "hotel", "comida"],
       "Topics": ["shopping"]
     },
@@ -4434,7 +4434,7 @@
     },
     {
       "BaseValue": "antipático",
-      "Translation": "unfriendly",
+      "Translation": "unfriendly; unpleasant",
       "LinkedNouns": ["vecino", "jefe", "camarero", "señora"],
       "Topics": ["people"]
     },
@@ -4614,7 +4614,7 @@
     },
     {
       "BaseValue": "anterior",
-      "Translation": "previous",
+      "Translation": "previous; former",
       "LinkedNouns": ["semana", "año", "página", "trabajo"],
       "Topics": ["basics"]
     },
@@ -4716,7 +4716,7 @@
     },
     {
       "BaseValue": "complicado",
-      "Translation": "complicated",
+      "Translation": "complicated; complex",
       "LinkedNouns": ["problema", "situación", "sistema", "pregunta"],
       "Topics": ["basics"]
     },
@@ -4885,7 +4885,7 @@
     },
     {
       "BaseValue": "pelirrojo",
-      "Translation": "red-haired",
+      "Translation": "red-haired; redheaded",
       "LinkedNouns": ["chico", "chica", "niño", "niña"],
       "Topics": ["people", "colors"]
     },
@@ -4952,7 +4952,7 @@
     },
     {
       "BaseValue": "trabajador",
-      "Translation": "hard-working",
+      "Translation": "hard-working; hardworking",
       "LinkedNouns": ["hombre", "mujer", "estudiante", "equipo"],
       "Topics": ["people"]
     },
@@ -4970,13 +4970,13 @@
     },
     {
       "BaseValue": "tímido",
-      "Translation": "shy",
+      "Translation": "shy; timid",
       "LinkedNouns": ["chico", "niña", "estudiante", "persona"],
       "Topics": ["people"]
     },
     {
       "BaseValue": "valiente",
-      "Translation": "brave",
+      "Translation": "brave; courageous",
       "LinkedNouns": ["niño", "mujer", "hombre", "decisión"],
       "Topics": ["people"]
     },
@@ -5078,7 +5078,7 @@
     },
     {
       "BaseValue": "dormido",
-      "Translation": "asleep",
+      "Translation": "asleep; sleeping",
       "LinkedNouns": ["niño", "niña", "bebé", "gato"],
       "Topics": ["basics"]
     },
@@ -5120,7 +5120,7 @@
     },
     {
       "BaseValue": "ruidoso",
-      "Translation": "noisy",
+      "Translation": "noisy; loud",
       "LinkedNouns": ["calle", "vecino", "bar", "máquina"],
       "Topics": ["city"]
     },
@@ -5210,7 +5210,7 @@
     },
     {
       "BaseValue": "terrible",
-      "Translation": "terrible",
+      "Translation": "terrible; awful",
       "LinkedNouns": ["día", "noticia", "error", "tormenta"],
       "Topics": ["basics"]
     },
@@ -5275,7 +5275,7 @@
     { "BaseValue": "en", "Translation": "in; at", "LinkedNouns": ["casa", "oficina", "hotel", "parque"], "Topics": ["basics"] },
     { "BaseValue": "entre", "Translation": "between; among", "Topics": ["basics"] },
     { "BaseValue": "hacia", "Translation": "towards; toward", "LinkedNouns": ["puerta", "montaña", "centro", "mar"], "Topics": ["basics"] },
-    { "BaseValue": "hasta", "Translation": "until", "LinkedNouns": ["fin", "noche", "tarde", "mañana"], "Topics": ["basics"] },
+    { "BaseValue": "hasta", "Translation": "until; up to", "LinkedNouns": ["fin", "noche", "tarde", "mañana"], "Topics": ["basics"] },
     { "BaseValue": "mediante", "Translation": "by means of; via", "LinkedNouns": ["sistema", "programa", "aplicación"], "Topics": ["basics"] },
     { "BaseValue": "para", "Translation": "for", "LinkedNouns": ["fiesta", "madre", "examen", "cena"], "Topics": ["basics"] },
     { "BaseValue": "por", "Translation": "through; around", "LinkedNouns": ["parque", "ciudad", "centro", "bosque"], "Topics": ["basics"] },
@@ -5289,7 +5289,7 @@
     { "BaseValue": "detrás de", "Translation": "behind", "LinkedNouns": ["sofá", "árbol", "puerta", "edificio"], "Topics": ["basics"] },
     { "BaseValue": "encima de", "Translation": "on top of; above", "LinkedNouns": ["armario", "mesa", "nevera", "escritorio"], "Topics": ["basics"] },
     { "BaseValue": "debajo de", "Translation": "under; underneath", "LinkedNouns": ["cama", "mesa", "puente", "sofá"], "Topics": ["basics"] },
-    { "BaseValue": "dentro de", "Translation": "inside", "LinkedNouns": ["caja", "coche", "edificio", "agua"], "Topics": ["basics"] },
+    { "BaseValue": "dentro de", "Translation": "inside; within", "LinkedNouns": ["caja", "coche", "edificio", "agua"], "Topics": ["basics"] },
     { "BaseValue": "fuera de", "Translation": "outside", "LinkedNouns": ["casa", "ciudad", "aula", "país"], "Topics": ["basics"] },
     { "BaseValue": "al lado de", "Translation": "next to; beside", "LinkedNouns": ["banco", "hospital", "ventana", "supermercado"], "Topics": ["basics"] },
     { "BaseValue": "enfrente de", "Translation": "opposite; across from", "LinkedNouns": ["hotel", "estación", "parque", "iglesia"], "Topics": ["basics"] },

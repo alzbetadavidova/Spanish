@@ -68,6 +68,59 @@ public class LearnUnitTests
     }
 
     [Test]
+    public void TranslationAlternatives_AHintInBrackets_AlsoAcceptsThePlainWord()
+    {
+        var noun = new Noun { Translation = "short (length)" };
+
+        Assert.That(noun.TranslationAlternatives, Is.EqualTo(new[] { "short (length)", "short" }));
+    }
+
+    [Test]
+    public void TranslationAlternatives_HintInTheMiddle_LeavesNoDoubleSpace()
+    {
+        var noun = new Noun { Translation = "to have (auxiliary) something" };
+
+        Assert.That(noun.TranslationAlternatives, Does.Contain("to have something"));
+    }
+
+    [Test]
+    public void TranslationAlternatives_OnlyOneOfSeveralHasAHint_KeepsBothAndAddsThePlainOne()
+    {
+        var noun = new Noun { Translation = "flat; floor (storey)" };
+
+        Assert.That(noun.TranslationAlternatives,
+            Is.EqualTo(new[] { "flat", "floor (storey)", "floor" }));
+    }
+
+    [Test]
+    public void TranslationAlternatives_ThePlainWordIsAlreadyThere_IsNotRepeated()
+    {
+        var noun = new Noun { Translation = "orange; orange (fruit)" };
+
+        Assert.That(noun.TranslationAlternatives, Is.EqualTo(new[] { "orange", "orange (fruit)" }));
+    }
+
+    /// <summary>
+    /// The hint earns its keep on the prompt going the other way, so it must survive there. It is
+    /// only the answer that may drop it.
+    /// </summary>
+    [Test]
+    public void TranslationDisplay_AHintInBrackets_IsShownAndNotDoubledUp()
+    {
+        var noun = new Noun { Translation = "short (length)" };
+
+        Assert.That(noun.TranslationDisplay, Is.EqualTo("short (length)"));
+    }
+
+    [Test]
+    public void TranslationAlternatives_NoHint_IsLeftAlone()
+    {
+        var noun = new Noun { Translation = "city; town" };
+
+        Assert.That(noun.TranslationAlternatives, Is.EqualTo(new[] { "city", "town" }));
+    }
+
+    [Test]
     public void OverallIndex_NothingPracticed_IsNull()
     {
         Assert.That(TestData.Ciudad().OverallIndex, Is.Null);
