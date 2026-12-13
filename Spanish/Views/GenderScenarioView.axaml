@@ -5,7 +5,8 @@
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.GenderScenarioView"
              x:DataType="vm:GenderScenarioViewModel"
-             Focusable="True">
+             Focusable="True"
+             views:Narrow.Below="420">
 
     <UserControl.KeyBindings>
         <KeyBinding Gesture="D1" Command="{Binding ChooseCommand}" CommandParameter="{x:Static core:Article.El}" />
@@ -19,36 +20,57 @@
         <KeyBinding Gesture="Enter" Command="{Binding SubmitCommand}" />
     </UserControl.KeyBindings>
 
-    <StackPanel Spacing="14" Width="460">
+    <UserControl.Styles>
+        <!--
+        Four articles side by side need about 420px before "los · 3" starts clipping. Under that
+        they go two by two, which also gives a thumb a bigger target than a quarter of a phone.
+        -->
+        <Style Selector="views|GenderScenarioView UniformGrid#Articles">
+            <Setter Property="Columns" Value="4" />
+        </Style>
+        <Style Selector="views|GenderScenarioView.narrow UniformGrid#Articles">
+            <Setter Property="Columns" Value="2" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- LearnView hands over the whole area, so the centring and the scrolling that
+         used to live there belong here now. Centred while the content is shorter than
+         the space, scrolling once it is taller. -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14" MaxWidth="460" VerticalAlignment="Center">
         <TextBlock Text="{Binding Heading}" Classes="muted" HorizontalAlignment="Center" />
         <StackPanel Spacing="6">
-            <TextBlock Text="{Binding Word}" Classes="prompt" />
+            <TextBlock Text="{Binding Word}" Classes="prompt"
+                       FontSize="{Binding Word, Converter={StaticResource PromptSize}}"
+                       LineHeight="{Binding Word, Converter={StaticResource PromptSize}, ConverterParameter=line}" />
             <TextBlock Text="{Binding Translation}" Classes="translation" />
         </StackPanel>
 
-        <UniformGrid Columns="4" IsEnabled="{Binding !IsChecked}">
-            <!-- Tints are decorative only; el/la/los/las are not colour-coded by gender or number. -->
+        <UniformGrid x:Name="Articles" IsEnabled="{Binding !IsChecked}">
+            <!-- Tints are decorative only; el/la/los/las are not colour-coded by gender or number.
+                 One margin for all four, so they sit the same whether in one row or two. -->
             <Button Content="el · 1" Classes="pastel5" Command="{Binding ChooseCommand}" CommandParameter="{x:Static core:Article.El}"
                     FontSize="16" Padding="8,10"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,6,0" />
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="3" />
             <Button Content="la · 2" Classes="pastel1" Command="{Binding ChooseCommand}" CommandParameter="{x:Static core:Article.La}"
                     FontSize="16" Padding="8,10"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="3,0" />
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="3" />
             <Button Content="los · 3" Classes="pastel4" Command="{Binding ChooseCommand}" CommandParameter="{x:Static core:Article.Los}"
                     FontSize="16" Padding="8,10"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="3,0" />
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="3" />
             <Button Content="las · 4" Classes="pastel2" Command="{Binding ChooseCommand}" CommandParameter="{x:Static core:Article.Las}"
                     FontSize="16" Padding="8,10"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="6,0,0,0" />
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="3" />
         </UniformGrid>
 
         <Border Classes="feedback" Classes.success="{Binding IsCorrect}" Classes.danger="{Binding IsIncorrect}"
                 IsVisible="{Binding IsChecked}">
-            <TextBlock Text="{Binding Feedback}" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Feedback}" HorizontalAlignment="Center" TextWrapping="Wrap" />
         </Border>
         <views:ExceptionNotes Notes="{Binding Notes}" IsVisible="{Binding ShowNotes}" />
 
         <Button Content="Next · Enter" Command="{Binding SubmitCommand}" Classes="accent"
                 HorizontalAlignment="Center" IsVisible="{Binding IsChecked}" />
-    </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

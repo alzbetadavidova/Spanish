@@ -3,15 +3,29 @@
              xmlns:vm="using:Spanish.ViewModels"
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.LearnView"
-             x:DataType="vm:LearnViewModel">
+             x:DataType="vm:LearnViewModel"
+             views:Narrow.Below="700">
 
-    <SplitView IsPaneOpen="{Binding IsSettingsOpen, Mode=TwoWay}" DisplayMode="Overlay"
+    <UserControl.Styles>
+        <!-- 24px of side margin is a quarter of a phone's width; the card needs it more.
+             Both from styles, never inline: a local value would outrank the narrow override. -->
+        <Style Selector="views|LearnView DockPanel#Body">
+            <Setter Property="Margin" Value="24,20" />
+        </Style>
+        <Style Selector="views|LearnView.narrow DockPanel#Body">
+            <Setter Property="Margin" Value="12,14" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- OpenPaneLength is kept to min(600, our width) in code-behind, so the settings pane is a
+         side panel on a desktop and the whole screen on a phone. -->
+    <SplitView x:Name="Settings" IsPaneOpen="{Binding IsSettingsOpen, Mode=TwoWay}" DisplayMode="Overlay"
                PanePlacement="Right" OpenPaneLength="600">
         <SplitView.Pane>
             <views:SessionSettingsView />
         </SplitView.Pane>
 
-        <DockPanel Margin="24,20">
+        <DockPanel x:Name="Body">
             <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
                 <ItemsControl Classes="pastelCycle" ItemsSource="{Binding SummaryChips}" VerticalAlignment="Center">
                     <ItemsControl.ItemsPanel>
@@ -19,7 +33,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
-                            <Border Classes="chipLabel"><TextBlock Text="{Binding}" FontSize="12" /></Border>
+                            <Border Classes="chipLabel"><TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" /></Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -30,11 +44,13 @@
                        HorizontalAlignment="Center" Margin="0,12,0,0" />
 
             <Grid>
-                <!-- A wrong conjugation adds the table of all forms, which can be taller than the window. -->
-                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <ContentControl Content="{Binding CurrentScenario}"
-                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </ScrollViewer>
+                <!-- Each scenario owns its own vertical layout now: the typed one docks its
+                     controls to the bottom and scrolls its card, the others centre and scroll
+                     themselves. So this hands over the whole area instead of centring in it.
+                     Stretch horizontally too: they cap themselves with MaxWidth and centre within
+                     it, so they can give back width instead of overflowing. -->
+                <ContentControl Content="{Binding CurrentScenario}"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                 <StackPanel IsVisible="{Binding IsEmpty}" Spacing="8"
                             HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
                     <TextBlock Text="Nothing to practice" Classes="heading" HorizontalAlignment="Center" />

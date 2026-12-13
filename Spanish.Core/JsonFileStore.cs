@@ -14,10 +14,14 @@ public interface IFileStore<T>
 }
 
 /// <summary>
-/// Stores a value as JSON. A missing file falls back to the seed file (or <c>createEmpty</c>);
+/// Stores a value as JSON. A missing file falls back to the seed (or <c>createEmpty</c>);
 /// a corrupt file is moved aside to a timestamped backup. Saves replace the file atomically.
 /// </summary>
-public class JsonFileStore<T>(string path, string? seedPath, Func<T> createEmpty, IClock clock) : IFileStore<T>
+/// <param name="openSeed">
+/// Opens the starter data, or returns null when there is none. A stream rather than a path because on
+/// Android the seed is packed into the apk and never exists as a file on disk.
+/// </param>
+public class JsonFileStore<T>(string path, Func<Stream?>? openSeed, Func<T> createEmpty, IClock clock) : IFileStore<T>
     where T : class
 {
     public static readonly JsonSerializerOptions Options = new()
@@ -82,15 +86,24 @@ public class JsonFileStore<T>(string path, string? seedPath, Func<T> createEmpty
         }
     }
 
-    private async Task<T> LoadSeedAsync(CancellationToken cancellationToken) =>
-        seedPath is not null && File.Exists(seedPath)
-            ? await ReadAsync(seedPath, cancellationToken)
-            : createEmpty();
+    private async Task<T> LoadSeedAsync(CancellationToken cancellationToken)
+    {
+        if (openSeed is null)
+        {
+            return createEmpty();
+        }
+
+        await using var seed = openSeed();
+        return seed is not null ? await ReadAsync(seed, "The starter data", cancellationToken) : createEmpty();
+    }
 
     private static async Task<T> ReadAsync(string file, CancellationToken cancellationToken)
     {
         await using var stream = File.OpenRead(file);
-        return await JsonSerializer.DeserializeAsync<T>(stream, Options, cancellationToken)
-               ?? throw new JsonException($"{file} contains no value.");
+        return await ReadAsync(stream, file, cancellationToken);
     }
+
+    private static async Task<T> ReadAsync(Stream stream, string name, CancellationToken cancellationToken) =>
+        await JsonSerializer.DeserializeAsync<T>(stream, Options, cancellationToken)
+        ?? throw new JsonException($"{name} contains no value.");
 }

@@ -9,6 +9,24 @@ using Spanish.Core;
 
 namespace Spanish.ViewModels;
 
+
+/// <summary>
+/// What the previous question turned out to be, for the tile above the answer box. Filled in only
+/// by exercises where "what you put" and "what was right" are both meaningful strings; a card is
+/// self-assessed and an endings drill has six answers at once, so those leave it null and the tile
+/// stays hidden rather than inventing something to say.
+/// </summary>
+/// <param name="Correct">Whether the answer counted as right.</param>
+/// <param name="Expected">The answer that was wanted.</param>
+/// <param name="Given">What the user actually typed; empty when they gave up.</param>
+public sealed record AnswerRecap(bool Correct, string Expected, string Given)
+{
+    /// <summary>The second line of the tile, phrased so that giving up reads as giving up rather
+    /// than as an empty answer.</summary>
+    public string Summary => Correct
+        ? "you had it"
+        : string.IsNullOrWhiteSpace(Given) ? "you skipped it" : $"you put {Given}";
+}
 public abstract partial class ScenarioViewModel(Scenario scenario, Func<Scenario, bool, Task> onCompleted) : ObservableObject
 {
     public Scenario Scenario { get; } = scenario;
@@ -22,6 +40,17 @@ public abstract partial class ScenarioViewModel(Scenario scenario, Func<Scenario
     /// <summary>All forms of the verb in a conjugation exercise, shown after a wrong answer; null for other exercises.</summary>
     public VerbFormsTableViewModel? VerbForms { get; } =
         scenario is { Unit: Verb verb } && scenario.Type.IsConjugation() ? new VerbFormsTableViewModel(verb) : null;
+
+    /// <summary>What this question turned out to be, once answered. Null where a recap would be
+    /// meaningless - see AnswerRecap.</summary>
+    public virtual AnswerRecap? Recap => null;
+
+    /// <summary>
+    /// How the question before this one went, for the tile above the answer box. The session sets
+    /// it when it hands the scenario over, so a view can reach it from its own DataContext instead
+    /// of climbing the visual tree; null on the first question of a session.
+    /// </summary>
+    public AnswerRecap? PreviousAnswer { get; set; }
 
     /// <summary>True once the answer was handed over; further input is ignored.</summary>
     public bool IsCompleted { get; private set; }
@@ -88,11 +117,15 @@ public partial class TypedScenarioViewModel(TypedScenario scenario, Func<Scenari
     private string? _validationMessage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsChecked), nameof(IsCorrect), nameof(IsIncorrect), nameof(Feedback), nameof(ShowNotes),
-        nameof(ShowVerbForms))]
+    [NotifyPropertyChangedFor(nameof(IsChecked), nameof(IsNotChecked), nameof(IsCorrect), nameof(IsIncorrect), nameof(Feedback),
+        nameof(ShowNotes), nameof(ShowVerbForms), nameof(Recap))]
+    [NotifyCanExecuteChangedFor(nameof(RevealCommand))]
     private AnswerResult? _result;
 
     public bool IsChecked => Result is not null;
+
+    /// <summary>Nothing has been answered yet, so giving up is still on offer.</summary>
+    public bool IsNotChecked => Result is null;
     public bool ShowNotes => IsChecked && HasNotes;
     public bool IsCorrect => Result?.IsCorrect == true;
     public bool IsIncorrect => Result is { IsCorrect: false };
@@ -105,6 +138,13 @@ public partial class TypedScenarioViewModel(TypedScenario scenario, Func<Scenari
         { Outcome: AnswerOutcome.CorrectWithAccentHint } r => $"Correct. Watch the accent: {r.ExpectedAnswer}",
         var r => $"The answer is {r.ExpectedAnswer}"
     };
+
+    /// <summary>
+    /// Typing is the one exercise where both halves of a recap are real strings the user chose,
+    /// so this is where the tile above the answer box gets its content.
+    /// </summary>
+    public override AnswerRecap? Recap =>
+        Result is null ? null : new AnswerRecap(Result.IsCorrect, Result.ExpectedAnswer, Answer);
 
     partial void OnAnswerChanged(string value) => ValidationMessage = null;
 
@@ -124,6 +164,18 @@ public partial class TypedScenarioViewModel(TypedScenario scenario, Func<Scenari
         }
         Result = AnswerChecker.Check(Answer, scenario.ExpectedAnswers);
     }
+
+    /// <summary>
+    /// Gives up on the question: shows the answer and counts it wrong, so a word you do not know
+    /// can be moved past without typing nonsense at it. The card exercise calls its equivalent
+    /// DidNotKnow and finishes straight away; here the answer is revealed first, as a wrong guess
+    /// would be, so the correction is still read before moving on.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(IsNotChecked))]
+    private void Reveal() =>
+        // An empty answer is incorrect by definition, and Check is already the one place deciding
+        // which of several accepted answers is the one worth showing.
+        Result = AnswerChecker.Check(null, scenario.ExpectedAnswers);
 }
 
 /// <summary>One person of an endings exercise: the root is shown, the ending is typed.</summary>
@@ -195,7 +247,7 @@ public partial class EndingsScenarioViewModel : ScenarioViewModel
     private string? _validationMessage;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCorrect), nameof(IsIncorrect), nameof(Feedback), nameof(ShowNotes), nameof(ShowVerbForms))]
+    [NotifyPropertyChangedFor(nameof(IsCorrect), nameof(IsIncorrect), nameof(Feedback), nameof(ShowNotes), nameof(ShowVerbForms), nameof(Recap))]
     private bool _isChecked;
 
     public bool ShowNotes => IsChecked && HasNotes;

@@ -15,8 +15,8 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="1" Text="Present" Classes="muted" />
-                    <TextBlock Grid.Column="2" Text="Preterite (past)" Classes="muted" />
+                    <TextBlock Grid.Column="1" Text="Present" Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="2" Text="Preterite" Classes="muted" TextWrapping="Wrap" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemTemplate>

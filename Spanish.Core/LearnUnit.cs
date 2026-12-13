@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Serialization;
 
 namespace Spanish.Core;
@@ -20,9 +21,10 @@ public abstract class LearnUnit
 
     public Dictionary<ScenarioType, LearnProgress> Progress { get => _progress; set => _progress = value ?? []; }
 
-    /// <summary>The translation alternatives for display, e.g. "city, town".</summary>
+    /// <summary>The translations as written, for display, e.g. "city, town". Keeps the
+    /// disambiguating hints: the prompt is where they do their work.</summary>
     [JsonIgnore]
-    public string TranslationDisplay => string.Join(", ", TranslationAlternatives);
+    public string TranslationDisplay => string.Join(", ", WrittenTranslations);
 
     [JsonIgnore]
     public abstract WordKind Kind { get; }
@@ -31,8 +33,63 @@ public abstract class LearnUnit
     public abstract IReadOnlyList<ScenarioType> SupportedScenarios { get; }
 
     [JsonIgnore]
-    public IReadOnlyList<string> TranslationAlternatives =>
+    private IReadOnlyList<string> WrittenTranslations =>
         Translation.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>
+    /// Every answer that counts. A translation may carry a hint saying which sense is meant
+    /// ("short (length)", "fish (food)"), and the prompt shows it when going the other way. Nobody
+    /// types the bracket, so the plain word counts too. The written form stays first, because that
+    /// is the one shown back when the answer was wrong.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> TranslationAlternatives
+    {
+        get
+        {
+            var written = WrittenTranslations;
+            List<string> accepted = [..written];
+            foreach (var translation in written)
+            {
+                var plain = WithoutHint(translation);
+                if (plain.Length > 0 && !accepted.Contains(plain, StringComparer.OrdinalIgnoreCase))
+                {
+                    accepted.Add(plain);
+                }
+            }
+
+            return accepted;
+        }
+    }
+
+    /// <summary>The translation without its bracketed hint, or empty when it carried none.</summary>
+    private static string WithoutHint(string translation)
+    {
+        if (!translation.Contains('('))
+        {
+            return string.Empty;
+        }
+
+        var kept = new StringBuilder(translation.Length);
+        var depth = 0;
+        foreach (var c in translation)
+        {
+            if (c == '(')
+            {
+                depth++;
+            }
+            else if (c == ')')
+            {
+                depth = Math.Max(0, depth - 1);
+            }
+            else if (depth == 0)
+            {
+                kept.Append(c);
+            }
+        }
+
+        return string.Join(' ', kept.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+    }
 
     /// <summary>Average index of the practiced scenarios, or null when nothing was practiced yet.</summary>
     [JsonIgnore]

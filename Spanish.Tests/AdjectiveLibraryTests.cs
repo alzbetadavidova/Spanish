@@ -308,6 +308,124 @@ public class AdjectiveLibraryTests
         });
     }
 
+    /// <summary>
+    /// Reported from real use: "amable" was marked wrong for "nice". It is a fair translation, and
+    /// three of its nearest neighbours already accepted it, so the entry was the odd one out
+    /// rather than the checker being strict. Pinned because this is a lexical judgement no rule
+    /// can derive - nothing in the data says these four words overlap.
+    /// </summary>
+    [TestCase("amable")]
+    [TestCase("simpático")]
+    [TestCase("agradable")]
+    [TestCase("bonito")]
+    public void SeedLibrary_TheAdjectivesThatMeanNice_AllAcceptIt(string word)
+    {
+        var adjective = SeedLibrary.Load().Adjectives.Single(a => a.BaseValue == word);
+
+        var result = AnswerChecker.Check("nice", adjective.TranslationAlternatives);
+
+        Assert.That(result.IsCorrect, Is.True,
+            $"{word} means nice among other things, so typing \"nice\" has to count");
+    }
+
+    /// <summary>
+    /// Until this was fixed the bracketed hint was part of the only accepted answer, so "short"
+    /// was wrong for corto and the only thing that counted was the literal text "short (length)".
+    /// Every one of these entries was unanswerable. Swept rather than pinned, so a new entry with
+    /// a hint cannot reintroduce it.
+    /// </summary>
+    [Test]
+    public void SeedLibrary_EveryHintedTranslation_AcceptsThePlainWord()
+    {
+        var hinted = SeedLibrary.Load().Words
+            .Where(w => w.Translation.Contains('('))
+            .ToList();
+
+        Assert.That(hinted, Is.Not.Empty, "the sweep is pointless if nothing carries a hint");
+        Assert.Multiple(() =>
+        {
+            foreach (var unit in hinted)
+            {
+                foreach (var written in unit.Translation.Split(';', StringSplitOptions.TrimEntries))
+                {
+                    if (!written.Contains('('))
+                    {
+                        continue;
+                    }
+
+                    var plain = written[..written.IndexOf('(')].Trim();
+                    if (plain.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    Assert.That(AnswerChecker.Check(plain, unit.TranslationAlternatives).IsCorrect,
+                        Is.True, $"{unit.BaseValue}: \"{plain}\" should count for \"{written}\"");
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// The library is written in British English and already accepted the US spelling for some
+    /// words but not others, so the same learner was right for one word and wrong for the next.
+    /// </summary>
+    [TestCase("vecino", "neighbor")]
+    [TestCase("barrio", "neighborhood")]
+    [TestCase("teatro", "theater")]
+    [TestCase("metro", "meter")]
+    [TestCase("hacha", "ax")]
+    [TestCase("centro", "center")]
+    [TestCase("gris", "gray")]
+    [TestCase("favorito", "favorite")]
+    public void SeedLibrary_USSpelling_Counts(string word, string typed)
+    {
+        var unit = SeedLibrary.Load().Words.Single(w => w.BaseValue == word);
+
+        Assert.That(AnswerChecker.Check(typed, unit.TranslationAlternatives).IsCorrect, Is.True);
+    }
+
+    /// <summary>
+    /// Normalize collapses spaces but leaves hyphens alone, so "hardworking" missed "hard-working"
+    /// by a character.
+    /// </summary>
+    [TestCase("trabajador", "hardworking")]
+    [TestCase("pelirrojo", "redheaded")]
+    public void SeedLibrary_WordsWrittenWithAHyphen_AlsoCountWithout(string word, string typed)
+    {
+        var unit = SeedLibrary.Load().Words.Last(w => w.BaseValue == word);
+
+        Assert.That(AnswerChecker.Check(typed, unit.TranslationAlternatives).IsCorrect, Is.True);
+    }
+
+    [TestCase("tímido", "timid")]
+    [TestCase("antipático", "unpleasant")]
+    [TestCase("avión", "airplane")]
+    [TestCase("moto", "motorcycle")]
+    [TestCase("piscina", "pool")]
+    [TestCase("examen", "test")]
+    [TestCase("parecer", "to appear")]
+    [TestCase("cerrar", "to shut")]
+    [TestCase("piedra", "rock")]
+    [TestCase("pueblo", "town")]
+    public void SeedLibrary_TheOtherEverydayTranslation_Counts(string word, string typed)
+    {
+        var unit = SeedLibrary.Load().Words.Single(w => w.BaseValue == word);
+
+        Assert.That(AnswerChecker.Check(typed, unit.TranslationAlternatives).IsCorrect, Is.True);
+    }
+
+    /// <summary>Widening what counts must not make everything count.</summary>
+    [TestCase("corto", "tall")]
+    [TestCase("vecino", "nightingale")]
+    [TestCase("tímido", "loud")]
+    public void SeedLibrary_AWrongAnswer_IsStillWrong(string word, string typed)
+    {
+        var unit = SeedLibrary.Load().Words.Single(w => w.BaseValue == word);
+
+        Assert.That(AnswerChecker.Check(typed, unit.TranslationAlternatives).IsCorrect, Is.False);
+    }
+
     [Test]
     public void SeedLibrary_AdjectivesAreValidAndPracticable()
     {

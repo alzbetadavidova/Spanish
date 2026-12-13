@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+    Must be an AppCompat theme: Avalonia's activity derives from AndroidX's AppCompatActivity and
+    throws at startup under a plain platform theme. DayNight so the system's dark mode reaches the
+    status bar and the pre-first-frame background, matching the app's own "Default" theme variant.
+    -->
+    <style name="SpanishTheme" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

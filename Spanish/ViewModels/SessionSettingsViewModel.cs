@@ -13,8 +13,16 @@ public partial class SessionSettingsViewModel : ObservableObject
 {
     private readonly LearnLibrary _library;
 
-    public SessionSettingsViewModel(LearnLibrary library, SessionSettings settings)
+    /// <summary>
+    /// The appearance picker rides along in this pane because it is where a user looks for
+    /// settings, but it is deliberately not part of the staged session settings: it applies at
+    /// once and is untouched by Reset and Start session.
+    /// </summary>
+    public AppearanceViewModel Appearance { get; }
+
+    public SessionSettingsViewModel(LearnLibrary library, SessionSettings settings, AppearanceViewModel appearance)
     {
+        Appearance = appearance;
         _library = library;
         Load(settings);
     }

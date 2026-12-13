@@ -299,4 +299,123 @@ public class ScenarioViewModelTests
     {
         Assert.That(new Option<int>(1, "one").ToString(), Is.EqualTo("one"));
     }
+
+    [Test]
+    public async Task Typed_DontKnow_ShowsTheAnswerAndCountsItWrong()
+    {
+        var typed = Typed();
+        Assert.That(typed.RevealCommand.CanExecute(null), Is.True);
+
+        typed.RevealCommand.Execute(null);
+        Assert.Multiple(() =>
+        {
+            Assert.That(typed.IsChecked, Is.True);
+            Assert.That(typed.IsNotChecked, Is.False);
+            Assert.That(typed.IsIncorrect, Is.True);
+            Assert.That(typed.Feedback, Is.EqualTo("The answer is hablás"));
+            // Revealing shows the answer; it is the next Submit that finishes the scenario.
+            Assert.That(_completions, Is.Empty);
+        });
+
+        await typed.SubmitCommand.ExecuteAsync(null);
+        Assert.That(_completions, Is.EqualTo(new[] { false }));
+    }
+
+    [Test]
+    public void Typed_DontKnow_IsNoLongerOfferedOnceAnswered()
+    {
+        var typed = Typed();
+
+        typed.RevealCommand.Execute(null);
+
+        Assert.That(typed.RevealCommand.CanExecute(null), Is.False);
+    }
+
+    [Test]
+    public async Task Typed_DontKnow_AfterAnAnswerWasChecked_CannotOverwriteIt()
+    {
+        var typed = Typed();
+        typed.Answer = "hablás";
+        await typed.SubmitCommand.ExecuteAsync(null);
+
+        Assert.That(typed.RevealCommand.CanExecute(null), Is.False);
+        Assert.That(typed.IsCorrect, Is.True, "a correct answer must survive the button being offered no longer");
+    }
+
+    [Test]
+    public void Typed_Recap_IsEmptyUntilSomethingIsAnswered()
+    {
+        var typed = Typed();
+
+        Assert.That(typed.Recap, Is.Null);
+    }
+
+    [Test]
+    public async Task Typed_Recap_AfterACorrectAnswer_SaysSo()
+    {
+        var typed = Typed();
+        typed.Answer = "hablás";
+
+        await typed.SubmitCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typed.Recap!.Correct, Is.True);
+            Assert.That(typed.Recap.Expected, Is.EqualTo("hablás"));
+            Assert.That(typed.Recap.Summary, Is.EqualTo("you had it"));
+        });
+    }
+
+    [Test]
+    public async Task Typed_Recap_AfterAWrongAnswer_QuotesWhatWasTyped()
+    {
+        var typed = Typed();
+        typed.Answer = "hablas tu";
+
+        await typed.SubmitCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typed.Recap!.Correct, Is.False);
+            Assert.That(typed.Recap.Expected, Is.EqualTo("hablás"));
+            Assert.That(typed.Recap.Summary, Is.EqualTo("you put hablas tu"));
+        });
+    }
+
+    [Test]
+    public void Typed_Recap_AfterGivingUp_SaysItWasSkippedRatherThanQuotingNothing()
+    {
+        var typed = Typed();
+
+        typed.RevealCommand.Execute(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typed.Recap!.Correct, Is.False);
+            Assert.That(typed.Recap.Expected, Is.EqualTo("hablás"));
+            Assert.That(typed.Recap.Summary, Is.EqualTo("you skipped it"));
+        });
+    }
+
+    [Test]
+    public void Card_Recap_IsEmpty_BecauseSelfAssessmentHasNothingToQuote()
+    {
+        var card = new CardScenarioViewModel(
+            new CardScenario(TestData.Ciudad(), Direction.EnglishToSpanish, "city", "la ciudad", "las ciudades"),
+            OnCompleted);
+
+        Assert.That(card.Recap, Is.Null);
+    }
+
+    [Test]
+    public void Typed_DontKnow_WithSeveralAcceptedAnswers_ShowsTheFirst()
+    {
+        var typed = new TypedScenarioViewModel(
+            new TypedScenario(TestData.Hablar(), ScenarioType.Present, "i", "hablar", null, ["hablás", "hablas"]),
+            OnCompleted);
+
+        typed.RevealCommand.Execute(null);
+
+        Assert.That(typed.Feedback, Is.EqualTo("The answer is hablás"));
+    }
 }

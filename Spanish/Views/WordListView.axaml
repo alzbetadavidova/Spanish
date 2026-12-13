@@ -4,39 +4,112 @@
              xmlns:core="using:Spanish.Core"
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.WordListView"
-             x:DataType="vm:WordListViewModel">
+             x:DataType="vm:WordListViewModel"
+             views:Narrow.Below="640"
+             Classes.editing="{Binding HasEditor}">
+
+    <UserControl.Resources>
+        <!--
+        Two row templates that differ only in how wide the translation may get. The cap exists
+        because the list pane is 220px beside the editor; on a phone that pane goes full width and
+        the 90px cap was ellipsising translations like "carpet; rug" with most of the row empty.
+        Swapping the whole template, rather than styling the TextBlock inside it, because swapping
+        ItemTemplate by selector is the pattern used elsewhere in this project.
+        -->
+        <DataTemplate x:Key="WordRow" x:DataType="core:LearnUnit">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="{Binding BaseValue}" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="1" Classes="banner warning" CornerRadius="8" Padding="5,0"
+                        Margin="6,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Converter={x:Static views:IrregularWordConverter.Instance}}"
+                        ToolTip.Tip="Breaks a rule; select it to see why"
+                        AutomationProperties.Name="Breaks a rule">
+                    <TextBlock Text="!" FontWeight="Bold" FontSize="11" />
+                </Border>
+                <TextBlock Grid.Column="2" Text="{Binding Translation}" Classes="muted"
+                           MaxWidth="90" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="WordRowWide" x:DataType="core:LearnUnit">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Text="{Binding BaseValue}" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="1" Classes="banner warning" CornerRadius="8" Padding="5,0"
+                        Margin="6,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Converter={x:Static views:IrregularWordConverter.Instance}}"
+                        ToolTip.Tip="Breaks a rule; select it to see why"
+                        AutomationProperties.Name="Breaks a rule">
+                    <TextBlock Text="!" FontWeight="Bold" FontSize="11" />
+                </Border>
+                <TextBlock Grid.Column="2" Text="{Binding Translation}" Classes="muted"
+                           MaxWidth="170" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!--
+        Side by side the list and the editor need about 640px between them. Under that they take
+        turns: the list until a word is picked, then the editor with a way back. Both panes span
+        the whole grid so neither is held to the 220px the list column asks for.
+        -->
+        <!-- Defaults live in styles, not on the elements: a local value would outrank the narrow override. -->
+        <Style Selector="views|WordListView Border#ListPane">
+            <Setter Property="BorderThickness" Value="0,1,1,0" />
+        </Style>
+        <Style Selector="views|WordListView Border#EditorPane">
+            <Setter Property="Grid.Column" Value="1" />
+        </Style>
+        <Style Selector="views|WordListView Button#BackToList">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|WordListView.narrow Button#BackToList">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|WordListView.narrow Border#ListPane">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <!-- No divider to the right of a pane with nothing beside it. -->
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+        <Style Selector="views|WordListView.narrow Border#EditorPane">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|WordListView.narrow.editing Border#EditorPane">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|WordListView.narrow.editing Border#ListPane">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|WordListView ListBox#WordRows">
+            <Setter Property="ItemTemplate" Value="{StaticResource WordRow}" />
+        </Style>
+        <Style Selector="views|WordListView.narrow ListBox#WordRows">
+            <Setter Property="ItemTemplate" Value="{StaticResource WordRowWide}" />
+        </Style>
+    </UserControl.Styles>
 
     <Grid ColumnDefinitions="220,*">
-        <Border Grid.Column="0" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,1,0" Padding="12,16">
+        <Border x:Name="ListPane" Grid.Column="0" BorderBrush="{DynamicResource Divider}" Padding="12,16">
             <DockPanel>
                 <TextBox DockPanel.Dock="Top" Text="{Binding SearchText}" PlaceholderText="{Binding SearchPlaceholder}"
                          Margin="0,0,0,10" />
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding CountText}" Classes="muted" Margin="10,10,0,0" />
-                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="core:LearnUnit">
-                            <Grid ColumnDefinitions="*,Auto,Auto">
-                                <TextBlock Text="{Binding BaseValue}" TextTrimming="CharacterEllipsis" />
-                                <Border Grid.Column="1" Classes="banner warning" CornerRadius="8" Padding="5,0"
-                                        Margin="6,0,0,0" VerticalAlignment="Center"
-                                        IsVisible="{Binding Converter={x:Static views:IrregularWordConverter.Instance}}"
-                                        ToolTip.Tip="Breaks a rule; select it to see why"
-                                        AutomationProperties.Name="Breaks a rule">
-                                    <TextBlock Text="!" FontWeight="Bold" FontSize="11" />
-                                </Border>
-                                <TextBlock Grid.Column="2" Text="{Binding Translation}" Classes="muted"
-                                           MaxWidth="90" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"
-                                           VerticalAlignment="Center" />
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                <ListBox x:Name="WordRows" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"
+                         Background="Transparent" />
             </DockPanel>
         </Border>
 
-        <Border Grid.Column="1" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
+        <Border x:Name="EditorPane" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0">
             <Panel>
-                <ContentControl Content="{Binding Editor}" Margin="20,16" />
+                <DockPanel>
+                    <Button x:Name="BackToList" DockPanel.Dock="Top" Content="← All words"
+                            Command="{Binding CloseEditorCommand}" Margin="20,16,20,0" HorizontalAlignment="Left" />
+                    <ContentControl Content="{Binding Editor}" Margin="20,16" />
+                </DockPanel>
                 <TextBlock Text="Select a word or add a new one." Classes="label"
                            HorizontalAlignment="Center" IsVisible="{Binding !HasEditor}" />
             </Panel>

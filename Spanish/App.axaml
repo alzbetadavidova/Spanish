@@ -9,81 +9,136 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
+                <!--
+                Tactile Depth. Warm ink rather than pure black, three confident accent hues rather
+                than a pastel rainbow, and surfaces that read as objects on a lit ground. The six
+                "pastel" keys keep their names because the views index them by position, but they
+                now hold the saturated hues of that palette rather than the old chalky tints.
+                -->
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="SuccessBackground" Color="#EAF3DE" />
-                    <SolidColorBrush x:Key="SuccessForeground" Color="#27500A" />
-                    <SolidColorBrush x:Key="SuccessBorder" Color="#97C459" />
-                    <SolidColorBrush x:Key="DangerBackground" Color="#FCEBEB" />
-                    <SolidColorBrush x:Key="DangerForeground" Color="#A32D2D" />
-                    <SolidColorBrush x:Key="DangerBorder" Color="#F09595" />
-                    <SolidColorBrush x:Key="WarningBackground" Color="#FAEEDA" />
-                    <SolidColorBrush x:Key="WarningForeground" Color="#633806" />
-                    <SolidColorBrush x:Key="SubtleSurface" Color="#F6F5F2" />
-                    <SolidColorBrush x:Key="Divider" Color="#1F000000" />
+                    <LinearGradientBrush x:Key="PageBackground" StartPoint="0%,0%" EndPoint="35%,100%">
+                        <GradientStop Color="#FDFCFF" Offset="0" />
+                        <GradientStop Color="#F8F4FC" Offset="0.5" />
+                        <GradientStop Color="#F3EDF9" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="PageForeground" Color="#1A1622" />
+                    <SolidColorBrush x:Key="MutedForeground" Color="#6B6380" />
+                    <SolidColorBrush x:Key="FieldWell" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="FieldFocus" Color="#6A55F0" />
+                    <SolidColorBrush x:Key="NavSelected" Color="#E6E1FF" />
+                    <SolidColorBrush x:Key="ControlSurface" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ControlBorder" Color="#E2DAEC" />
+                    <SolidColorBrush x:Key="ChipSelected" Color="#6A55F0" />
+                    <SolidColorBrush x:Key="ChipSelectedBorder" Color="#5A46E0" />
+                    <SolidColorBrush x:Key="ChipSelectedForeground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CardSurface" Color="#FFFFFF" />
+                    <!-- The prompt card's face. A gentle diagonal so it reads as a lit surface
+                         rather than a flat rectangle; the dark one carries most of the effect. -->
+                    <LinearGradientBrush x:Key="PromptCardFace" StartPoint="0%,0%" EndPoint="40%,100%">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#FBF8FE" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SubtleSurface" Color="#F2EDF7" />
+                    <SolidColorBrush x:Key="Divider" Color="#1A000000" />
 
-                    <!--
-                    A six-step pastel rainbow used for decoration only: chips, nav icons, the article
-                    buttons and the card's top edge. Nothing that carries meaning is colour-coded with
-                    it, so the hues stay free to be pretty.
-                    -->
-                    <SolidColorBrush x:Key="Pastel1Background" Color="#FBE3E8" />
-                    <SolidColorBrush x:Key="Pastel1Foreground" Color="#8B3A4A" />
-                    <SolidColorBrush x:Key="Pastel2Background" Color="#FCEEDB" />
-                    <SolidColorBrush x:Key="Pastel2Foreground" Color="#8A571B" />
-                    <SolidColorBrush x:Key="Pastel3Background" Color="#F8F3D2" />
-                    <SolidColorBrush x:Key="Pastel3Foreground" Color="#6F6210" />
-                    <SolidColorBrush x:Key="Pastel4Background" Color="#DFF1E4" />
-                    <SolidColorBrush x:Key="Pastel4Foreground" Color="#2D6940" />
-                    <SolidColorBrush x:Key="Pastel5Background" Color="#DFECF8" />
-                    <SolidColorBrush x:Key="Pastel5Foreground" Color="#295880" />
-                    <SolidColorBrush x:Key="Pastel6Background" Color="#ECE5F6" />
-                    <SolidColorBrush x:Key="Pastel6Foreground" Color="#573E7C" />
+                    <SolidColorBrush x:Key="SuccessBackground" Color="#DFF6EC" />
+                    <SolidColorBrush x:Key="SuccessForeground" Color="#0A5A41" />
+                    <SolidColorBrush x:Key="SuccessBorder" Color="#1FB888" />
+                    <SolidColorBrush x:Key="DangerBackground" Color="#FFE7ED" />
+                    <SolidColorBrush x:Key="DangerForeground" Color="#9B1239" />
+                    <SolidColorBrush x:Key="DangerBorder" Color="#FF5F86" />
+                    <SolidColorBrush x:Key="WarningBackground" Color="#FFF0DC" />
+                    <SolidColorBrush x:Key="WarningForeground" Color="#7A4208" />
+
+                    <SolidColorBrush x:Key="Pastel1Background" Color="#FFE3EB" />
+                    <SolidColorBrush x:Key="Pastel1Foreground" Color="#9B1239" />
+                    <SolidColorBrush x:Key="Pastel2Background" Color="#FFE6D6" />
+                    <SolidColorBrush x:Key="Pastel2Foreground" Color="#8A3C0B" />
+                    <SolidColorBrush x:Key="Pastel3Background" Color="#FFF1D7" />
+                    <SolidColorBrush x:Key="Pastel3Foreground" Color="#7A5207" />
+                    <SolidColorBrush x:Key="Pastel4Background" Color="#D9F6EA" />
+                    <SolidColorBrush x:Key="Pastel4Foreground" Color="#0A5A41" />
+                    <SolidColorBrush x:Key="Pastel5Background" Color="#DCEBFF" />
+                    <SolidColorBrush x:Key="Pastel5Foreground" Color="#154A8A" />
+                    <SolidColorBrush x:Key="Pastel6Background" Color="#E6E1FF" />
+                    <SolidColorBrush x:Key="Pastel6Foreground" Color="#372B9E" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="SuccessBackground" Color="#173404" />
-                    <SolidColorBrush x:Key="SuccessForeground" Color="#C0DD97" />
-                    <SolidColorBrush x:Key="SuccessBorder" Color="#3B6D11" />
-                    <SolidColorBrush x:Key="DangerBackground" Color="#501313" />
-                    <SolidColorBrush x:Key="DangerForeground" Color="#F7C1C1" />
-                    <SolidColorBrush x:Key="DangerBorder" Color="#A32D2D" />
-                    <SolidColorBrush x:Key="WarningBackground" Color="#412402" />
-                    <SolidColorBrush x:Key="WarningForeground" Color="#FAC775" />
-                    <SolidColorBrush x:Key="SubtleSurface" Color="#262624" />
-                    <SolidColorBrush x:Key="Divider" Color="#26FFFFFF" />
+                    <!--
+                    The ground is a gradient, not a flat fill: a faint lift at the top is what makes
+                    everything on it read as sitting on a surface rather than floating in a void.
+                    Text on it is 14.6:1 and muted text 5.9:1.
+                    -->
+                    <LinearGradientBrush x:Key="PageBackground" StartPoint="0%,0%" EndPoint="20%,100%">
+                        <GradientStop Color="#241F30" Offset="0" />
+                        <GradientStop Color="#141218" Offset="0.42" />
+                        <GradientStop Color="#0D0C11" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="PageForeground" Color="#F7F3FB" />
+                    <SolidColorBrush x:Key="MutedForeground" Color="#9A91AD" />
+                    <SolidColorBrush x:Key="FieldWell" Color="#17141D" />
+                    <SolidColorBrush x:Key="FieldFocus" Color="#9B8CFF" />
+                    <SolidColorBrush x:Key="NavSelected" Color="#2E2552" />
+                    <SolidColorBrush x:Key="ControlSurface" Color="#2E2838" />
+                    <SolidColorBrush x:Key="ControlBorder" Color="#403750" />
+                    <SolidColorBrush x:Key="ChipSelected" Color="#5B48D8" />
+                    <SolidColorBrush x:Key="ChipSelectedBorder" Color="#7D6BFF" />
+                    <SolidColorBrush x:Key="ChipSelectedForeground" Color="#F4F1FF" />
+                    <SolidColorBrush x:Key="CardSurface" Color="#211D2A" />
+                    <LinearGradientBrush x:Key="PromptCardFace" StartPoint="0%,0%" EndPoint="40%,100%">
+                        <GradientStop Color="#2B2537" Offset="0" />
+                        <GradientStop Color="#221E2C" Offset="0.46" />
+                        <GradientStop Color="#1B1724" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="SubtleSurface" Color="#211D2A" />
+                    <SolidColorBrush x:Key="Divider" Color="#403750" />
 
-                    <!-- Same six hues, dimmed so they sit on a dark surface without glowing. -->
-                    <SolidColorBrush x:Key="Pastel1Background" Color="#3C2027" />
-                    <SolidColorBrush x:Key="Pastel1Foreground" Color="#F0BEC9" />
-                    <SolidColorBrush x:Key="Pastel2Background" Color="#3B2C17" />
-                    <SolidColorBrush x:Key="Pastel2Foreground" Color="#EFCB99" />
-                    <SolidColorBrush x:Key="Pastel3Background" Color="#37331A" />
-                    <SolidColorBrush x:Key="Pastel3Foreground" Color="#E3D795" />
-                    <SolidColorBrush x:Key="Pastel4Background" Color="#1D3326" />
-                    <SolidColorBrush x:Key="Pastel4Foreground" Color="#AFDABD" />
-                    <SolidColorBrush x:Key="Pastel5Background" Color="#1C2E3F" />
-                    <SolidColorBrush x:Key="Pastel5Foreground" Color="#A7CAE6" />
-                    <SolidColorBrush x:Key="Pastel6Background" Color="#2A2440" />
-                    <SolidColorBrush x:Key="Pastel6Foreground" Color="#C6B8E4" />
+                    <SolidColorBrush x:Key="SuccessBackground" Color="#0C2B21" />
+                    <SolidColorBrush x:Key="SuccessForeground" Color="#5EE4A8" />
+                    <SolidColorBrush x:Key="SuccessBorder" Color="#1FB888" />
+                    <SolidColorBrush x:Key="DangerBackground" Color="#3A101F" />
+                    <SolidColorBrush x:Key="DangerForeground" Color="#FF8FAC" />
+                    <SolidColorBrush x:Key="DangerBorder" Color="#FF5F86" />
+                    <SolidColorBrush x:Key="WarningBackground" Color="#35200A" />
+                    <SolidColorBrush x:Key="WarningForeground" Color="#FFC46B" />
+
+                    <!-- Rose, mango, butter, jade, sky, iris: deep tinted ground, bright hue on it. -->
+                    <SolidColorBrush x:Key="Pastel1Background" Color="#3A1E29" />
+                    <SolidColorBrush x:Key="Pastel1Foreground" Color="#FF8FAC" />
+                    <SolidColorBrush x:Key="Pastel2Background" Color="#3A2416" />
+                    <SolidColorBrush x:Key="Pastel2Foreground" Color="#FFA877" />
+                    <SolidColorBrush x:Key="Pastel3Background" Color="#382D14" />
+                    <SolidColorBrush x:Key="Pastel3Foreground" Color="#FFC46B" />
+                    <SolidColorBrush x:Key="Pastel4Background" Color="#10302A" />
+                    <SolidColorBrush x:Key="Pastel4Foreground" Color="#5EE4A8" />
+                    <SolidColorBrush x:Key="Pastel5Background" Color="#162A3F" />
+                    <SolidColorBrush x:Key="Pastel5Foreground" Color="#7FC4FF" />
+                    <SolidColorBrush x:Key="Pastel6Background" Color="#241F45" />
+                    <SolidColorBrush x:Key="Pastel6Foreground" Color="#9B8CFF" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <views:StringToGeometryConverter x:Key="Geometry" />
+            <views:PromptSizeConverter x:Key="PromptSize" />
 
-            <!-- The full arc of the palette, for the sidebar edge and the card's top rule. -->
+            <!--
+            Three hues rather than six, so the edge reads as one deliberate sweep instead of a
+            rainbow. Keys keep their old names: the rail and the card rule ask for them by name.
+            -->
             <LinearGradientBrush x:Key="PastelRainbow" StartPoint="0%,0%" EndPoint="100%,0%">
-                <GradientStop Color="#F2B8C6" Offset="0" />
-                <GradientStop Color="#F7CFA4" Offset="0.2" />
-                <GradientStop Color="#EFE3A0" Offset="0.4" />
-                <GradientStop Color="#AEDCBE" Offset="0.6" />
-                <GradientStop Color="#A9CCE8" Offset="0.8" />
-                <GradientStop Color="#C8B9E6" Offset="1" />
+                <GradientStop Color="#6A55F0" Offset="0" />
+                <GradientStop Color="#FF5F86" Offset="0.55" />
+                <GradientStop Color="#FFC46B" Offset="1" />
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="PastelRainbowVertical" StartPoint="0%,0%" EndPoint="0%,100%">
-                <GradientStop Color="#F2B8C6" Offset="0" />
-                <GradientStop Color="#F7CFA4" Offset="0.2" />
-                <GradientStop Color="#EFE3A0" Offset="0.4" />
-                <GradientStop Color="#AEDCBE" Offset="0.6" />
-                <GradientStop Color="#A9CCE8" Offset="0.8" />
-                <GradientStop Color="#C8B9E6" Offset="1" />
+                <GradientStop Color="#6A55F0" Offset="0" />
+                <GradientStop Color="#FF5F86" Offset="0.55" />
+                <GradientStop Color="#FFC46B" Offset="1" />
+            </LinearGradientBrush>
+
+            <!-- The one accent sweep, for the button that commits an answer. -->
+            <LinearGradientBrush x:Key="AccentSweep" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#FFC46B" Offset="0" />
+                <GradientStop Color="#FF8A4B" Offset="1" />
             </LinearGradientBrush>
         </ResourceDictionary>
     </Application.Resources>
@@ -106,13 +161,53 @@
     <Application.Styles>
         <FluentTheme />
 
+        <!--
+        Ordinary buttons. This block has to come before the classed button styles below, not after:
+        Avalonia resolves competing style setters by document order rather than by how specific the
+        selector is, so a generic Button style placed last silently overrides every .accent and
+        .pastel setter it shares a property with. That is what was quietly turning the accent
+        button's corner radius back down to 14.
+
+        Fluent's own light button is SystemBaseLowColor, 20% black, which lands at #C9C7CB on a
+        near-white page and reads as a disabled control rather than a button. These give it a real
+        surface in both themes instead.
+        -->
+        <Style Selector=":is(Button)">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource ControlSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <!--
+        Hover and press, for every button at once. Fluent paints its own grey over the template
+        part in these states, which would throw away whatever colour the button actually has - the
+        accent button went grey under the pointer. Binding the part back to its own button's
+        Background keeps each one its own colour, and the feedback comes from opacity instead, so
+        this needs no per-class repetition. Desktop-only in practice: there is no hover on a phone.
+        -->
+        <Style Selector=":is(Button):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}" />
+        </Style>
+        <Style Selector=":is(Button):pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[Button].BorderBrush}" />
+        </Style>
+        <Style Selector=":is(Button):pointerover">
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector=":is(Button):pressed">
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
+
         <Style Selector="TextBlock.muted">
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
         </Style>
         <Style Selector="TextBlock.label">
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="TextBlock.error">
@@ -147,7 +242,8 @@
         </Style>
 
         <Style Selector="ToggleButton.chip">
-            <Setter Property="Height" Value="32" />
+            <!-- MinHeight, not Height, so the narrow views can raise it to a thumb-sized target. -->
+            <Setter Property="MinHeight" Value="32" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -170,11 +266,15 @@
         </Style>
 
         <Style Selector="Button.card">
-            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardSurface}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="CornerRadius" Value="20" />
             <Setter Property="Padding" Value="0" />
+        </Style>
+        <!-- BoxShadow is a Border/ContentPresenter property, so it goes on the template part. -->
+        <Style Selector="Button.card /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BoxShadow" Value="0 2 10 0 #8C000000" />
         </Style>
         <Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource SubtleSurface}" />
@@ -185,7 +285,7 @@
         </Style>
 
         <Style Selector="Border.feedback">
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="14" />
             <Setter Property="Padding" Value="14,10" />
             <!-- Holds the correct answer after a wrong guess, so it reads above body size. -->
             <Setter Property="TextElement.FontSize" Value="16" />
@@ -210,9 +310,30 @@
             <Setter Property="TextElement.Foreground" Value="{DynamicResource DangerForeground}" />
         </Style>
 
+        <!--
+        A ticked chip. Left to Fluent this is the platform accent, the same loud magenta-purple
+        that was already replaced on the nav and the answer box, and it was the last place it
+        showed. The colour goes on the ToggleButton rather than straight onto the template part so
+        there is one source of truth: hover and press bind back to the button's own Background, so
+        they follow this without a rule each.
+
+        The part still needs saying explicitly, because Fluent's own checked style paints the
+        ContentPresenter directly and a template binding does not outrank a setter on the part.
+        -->
+        <Style Selector="ToggleButton.chip:checked">
+            <Setter Property="Background" Value="{DynamicResource ChipSelected}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ChipSelectedBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource ChipSelectedForeground}" />
+        </Style>
+        <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{Binding $parent[ToggleButton].Background}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[ToggleButton].BorderBrush}" />
+            <Setter Property="TextElement.Foreground" Value="{Binding $parent[ToggleButton].Foreground}" />
+        </Style>
+
         <Style Selector="Border.chipLabel">
             <Setter Property="Background" Value="{DynamicResource SubtleSurface}" />
-            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="10,4" />
             <Setter Property="Margin" Value="0,0,6,0" />
         </Style>
@@ -265,6 +386,22 @@
         </Style>
 
         <!-- One hue per nav entry, on the icon only so the labels stay plain text. -->
+
+        <!--
+        The selected nav item. Left to Fluent it takes the platform accent, which on this palette
+        came out a loud magenta-purple against everything else; deep iris keeps it in the family.
+        Both the rail and the bottom bar use Classes="nav", so this covers the two of them.
+        -->
+        <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavSelected}" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <Style Selector="ListBox.nav ListBoxItem:selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavSelected}" />
+        </Style>
+        <Style Selector="ListBox.nav ListBoxItem:selected:focus /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavSelected}" />
+        </Style>
         <Style Selector="ListBox.nav > ListBoxItem:nth-child(1) PathIcon">
             <Setter Property="Foreground" Value="{DynamicResource Pastel1Foreground}" />
         </Style>
@@ -297,7 +434,120 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="4,6" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+        </Style>
+
+        <!--
+        Tactile Depth, the parts that are shape rather than colour. Surfaces are generously rounded
+        and lit from above; the things you type into invert that and read as carved in, so a field
+        never looks like a button. Only the button that commits an answer carries the accent sweep.
+        -->
+        <Style Selector="ToggleButton.chip">
+            <Setter Property="CornerRadius" Value="18" />
+        </Style>
+        <Style Selector="Border.chipLabel">
+            <Setter Property="BorderBrush" Value="#1AFFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="{DynamicResource AccentSweep}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#2E1706" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="22,11" />
+        </Style>
+        <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BoxShadow" Value="0 3 12 0 #73000000" />
+            <Setter Property="Background" Value="{DynamicResource AccentSweep}" />
+            <Setter Property="Foreground" Value="#2E1706" />
+            <Setter Property="CornerRadius" Value="16" />
+        </Style>
+
+        <!-- Everything typed into: a well, not a raised object. -->
+
+        <!--
+        The answer box, carved in rather than raised. Styled on the template border because that is
+        the element Fluent actually paints; setting Background on the TextBox leaves the inner
+        border showing through. Without this the focused state picks up the platform accent, which
+        on a bare X server came out neon magenta around a pure black hole.
+        -->
+        <Style Selector="TextBox /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldWell}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+        <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldWell}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MutedForeground}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource FieldWell}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldFocus}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+
+        <!--
+        The prompt card. Its top edge is fixed and it grows downward, so a two-word prompt and a
+        full written-out date are the same screen with a taller card rather than two layouts that
+        move everything around.
+        -->
+        <Style Selector="Border.promptCard">
+            <Setter Property="Background" Value="{DynamicResource PromptCardFace}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="22,20" />
+            <Setter Property="BoxShadow" Value="0 14 32 -16 #B3000000" />
+        </Style>
+
+        <!-- The instruction, demoted to a label on the card rather than a line of its own. -->
+        <Style Selector="TextBlock.eyebrow">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="1.1" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+        </Style>
+
+        <!--
+        The last answer, kept above the answer box. The space freed by pinning the controls was
+        dead otherwise, and seeing the previous correction while typing the next answer is the
+        point of it.
+        -->
+        <Style Selector="Border.recap">
+            <Setter Property="Background" Value="{DynamicResource SubtleSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="11,9" />
+        </Style>
+        <Style Selector="Border.recapMark">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="11" />
+        </Style>
+        <Style Selector="Border.recapMark.success">
+            <Setter Property="Background" Value="{DynamicResource SuccessBorder}" />
+        </Style>
+        <Style Selector="Border.recapMark.danger">
+            <Setter Property="Background" Value="{DynamicResource DangerBorder}" />
+        </Style>
+        <!-- Both mark colours are the same in either theme, so the ink on them is fixed too. -->
+        <Style Selector="Border.recapMark.success TextBlock">
+            <Setter Property="Foreground" Value="#07331F" />
+        </Style>
+        <Style Selector="Border.recapMark.danger TextBlock">
+            <Setter Property="Foreground" Value="#3A0414" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+
+        <Style Selector="Border.banner">
+            <Setter Property="CornerRadius" Value="14" />
         </Style>
     </Application.Styles>
 </Application>

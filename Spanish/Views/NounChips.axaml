@@ -1,15 +1,40 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Spanish.ViewModels"
+             xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.NounChips"
              x:DataType="vm:NounLinkedEditorViewModel"
-             x:Name="Root">
+             x:Name="Root"
+             views:Narrow.Below="340">
+
+    <UserControl.Resources>
+        <ItemsPanelTemplate x:Key="FourColumns">
+            <UniformGrid Columns="4" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="TwoColumns">
+            <UniformGrid Columns="2" />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!--
+        Four chips to a row leaves about 41px each in a phone-width editor, which clips a noun like
+        "ciudad" to two letters. Set from styles, because a local value outranks the narrow override.
+        -->
+        <Style Selector="views|NounChips ItemsControl">
+            <Setter Property="ItemsPanel" Value="{StaticResource FourColumns}" />
+        </Style>
+        <Style Selector="views|NounChips.narrow ItemsControl">
+            <Setter Property="ItemsPanel" Value="{StaticResource TwoColumns}" />
+        </Style>
+        <!-- 32dp is below the ~44dp a thumb needs; chips are most of the tapping on these screens. -->
+        <Style Selector="views|NounChips.narrow ToggleButton.chip">
+            <Setter Property="MinHeight" Value="44" />
+        </Style>
+    </UserControl.Styles>
 
     <StackPanel Spacing="4">
         <ItemsControl ItemsSource="{Binding Nouns}" IsVisible="{Binding HasNouns}" VerticalAlignment="Top">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ToggleOption">
                     <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,0,8,8" />
@@ -20,7 +45,7 @@
                    IsVisible="{Binding HasNouns}" />
         <TextBlock Text="No nouns yet. Add them on the Nouns tab." Classes="muted" TextWrapping="Wrap" Margin="0,7,0,0"
                    IsVisible="{Binding !HasNouns}" />
-        <TextBlock Text="{Binding NounsError}" Classes="error"
+        <TextBlock Text="{Binding NounsError}" Classes="error" TextWrapping="Wrap"
                    IsVisible="{Binding NounsError, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
 </UserControl>
