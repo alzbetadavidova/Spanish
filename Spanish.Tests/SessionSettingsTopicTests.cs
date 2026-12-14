@@ -123,4 +123,16 @@ public class NullSafeModelTests
         // A hand-edited file can hold a negative, which means the same as none.
         Assert.That(new SessionSettings { NewWordsPerDay = written }.NewWordsPerDay, Is.EqualTo(expected));
     }
+
+    [Test]
+    public void Deserialize_ASettingsFileWrittenBeforeTheLimitExisted_GetsTheDefault()
+    {
+        // What every settings.json already on disk looks like: no new-word limit in it at all.
+        const string json = """{"IncludeNouns":true,"Order":"LeastLearned","Direction":"Mixed"}""";
+
+        var settings = System.Text.Json.JsonSerializer.Deserialize<SessionSettings>(
+            json, JsonFileStore<SessionSettings>.Options)!;
+
+        Assert.That(settings.NewWordsPerDay, Is.EqualTo(SessionSettings.DefaultNewWordsPerDay));
+    }
 }
