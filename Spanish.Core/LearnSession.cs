@@ -87,8 +87,12 @@ public class LearnSession
             fresh = freshWords;
         }
 
-        var best = fresh.Min(SortKey);
-        var candidates = fresh.Where(e => SortKey(e) == best).ToList();
+        // One reading of the clock and one count of the day's new words for the whole decision, so
+        // every candidate is judged against the same moment.
+        var now = _clock.Now;
+        var newBudget = NewWordBudget(now);
+        var best = fresh.Min(e => SortKey(e, now, newBudget));
+        var candidates = fresh.Where(e => SortKey(e, now, newBudget) == best).ToList();
         var exercise = candidates[_random.Next(candidates.Count)];
         return _factory.Create(exercise.Unit, exercise.Type, Settings.Direction);
     }
@@ -108,15 +112,67 @@ public class LearnSession
         }
     }
 
-    /// <summary>Lower is picked first; ties are broken at random.</summary>
-    private double SortKey(Exercise exercise)
+    /// <summary>
+    /// Which group an exercise falls into, in the order they are drawn from. A word that is due
+    /// beats one that is not: a word not yet due is one you are still expected to know, and asking
+    /// it early buys nothing. A word never seen comes next, while the day has room for it, and a
+    /// word that is not due yet comes last, since the only reason to ask it is that nothing else
+    /// is waiting. A new word past the day's limit is kept for when there is truly nothing else,
+    /// rather than dropped, so a session always has something to show.
+    /// </summary>
+    private enum Bucket
     {
-        var progress = exercise.Unit.GetProgress(exercise.Type);
-        return Settings.Order switch
-        {
-            SessionOrder.LeastLearned => progress?.Index ?? -1,
-            SessionOrder.LeastRecentlyPracticed => progress?.LastPracticed?.Ticks ?? -1,
-            _ => 0
-        };
+        Due,
+        New,
+        NotDue,
+        NewOverBudget
     }
+
+    /// <summary>
+    /// How many more words may be met for the first time today. Counted over the whole library
+    /// rather than the words these settings match, because the limit is on the day's learning and
+    /// not on one session's; switching topic should not buy another ten words.
+    /// </summary>
+    private int NewWordBudget(DateTime now)
+    {
+        if (Settings.NewWordsPerDay is not { } limit)
+        {
+            return int.MaxValue;
+        }
+
+        var metToday = _library.Units.Count(u => u.FirstSeen?.Date == now.Date);
+        return Math.Max(0, limit - metToday);
+    }
+
+    /// <summary>Lower is picked first; ties are broken at random.</summary>
+    private (int Bucket, double Within) SortKey(Exercise exercise, DateTime now, int newBudget)
+    {
+        // Random means random: it is the escape hatch from all of this, so it ranks everything equal.
+        if (Settings.Order == SessionOrder.Random)
+        {
+            return ((int)Bucket.Due, 0);
+        }
+
+        var progress = exercise.Unit.GetProgress(exercise.Type);
+        if (progress is not null && progress.IsDue(now))
+        {
+            // Negated, so the one that has been waiting longest sorts first.
+            return ((int)Bucket.Due, -progress.Overdue(now).TotalMinutes);
+        }
+
+        // New is a property of the word, not of this exercise: a word already known in another
+        // scenario costs nothing new to meet, so it must not spend the day's budget.
+        var bucket = exercise.Unit.IsNew
+            ? newBudget > 0 ? Bucket.New : Bucket.NewOverBudget
+            : Bucket.NotDue;
+        return ((int)bucket, WithinBucket(progress));
+    }
+
+    /// <summary>The order the settings ask for, deciding between words in the same group.</summary>
+    private double WithinBucket(LearnProgress? progress) => Settings.Order switch
+    {
+        SessionOrder.LeastLearned => progress?.Index ?? -1,
+        SessionOrder.LeastRecentlyPracticed => progress?.LastPracticed?.Ticks ?? -1,
+        _ => 0
+    };
 }

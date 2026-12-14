@@ -315,6 +315,7 @@ public class JsonFileStoreTests
             NumeralScenarioTypes = [ScenarioType.TextToNumber],
             Topics = ["city"],
             Order = SessionOrder.Random,
+            NewWordsPerDay = 20,
             Direction = Direction.SpanishToEnglish
         };
 
@@ -329,7 +330,38 @@ public class JsonFileStoreTests
             Assert.That(loaded.NumeralScenarioTypes, Is.EqualTo(new[] { ScenarioType.TextToNumber }));
             Assert.That(loaded.Topics, Is.EqualTo(new[] { "city" }));
             Assert.That(loaded.Order, Is.EqualTo(SessionOrder.Random));
+            Assert.That(loaded.NewWordsPerDay, Is.EqualTo(20));
             Assert.That(loaded.Direction, Is.EqualTo(Direction.SpanishToEnglish));
+        });
+    }
+
+    [Test]
+    public async Task SaveThenLoad_NoLimitOnNewWords_RoundTrips()
+    {
+        // Null is a value here, not an absence, so it has to survive the trip.
+        var store = new JsonFileStore<SessionSettings>(Path.Combine(_directory, "nolimit.json"), null, () => new SessionSettings(), _clock);
+
+        await store.SaveAsync(new SessionSettings { NewWordsPerDay = null });
+        var loaded = (await store.LoadAsync()).Value;
+
+        Assert.That(loaded.NewWordsPerDay, Is.Null);
+    }
+
+    [Test]
+    public async Task SaveThenLoad_Progress_KeepsTheDueDate()
+    {
+        var store = new JsonFileStore<LearnLibrary>(Path.Combine(_directory, "due.json"), null, () => new LearnLibrary(), _clock);
+        var library = new LearnLibrary { Nouns = [TestData.Ciudad()] };
+        library.Nouns[0].RecordAnswer(ScenarioType.Gender, true, _clock.Now);
+
+        await store.SaveAsync(library);
+        var progress = (await store.LoadAsync()).Value.Nouns[0].Progress[ScenarioType.Gender];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(progress.Strength, Is.EqualTo(1));
+            Assert.That(progress.DueAt, Is.EqualTo(_clock.Now.AddDays(1)));
+            Assert.That(progress.FirstSeen, Is.EqualTo(_clock.Now));
         });
     }
 

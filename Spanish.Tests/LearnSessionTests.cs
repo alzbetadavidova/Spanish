@@ -159,9 +159,16 @@ public class LearnSessionTests
             NounScenarioTypes = [ScenarioType.Gender],
             Order = SessionOrder.LeastRecentlyPracticed
         };
-        library.Nouns[0].RecordAnswer(ScenarioType.Gender, true, _clock.Now.AddYears(-1));
-        library.Nouns[1].Progress[ScenarioType.Gender] = new LearnProgress(); // progress without answers
-        // mesa has no progress at all; perro and mesa tie, the random source picks the second.
+        // All three are known from their cards, so none is a new word and none is due again yet.
+        // That leaves the order setting to decide, which is what this is about.
+        foreach (var noun in library.Nouns)
+        {
+            noun.RecordAnswer(ScenarioType.Card, true, _clock.Now);
+        }
+        library.Nouns[0].RecordAnswer(ScenarioType.Gender, true, _clock.Now);
+        // perro has progress without answers and mesa has none at all; the two tie, and the random
+        // source picks the second.
+        library.Nouns[1].Progress[ScenarioType.Gender] = new LearnProgress();
         var random = new FakeRandom(1);
 
         var next = CreateSession(library, settings, random).Next();
@@ -326,6 +333,187 @@ public class LearnSessionTests
         var upper = new Noun { BaseValue = "Ciudad" };
 
         Assert.That(new Exercise(upper, ScenarioType.Card).Key, Is.EqualTo("Noun:ciudad:Card"));
+    }
+
+    // --- Due dates: a word is asked when it is about to be forgotten, not when it scores worst. ---
+
+    private static readonly SessionSettings GenderOnly = new()
+    {
+        IncludeNumerals = false,
+        NounScenarioTypes = [ScenarioType.Gender]
+    };
+
+    /// <summary>Answers <paramref name="noun"/>'s gender right <paramref name="times"/> times, all at <paramref name="at"/>.</summary>
+    private static Noun Answered(Noun noun, DateTime at, int times = 1)
+    {
+        for (var i = 0; i < times; i++)
+        {
+            noun.RecordAnswer(ScenarioType.Gender, true, at);
+        }
+
+        return noun;
+    }
+
+    [Test]
+    public void Next_AWordThatIsDue_BeatsOneThatIsNotEvenWhenItScoresBetter()
+    {
+        // ciudad came due yesterday and has been right every time; perro was missed just now and so
+        // scores worst of the two. Least learned first would have asked perro, which is the old
+        // mistake: it was just seen, and asking it again now teaches nothing.
+        var library = new LearnLibrary { Nouns = [Answered(TestData.Ciudad(), _clock.Now.AddDays(-2)), TestData.Perro()] };
+        library.Nouns[1].RecordAnswer(ScenarioType.Gender, false, _clock.Now);
+
+        var next = CreateSession(library, GenderOnly).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("ciudad"));
+    }
+
+    [Test]
+    public void Next_TwoWordsDue_AsksTheOneThatHasWaitedLongest()
+    {
+        var library = new LearnLibrary
+        {
+            Nouns = [Answered(TestData.Perro(), _clock.Now.AddDays(-3)), Answered(TestData.Ciudad(), _clock.Now.AddDays(-10))]
+        };
+
+        var next = CreateSession(library, GenderOnly).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("ciudad"));
+    }
+
+    [Test]
+    public void Next_AWordLongOverdue_BeatsOneNeverMet()
+    {
+        // The point of the change: a word about to be lost is worth more than a word not yet started.
+        var library = new LearnLibrary
+        {
+            Nouns = [Answered(TestData.Ciudad(), _clock.Now.AddYears(-1)), new Noun { BaseValue = "mesa", Translation = "table" }]
+        };
+
+        var next = CreateSession(library, GenderOnly).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("ciudad"));
+    }
+
+    [Test]
+    public void Next_NothingDue_PrefersAWordNeverMetOverOneNotDueYet()
+    {
+        var library = new LearnLibrary { Nouns = [TestData.Ciudad(), new Noun { BaseValue = "mesa", Translation = "table" }] };
+        // ciudad is known from its card and not due again, but its gender has never been asked, so
+        // on the order key alone the two are equal. The word itself being new is what decides it.
+        library.Nouns[0].RecordAnswer(ScenarioType.Card, true, _clock.Now);
+
+        var next = CreateSession(library, GenderOnly).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("mesa"));
+    }
+
+    [Test]
+    public void Next_AWordAnsweredBeforeDueDatesWereKept_CountsAsDue()
+    {
+        var library = new LearnLibrary { Nouns = [TestData.Ciudad(), TestData.Perro()] };
+        // What an older progress file holds: answers, but no due date to go with them.
+        library.Nouns[0].Progress[ScenarioType.Gender] =
+            new LearnProgress { Attempts = 1, Recent = [new AnswerRecord(_clock.Now, true)] };
+        // perro was just missed, so it would win on score alone; being due has to beat that.
+        library.Nouns[1].RecordAnswer(ScenarioType.Gender, false, _clock.Now);
+
+        var next = CreateSession(library, GenderOnly).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("ciudad"));
+    }
+
+    [Test]
+    public void Next_Random_IgnoresDueDatesEntirely()
+    {
+        var library = new LearnLibrary
+        {
+            // ciudad is a year overdue, so only Random would ever look past it.
+            Nouns = [Answered(TestData.Ciudad(), _clock.Now.AddYears(-1)), new Noun { BaseValue = "mesa", Translation = "table" }]
+        };
+        var settings = GenderOnly with { Order = SessionOrder.Random };
+        // First value picks the candidate, second decides singular/plural.
+        var random = new FakeRandom(1, 0);
+
+        var next = CreateSession(library, settings, random).Next();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(next!.Unit.BaseValue, Is.EqualTo("mesa"));
+            Assert.That(random.Requests[0], Is.EqualTo(2), "both words should have been candidates");
+        });
+    }
+
+    // --- The day's ration of new words. ---
+
+    /// <summary>A library with a word met yesterday and not due again, plus one never met.</summary>
+    private LearnLibrary MetYesterdayAndNeverMet() => new()
+    {
+        Nouns = [Answered(TestData.Ciudad(), _clock.Now.AddDays(-1), 2), new Noun { BaseValue = "mesa", Translation = "table" }]
+    };
+
+    /// <summary>A library with a word met today and not due again, plus one never met.</summary>
+    private LearnLibrary MetTodayAndNeverMet() => new()
+    {
+        Nouns = [Answered(TestData.Ciudad(), _clock.Now), new Noun { BaseValue = "mesa", Translation = "table" }]
+    };
+
+    [Test]
+    public void Next_TheDaysNewWordsAreUsedUp_LeavesThemUntilNothingElseIsWaiting()
+    {
+        // ciudad was met today, which is the whole ration, so mesa has to wait for tomorrow.
+        var settings = GenderOnly with { NewWordsPerDay = 1 };
+
+        var next = CreateSession(MetTodayAndNeverMet(), settings).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("ciudad"));
+    }
+
+    [Test]
+    public void Next_WordsMetOnAnEarlierDay_DoNotCountAgainstTodaysRation()
+    {
+        var settings = GenderOnly with { NewWordsPerDay = 1 };
+
+        var next = CreateSession(MetYesterdayAndNeverMet(), settings).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("mesa"));
+    }
+
+    [Test]
+    public void Next_NoLimitOnNewWords_KeepsOfferingThem()
+    {
+        // The same library as the test above, where one a day held mesa back.
+        var settings = GenderOnly with { NewWordsPerDay = null };
+
+        var next = CreateSession(MetTodayAndNeverMet(), settings).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("mesa"));
+    }
+
+    [Test]
+    public void Next_AWordMetTodayOutsideTheseSettings_StillSpendsTheRation()
+    {
+        // The limit is on the day's learning, so switching topic must not buy another word.
+        var library = MetYesterdayAndNeverMet();
+        library.Verbs = [TestData.Hablar()];
+        library.Verbs[0].RecordAnswer(ScenarioType.Card, true, _clock.Now);
+        var settings = GenderOnly with { NewWordsPerDay = 1, IncludeVerbs = false };
+
+        var next = CreateSession(library, settings).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("ciudad"));
+    }
+
+    [Test]
+    public void Next_TheRationIsSpentAndNothingElseExists_StillAsksTheNewWord()
+    {
+        // A session must always have something to show, so the limit defers rather than excludes.
+        var library = new LearnLibrary { Nouns = [TestData.Ciudad()] };
+        var settings = GenderOnly with { NewWordsPerDay = 0 };
+
+        var next = CreateSession(library, settings).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("ciudad"));
     }
 }
 

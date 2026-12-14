@@ -547,6 +547,7 @@ public class SessionSettingsViewModelTests
         var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings(), TestAppearance.Create());
         vm.SelectedOrder = SessionSettingsViewModel.Orders[1];
         vm.SelectedDirection = SessionSettingsViewModel.Directions[2];
+        vm.SelectedNewWordLimit = SessionSettingsViewModel.NewWordLimits[1];
         vm.VerbScenarios.Single(s => s.Value == ScenarioType.Gerund).IsSelected = true;
 
         var settings = vm.ToSettings();
@@ -555,6 +556,7 @@ public class SessionSettingsViewModelTests
         {
             Assert.That(settings.Order, Is.EqualTo(SessionOrder.LeastRecentlyPracticed));
             Assert.That(settings.Direction, Is.EqualTo(Direction.SpanishToEnglish));
+            Assert.That(settings.NewWordsPerDay, Is.EqualTo(5));
             Assert.That(settings.VerbScenarioTypes, Does.Contain(ScenarioType.Gerund));
             Assert.That(settings.Topics, Is.Empty);
         });
@@ -569,6 +571,28 @@ public class SessionSettingsViewModelTests
 
         Assert.That(vm.ToSettings().IncludeNouns, Is.True);
         Assert.That(vm.SelectedOrder.Value, Is.EqualTo(SessionOrder.LeastLearned));
+        Assert.That(vm.SelectedNewWordLimit.Value, Is.EqualTo(SessionSettings.DefaultNewWordsPerDay));
+    }
+
+    [Test]
+    public void Load_ShowsTheNewWordLimit()
+    {
+        var settings = new SessionSettings { NewWordsPerDay = null };
+
+        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create());
+
+        Assert.That(vm.SelectedNewWordLimit.Value, Is.Null);
+    }
+
+    [Test]
+    public void Load_ANewWordLimitTheDropdownDoesNotOffer_FallsBackToTheDefault()
+    {
+        // A hand-edited file can name any number; the dropdown only offers a few.
+        var settings = new SessionSettings { NewWordsPerDay = 7 };
+
+        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create());
+
+        Assert.That(vm.SelectedNewWordLimit.Value, Is.EqualTo(SessionSettings.DefaultNewWordsPerDay));
     }
 
     [Test]

@@ -179,9 +179,26 @@
                 <Border Classes="separator">
                     <Grid Classes="row" ColumnDefinitions="Auto,*">
                         <TextBlock Text="Order" Classes="rowLabel" />
-                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
-                                  ItemsSource="{x:Static vm:SessionSettingsViewModel.Orders}"
-                                  SelectedItem="{Binding SelectedOrder}" />
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <ComboBox HorizontalAlignment="Stretch"
+                                      ItemsSource="{x:Static vm:SessionSettingsViewModel.Orders}"
+                                      SelectedItem="{Binding SelectedOrder}" />
+                            <TextBlock Text="Words due for review come first either way. This decides what to ask once nothing is due. Random ignores both."
+                                       Classes="muted" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Classes="separator">
+                    <Grid Classes="row" ColumnDefinitions="Auto,*">
+                        <TextBlock Text="New words" Classes="rowLabel" />
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <ComboBox HorizontalAlignment="Stretch"
+                                      ItemsSource="{x:Static vm:SessionSettingsViewModel.NewWordLimits}"
+                                      SelectedItem="{Binding SelectedNewWordLimit}" />
+                            <TextBlock Text="How many words a day you meet for the first time. Counts across every session that day, not just this one."
+                                       Classes="muted" TextWrapping="Wrap" />
+                        </StackPanel>
                     </Grid>
                 </Border>
 

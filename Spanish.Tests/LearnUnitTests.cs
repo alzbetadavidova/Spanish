@@ -307,4 +307,60 @@ public class LearnUnitTests
             Assert.That(Verb.IsComplete(Verb.EmptyConjugations()), Is.False);
         });
     }
+
+    [Test]
+    public void IsNew_NoProgressAtAll_IsNew()
+    {
+        Assert.That(new Noun { BaseValue = "mesa" }.IsNew, Is.True);
+    }
+
+    [Test]
+    public void IsNew_ProgressWithoutAnswers_IsStillNew()
+    {
+        // A hand-edited file can hold an entry nobody has answered.
+        var noun = new Noun { BaseValue = "mesa", Progress = { [ScenarioType.Gender] = new LearnProgress() } };
+
+        Assert.That(noun.IsNew, Is.True);
+    }
+
+    [Test]
+    public void IsNew_AnsweredInAnyScenario_IsNotNew()
+    {
+        var noun = new Noun { BaseValue = "mesa" };
+        noun.RecordAnswer(ScenarioType.Gender, false, At);
+
+        Assert.That(noun.IsNew, Is.False);
+    }
+
+    [Test]
+    public void FirstSeen_NeverAnswered_IsNull()
+    {
+        Assert.That(new Noun { BaseValue = "mesa" }.FirstSeen, Is.Null);
+    }
+
+    [Test]
+    public void FirstSeen_AnsweredInSeveralScenarios_IsTheEarliest()
+    {
+        var noun = new Noun { BaseValue = "mesa" };
+        noun.RecordAnswer(ScenarioType.Gender, true, At.AddDays(3));
+        noun.RecordAnswer(ScenarioType.Card, true, At);
+        noun.RecordAnswer(ScenarioType.Fill, true, At.AddDays(9));
+
+        Assert.That(noun.FirstSeen, Is.EqualTo(At));
+    }
+
+    [Test]
+    public void FirstSeen_AnsweredBeforeTheDateWasKept_IsNull()
+    {
+        // An older progress file carries answers but no first-seen date.
+        var noun = new Noun { BaseValue = "mesa", Progress = { [ScenarioType.Gender] = new LearnProgress { Attempts = 4 } } };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(noun.IsNew, Is.False);
+            Assert.That(noun.FirstSeen, Is.Null);
+        });
+    }
+
+    private static readonly DateTime At = new(2026, 9, 21, 10, 0, 0);
 }

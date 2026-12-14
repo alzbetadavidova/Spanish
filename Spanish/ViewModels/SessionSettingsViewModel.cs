@@ -34,6 +34,19 @@ public partial class SessionSettingsViewModel : ObservableObject
         new(SessionOrder.Random, "Random")
     ];
 
+    /// <summary>
+    /// The cap on words met for the first time in a day. Ten is the default because three scenarios
+    /// a word already makes that thirty first meetings, which is a full session before any review.
+    /// </summary>
+    public static IReadOnlyList<Option<int?>> NewWordLimits { get; } =
+    [
+        new(0, "None, review only"),
+        new(5, "5 a day"),
+        new(SessionSettings.DefaultNewWordsPerDay, "10 a day"),
+        new(20, "20 a day"),
+        new(null, "No limit")
+    ];
+
     public static IReadOnlyList<Option<Direction>> Directions { get; } =
     [
         new(Direction.Mixed, "Mixed"),
@@ -67,6 +80,9 @@ public partial class SessionSettingsViewModel : ObservableObject
     private Option<SessionOrder> _selectedOrder = Orders[0];
 
     [ObservableProperty]
+    private Option<int?> _selectedNewWordLimit = DefaultNewWordLimit;
+
+    [ObservableProperty]
     private Option<Direction> _selectedDirection = Directions[0];
 
     [ObservableProperty]
@@ -88,6 +104,7 @@ public partial class SessionSettingsViewModel : ObservableObject
         NumeralScenarioTypes = Selected(NumeralScenarios),
         Topics = Selected(Topics),
         Order = SelectedOrder.Value,
+        NewWordsPerDay = SelectedNewWordLimit.Value,
         Direction = SelectedDirection.Value
     };
 
@@ -121,6 +138,9 @@ public partial class SessionSettingsViewModel : ObservableObject
         IncludePrepositions = settings.IncludePrepositions;
         IncludeNumerals = settings.IncludeNumerals;
         SelectedOrder = Orders.First(o => o.Value == settings.Order);
+        // A hand-edited file may name a limit the dropdown does not offer; fall back to the default.
+        SelectedNewWordLimit = NewWordLimits.FirstOrDefault(l => l.Value == settings.NewWordsPerDay)
+                               ?? DefaultNewWordLimit;
         SelectedDirection = Directions.First(d => d.Value == settings.Direction);
         Fill(NounScenarios, new Noun().SupportedScenarios, settings.NounScenarioTypes);
         Fill(VerbScenarios, new Verb().SupportedScenarios, settings.VerbScenarioTypes);
@@ -166,6 +186,9 @@ public partial class SessionSettingsViewModel : ObservableObject
     partial void OnMatchCountChanged(int value) => OnPropertyChanged(nameof(MatchText));
 
     private void UpdateMatchCount() => MatchCount = LearnSession.GetExercises(_library, ToSettings()).Count;
+
+    private static Option<int?> DefaultNewWordLimit =>
+        NewWordLimits.First(l => l.Value == SessionSettings.DefaultNewWordsPerDay);
 
     private static List<T> Selected<T>(IEnumerable<ToggleOption<T>> options) =>
         options.Where(o => o.IsSelected).Select(o => o.Value).ToList();
