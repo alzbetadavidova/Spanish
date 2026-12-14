@@ -101,4 +101,38 @@ public class NullSafeModelTests
     {
         Assert.That(TestData.Ciudad().TranslationDisplay, Is.EqualTo("city, town"));
     }
+
+    [Test]
+    public void NewWordsPerDay_NotSet_IsTenADay()
+    {
+        Assert.That(new SessionSettings().NewWordsPerDay, Is.EqualTo(SessionSettings.DefaultNewWordsPerDay));
+    }
+
+    [Test]
+    public void NewWordsPerDay_Null_MeansNoLimit()
+    {
+        Assert.That(new SessionSettings { NewWordsPerDay = null }.NewWordsPerDay, Is.Null);
+    }
+
+    [TestCase(-1, 0)]
+    [TestCase(-50, 0)]
+    [TestCase(0, 0)]
+    [TestCase(7, 7)]
+    public void NewWordsPerDay_Negative_ReadsAsNone(int written, int expected)
+    {
+        // A hand-edited file can hold a negative, which means the same as none.
+        Assert.That(new SessionSettings { NewWordsPerDay = written }.NewWordsPerDay, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void Deserialize_ASettingsFileWrittenBeforeTheLimitExisted_GetsTheDefault()
+    {
+        // What every settings.json already on disk looks like: no new-word limit in it at all.
+        const string json = """{"IncludeNouns":true,"Order":"LeastLearned","Direction":"Mixed"}""";
+
+        var settings = System.Text.Json.JsonSerializer.Deserialize<SessionSettings>(
+            json, JsonFileStore<SessionSettings>.Options)!;
+
+        Assert.That(settings.NewWordsPerDay, Is.EqualTo(SessionSettings.DefaultNewWordsPerDay));
+    }
 }

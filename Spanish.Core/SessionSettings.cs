@@ -2,6 +2,8 @@ namespace Spanish.Core;
 
 public record SessionSettings
 {
+    public const int DefaultNewWordsPerDay = 10;
+
     public static readonly IReadOnlyList<ScenarioType> DefaultNounScenarioTypes =
         [ScenarioType.Card, ScenarioType.Fill, ScenarioType.Gender];
 
@@ -26,6 +28,8 @@ public record SessionSettings
     private readonly IReadOnlyList<ScenarioType> _prepositionScenarioTypes = DefaultPrepositionScenarioTypes;
     private readonly IReadOnlyList<ScenarioType> _numeralScenarioTypes = DefaultNumeralScenarioTypes;
     private readonly IReadOnlyList<string> _topics = [];
+    // The setter floors a hand-edited negative at zero, which reads the same: no new words.
+    private readonly int? _newWordsPerDay = DefaultNewWordsPerDay;
 
     public bool IncludeNouns { get; init; } = true;
     public bool IncludeVerbs { get; init; } = true;
@@ -72,6 +76,17 @@ public record SessionSettings
 
     public SessionOrder Order { get; init; } = SessionOrder.LeastLearned;
     public Direction Direction { get; init; } = Direction.Mixed;
+
+    /// <summary>
+    /// How many words may be met for the first time in one day; null for no limit. Meeting thirty
+    /// words in an evening mostly buys thirty words to forget, so the cap keeps a session mostly
+    /// review, which is the part that makes a word stick.
+    /// </summary>
+    public int? NewWordsPerDay
+    {
+        get => _newWordsPerDay;
+        init => _newWordsPerDay = value is < 0 ? 0 : value;
+    }
 
     public bool Includes(LearnUnit unit)
     {

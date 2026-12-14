@@ -8,11 +8,46 @@ public class LearnProgress
 {
     public const int WindowSize = 10;
 
+    /// <summary>
+    /// How long to leave a word alone, by how many times running it has been answered right. A right
+    /// answer climbs a step, a wrong one drops back to the first, where the word comes round again
+    /// within the same sitting. The steps roughly double, which is where a scheduler lands when it is
+    /// aiming to ask a word just before it would have been forgotten; waiting that long is the whole
+    /// reason spacing beats cramming, so the gaps have to be allowed to get genuinely long.
+    /// </summary>
+    public static readonly IReadOnlyList<TimeSpan> Intervals =
+    [
+        TimeSpan.FromMinutes(10),
+        TimeSpan.FromDays(1),
+        TimeSpan.FromDays(3),
+        TimeSpan.FromDays(7),
+        TimeSpan.FromDays(16),
+        TimeSpan.FromDays(35),
+        TimeSpan.FromDays(75),
+        TimeSpan.FromDays(160)
+    ];
+
     // The setter replaces null (possible in hand-edited JSON) with an empty list.
     private List<AnswerRecord> _recent = [];
     public List<AnswerRecord> Recent { get => _recent; set => _recent = value ?? []; }
 
     public int Attempts { get; set; }
+
+    // The setter clamps, because a hand-edited file may name a step that does not exist.
+    private int _strength;
+
+    /// <summary>How far up <see cref="Intervals"/> the word has climbed. Zero while it is being learned or has just been missed.</summary>
+    public int Strength
+    {
+        get => _strength;
+        set => _strength = Math.Clamp(value, 0, Intervals.Count - 1);
+    }
+
+    /// <summary>When the word is worth asking again. Null until it has been answered once.</summary>
+    public DateTime? DueAt { get; set; }
+
+    /// <summary>When the word was first answered. Null until then; this is what counts the day's new words.</summary>
+    public DateTime? FirstSeen { get; set; }
 
     /// <summary>Accuracy over the last <see cref="WindowSize"/> answers, or null when never practiced.</summary>
     [JsonIgnore]
@@ -20,6 +55,26 @@ public class LearnProgress
 
     [JsonIgnore]
     public DateTime? LastPracticed => Recent.Count == 0 ? null : Recent.Max(r => r.At);
+
+    /// <summary>
+    /// Whether the word is worth asking at <paramref name="now"/>. A word answered before this app
+    /// kept due dates carries none, and counts as due: nothing better is known about it.
+    /// </summary>
+    public bool IsDue(DateTime now) => Attempts > 0 && (DueAt is null || DueAt <= now);
+
+    /// <summary>
+    /// How long the word has been waiting past its due date, so the longest-waiting one is asked
+    /// first. Zero when it is not due, and for a word that carries no due date at all.
+    /// </summary>
+    public TimeSpan Overdue(DateTime now)
+    {
+        if (!IsDue(now) || DueAt is not { } due)
+        {
+            return TimeSpan.Zero;
+        }
+
+        return now - due;
+    }
 
     public void Record(bool correct, DateTime at)
     {
@@ -29,5 +84,8 @@ public class LearnProgress
             Recent.RemoveAt(0);
         }
         Attempts++;
+        FirstSeen ??= at;
+        Strength = correct ? Strength + 1 : 0;
+        DueAt = at + Intervals[Strength];
     }
 }

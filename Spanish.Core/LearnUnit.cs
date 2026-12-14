@@ -102,6 +102,17 @@ public abstract class LearnUnit
         }
     }
 
+    /// <summary>Whether the word has never been answered, in any scenario.</summary>
+    [JsonIgnore]
+    public bool IsNew => Progress.Values.All(p => p.Attempts == 0);
+
+    /// <summary>
+    /// When the word was first answered, in any scenario; null when it never was, and for a word
+    /// answered before this app started keeping the date.
+    /// </summary>
+    [JsonIgnore]
+    public DateTime? FirstSeen => Progress.Values.Select(p => p.FirstSeen).Where(d => d is not null).Min();
+
     public LearnProgress? GetProgress(ScenarioType type) => Progress.GetValueOrDefault(type);
 
     public void RecordAnswer(ScenarioType type, bool correct, DateTime at)
