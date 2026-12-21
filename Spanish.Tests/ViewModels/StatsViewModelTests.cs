@@ -345,3 +345,62 @@ public class MainWindowViewModelTests
         Assert.That(vm.Notice, Is.EqualTo("Your session settings were damaged and have been reset."));
     }
 }
+
+public class MainWindowSuggestionRequestTests
+{
+    private SuggestionRequests _requests = null!;
+
+    // Fresh per test: NUnit shares one fixture instance, and a view model left from an earlier test
+    // would still be listening and take the request first.
+    [SetUp]
+    public void Setup() => _requests = new SuggestionRequests();
+
+    private MainWindowViewModel Create() =>
+        new(new InMemoryStore<LearnLibrary>(TestData.Library()), new InMemoryStore<SessionSettings>(new SessionSettings()),
+            new InMemoryStore<AppPreferences>(new AppPreferences()), new FakeThemeHost(), new FakeReminderScheduler(),
+            _requests, new FakeRandom(), new FakeClock());
+
+    private static LearnViewModel Learn(MainWindowViewModel vm) => (LearnViewModel)vm.NavItems[0].Page;
+
+    [Test]
+    public async Task ARequestThatArrivedWhileLoading_OpensTheSuggestionsOnceLoaded()
+    {
+        var vm = Create();
+        _requests.Request();
+
+        await vm.InitializeAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Learn(vm).IsSuggestionsOpen, Is.True);
+            Assert.That(_requests.IsPending, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task NoRequest_LeavesTheSuggestionsClosed()
+    {
+        var vm = Create();
+
+        await vm.InitializeAsync();
+
+        Assert.That(Learn(vm).IsSuggestionsOpen, Is.False);
+    }
+
+    [Test]
+    public async Task ARequestWhileRunning_GoesToLearnAndOpensTheSuggestions()
+    {
+        var vm = Create();
+        await vm.InitializeAsync();
+        vm.SelectedNav = vm.NavItems[2];
+
+        _requests.Request();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(vm.SelectedNav, Is.SameAs(vm.NavItems[0]));
+            Assert.That(Learn(vm).IsSuggestionsOpen, Is.True);
+            Assert.That(_requests.IsPending, Is.False);
+        });
+    }
+}
