@@ -5,6 +5,7 @@ namespace Spanish.Tests;
 public class SessionFocusTests
 {
     private readonly FakeClock _clock = new();
+    private static readonly IReadOnlySet<string> NoRules = new HashSet<string>();
 
     private static readonly SessionSettings GenderOnly = new()
     {
@@ -29,7 +30,9 @@ public class SessionFocusTests
     [Test]
     public void Select_NullExercises_Throws()
     {
-        Assert.That(() => SessionFocusRules.Select(null!, SessionFocus.Due, _clock.Now, 10), Throws.ArgumentNullException);
+        Assert.That(() => SessionFocusRules.Select(null!, SessionFocus.Due, _clock.Now, 10, NoRules), Throws.ArgumentNullException);
+        Assert.That(() => SessionFocusRules.Select([], SessionFocus.Due, _clock.Now, 10, null!),
+            Throws.ArgumentNullException.With.Property(nameof(ArgumentException.ParamName)).EqualTo("knownRules"));
     }
 
     [Test]
@@ -37,7 +40,7 @@ public class SessionFocusTests
     {
         var exercises = LearnSession.GetExercises(TestData.Library(), NounsOnly);
 
-        Assert.That(SessionFocusRules.Select(exercises, SessionFocus.None, _clock.Now, 0), Is.SameAs(exercises));
+        Assert.That(SessionFocusRules.Select(exercises, SessionFocus.None, _clock.Now, 0, NoRules), Is.SameAs(exercises));
     }
 
     [Test]
@@ -50,7 +53,7 @@ public class SessionFocusTests
         perro.RecordAnswer(ScenarioType.Card, true, _clock.Now.AddHours(-1)); // due tomorrow
         var exercises = LearnSession.GetExercises(library, NounsOnly);
 
-        var due = SessionFocusRules.Select(exercises, SessionFocus.Due, _clock.Now, 0);
+        var due = SessionFocusRules.Select(exercises, SessionFocus.Due, _clock.Now, 0, NoRules);
 
         Assert.That(Describe(due), Is.EqualTo("ciudad:Card"), "another scenario of the same word is not due");
     }
@@ -66,7 +69,7 @@ public class SessionFocusTests
         perro.RecordAnswer(ScenarioType.Card, false, _clock.Now);
         var exercises = LearnSession.GetExercises(library, NounsOnly);
 
-        var weak = SessionFocusRules.Select(exercises, SessionFocus.Weak, _clock.Now, 0);
+        var weak = SessionFocusRules.Select(exercises, SessionFocus.Weak, _clock.Now, 0, NoRules);
 
         Assert.That(Describe(weak), Is.EqualTo("perro:Card, perro:Fill, perro:Gender"),
             "a word never answered has no index, so it is new rather than weak");
@@ -81,7 +84,7 @@ public class SessionFocusTests
         perro.RecordAnswer(ScenarioType.Card, true, _clock.Now);
         var exercises = LearnSession.GetExercises(library, NounsOnly);
 
-        Assert.That(SessionFocusRules.Select(exercises, SessionFocus.Weak, _clock.Now, 0), Is.Empty);
+        Assert.That(SessionFocusRules.Select(exercises, SessionFocus.Weak, _clock.Now, 0, NoRules), Is.Empty);
     }
 
     [Test]
@@ -92,7 +95,7 @@ public class SessionFocusTests
         library.Nouns[0].RecordAnswer(ScenarioType.Card, true, _clock.Now); // ciudad is no longer new
         var exercises = LearnSession.GetExercises(library, NounsOnly);
 
-        var fresh = SessionFocusRules.Select(exercises, SessionFocus.New, _clock.Now, 1);
+        var fresh = SessionFocusRules.Select(exercises, SessionFocus.New, _clock.Now, 1, NoRules);
 
         Assert.That(Describe(fresh), Is.EqualTo("perro:Card, perro:Fill, perro:Gender"));
     }
@@ -103,7 +106,7 @@ public class SessionFocusTests
     {
         var exercises = LearnSession.GetExercises(TestData.Library(), NounsOnly);
 
-        Assert.That(SessionFocusRules.Select(exercises, SessionFocus.New, _clock.Now, budget), Is.Empty);
+        Assert.That(SessionFocusRules.Select(exercises, SessionFocus.New, _clock.Now, budget, NoRules), Is.Empty);
     }
 
     [Test]

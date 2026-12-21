@@ -36,7 +36,8 @@ public class LearnSession
 
     /// <summary>
     /// For a focused session, the exercises still to get right; null for an ordinary session.
-    /// Fixed when the session starts, so a library change cannot widen a suggested session.
+    /// Fixed when the session starts, so a library change cannot widen a suggested session. An edit that splits a
+    /// verb's tense into parts, or joins them, changes its exercises' keys, so that verb leaves the session.
     /// </summary>
     private readonly HashSet<string>? _remaining;
 
@@ -232,7 +233,7 @@ public class LearnSession
         ArgumentNullException.ThrowIfNull(knownRules);
         var progress = exercise.Unit.GetProgress(exercise.Type, exercise.Part);
         return progress is null
-            ? IsUnmetIrregularPart(exercise, progress)
+            ? IsUnmetIrregularPart(exercise)
             : progress.IsDue(now, FollowsKnownRule(exercise, knownRules) ? KnownRuleStretch : 1);
     }
 
@@ -243,8 +244,9 @@ public class LearnSession
     /// The irregular forms of a tense that was practiced as a whole (before they were tracked apart, or through
     /// the other part) are not known yet, so they are due.
     /// </summary>
-    private static bool IsUnmetIrregularPart(Exercise exercise, LearnProgress? progress) =>
-        progress is null && exercise.Part == ConjugationPart.Irregular
+    private static bool IsUnmetIrregularPart(Exercise exercise) =>
+        exercise.Part == ConjugationPart.Irregular
+        && exercise.Unit.GetProgress(exercise.Type, exercise.Part) is null
         && exercise.Unit.GetProgress(exercise.Type, ConjugationPart.Regular) is { Attempts: > 0 };
 
     /// <summary>Lower is picked first; ties are broken at random.</summary>
@@ -266,7 +268,7 @@ public class LearnSession
         }
 
         // Behind everything that has been waiting.
-        if (IsUnmetIrregularPart(exercise, progress))
+        if (progress is null && IsUnmetIrregularPart(exercise))
         {
             return ((int)Bucket.Due, 0);
         }

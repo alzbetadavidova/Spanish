@@ -60,14 +60,14 @@ public static class SessionSuggester
             suggestions.Add(topic);
         }
 
-        var weak = WordCount(SessionFocusRules.Select(exercises, SessionFocus.Weak, now, budget));
+        var weak = WordCount(SessionFocusRules.Select(exercises, SessionFocus.Weak, now, budget, knownRules));
         if (weak > 0)
         {
             suggestions.Add(new SessionSuggestion(SuggestionKind.Weak, "Weak words",
                 $"{Words(weak)} you often miss", weak, everything, SessionFocus.Weak));
         }
 
-        var fresh = WordCount(SessionFocusRules.Select(exercises, SessionFocus.New, now, budget));
+        var fresh = WordCount(SessionFocusRules.Select(exercises, SessionFocus.New, now, budget, knownRules));
         if (fresh > 0)
         {
             suggestions.Add(new SessionSuggestion(SuggestionKind.New, "New words",

@@ -29,17 +29,17 @@ public static class SessionFocusRules
     /// The exercises of <paramref name="exercises"/> that a session focused on <paramref name="focus"/>
     /// takes on at <paramref name="now"/>. <paramref name="newWordBudget"/> caps how many new words a
     /// <see cref="SessionFocus.New"/> session meets; the others ignore it. <paramref name="knownRules"/> are the
-    /// verb rules the user knows (see <see cref="LearnSession.KnownRules"/>), whose verbs come due later; none when null.
+    /// verb rules the user knows (see <see cref="LearnSession.KnownRules"/>), whose verbs come due later.
     /// </summary>
     public static IReadOnlyList<Exercise> Select(
         IReadOnlyList<Exercise> exercises, SessionFocus focus, DateTime now, int newWordBudget,
-        IReadOnlySet<string>? knownRules = null)
+        IReadOnlySet<string> knownRules)
     {
         ArgumentNullException.ThrowIfNull(exercises);
-        var rules = knownRules ?? new HashSet<string>();
+        ArgumentNullException.ThrowIfNull(knownRules);
         return focus switch
         {
-            SessionFocus.Due => exercises.Where(e => LearnSession.IsDue(e, now, rules)).ToList(),
+            SessionFocus.Due => exercises.Where(e => LearnSession.IsDue(e, now, knownRules)).ToList(),
             SessionFocus.Weak => exercises.Where(e => e.Unit.OverallIndex < WeakBelow).ToList(),
             SessionFocus.New => SelectNew(exercises, newWordBudget),
             _ => exercises
