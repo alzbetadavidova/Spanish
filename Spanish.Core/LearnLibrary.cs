@@ -12,6 +12,12 @@ public class LibraryValidationException(IReadOnlyList<ValidationError> errors)
 
 public class LearnLibrary : IJsonOnDeserialized
 {
+    /// <summary>Raise it, here and in the starter library.json, when translations are added to the starter words.</summary>
+    public const int CurrentTranslationsVersion = 1;
+
+    /// <summary>Which starter translations this library already took over; 0 for files older than the version.</summary>
+    public int TranslationsVersion { get; set; }
+
     // Setters replace null (possible in hand-edited JSON) with an empty value.
     private List<Noun> _nouns = [];
     public List<Noun> Nouns { get => _nouns; set => _nouns = value ?? []; }
@@ -97,6 +103,26 @@ public class LearnLibrary : IJsonOnDeserialized
         {
             progress.Recent.RemoveAll(r => r is null);
         }
+    }
+
+    /// <summary>
+    /// Takes over the translations <paramref name="starter"/> gained since this library was created from it. Only
+    /// adds: a word keeps its own translations and progress, and one the user gave another meaning is left alone.
+    /// </summary>
+    public void AddMissingTranslations(LearnLibrary starter)
+    {
+        ArgumentNullException.ThrowIfNull(starter);
+        var starters = starter.Words.ToLookup(w => (w.Kind, w.BaseValue.Trim().ToLowerInvariant()));
+        foreach (var word in Words)
+        {
+            var match = starters[(word.Kind, word.BaseValue.Trim().ToLowerInvariant())].FirstOrDefault();
+            if (match is not null
+                && match.TranslationAlternatives.Intersect(word.TranslationAlternatives, StringComparer.OrdinalIgnoreCase).Any())
+            {
+                word.AddTranslations(match.WrittenTranslations);
+            }
+        }
+        TranslationsVersion = CurrentTranslationsVersion;
     }
 
     /// <summary>The nouns <paramref name="unit"/> is linked to, in link order.</summary>

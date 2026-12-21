@@ -32,8 +32,9 @@ public abstract class LearnUnit
     [JsonIgnore]
     public abstract IReadOnlyList<ScenarioType> SupportedScenarios { get; }
 
+    /// <summary>The translations as written, hints included; <see cref="TranslationDisplay"/> joins them.</summary>
     [JsonIgnore]
-    private IReadOnlyList<string> WrittenTranslations =>
+    internal IReadOnlyList<string> WrittenTranslations =>
         Translation.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>
@@ -59,6 +60,23 @@ public abstract class LearnUnit
             }
 
             return accepted;
+        }
+    }
+
+    /// <summary>
+    /// Appends those of <paramref name="translations"/> that aren't accepted yet, with or without their hint. What is
+    /// already there stays first and as written.
+    /// </summary>
+    internal void AddTranslations(IEnumerable<string> translations)
+    {
+        foreach (var translation in translations)
+        {
+            var accepted = TranslationAlternatives;
+            if (!accepted.Contains(translation, StringComparer.OrdinalIgnoreCase)
+                && !accepted.Contains(WithoutHint(translation), StringComparer.OrdinalIgnoreCase))
+            {
+                Translation = $"{Translation.TrimEnd(' ', ';')}; {translation}";
+            }
         }
     }
 

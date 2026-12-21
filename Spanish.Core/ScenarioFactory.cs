@@ -91,7 +91,7 @@ public class ScenarioFactory(IRandomSource random, LearnLibrary library)
                 adjective.GetForm(Gender.Feminine, true)),
             // The learner may have recalled another preposition with the same meaning.
             Preposition preposition when SynonymsOf(preposition) is { Count: > 0 } synonyms =>
-                $"also: {string.Join(", ", synonyms)}",
+                $"also: {string.Join(", ", synonyms.Select(s => s.BaseValue.Trim()).Distinct(StringComparer.OrdinalIgnoreCase))}",
             _ => null
         };
 
@@ -104,12 +104,12 @@ public class ScenarioFactory(IRandomSource random, LearnLibrary library)
     {
         if (direction == Direction.EnglishToSpanish)
         {
-            IReadOnlyList<string> expected = unit switch
-            {
-                Noun noun => [noun.BaseValue, SpanishDisplay(noun)],
-                Preposition preposition => [preposition.BaseValue.Trim(), ..SynonymsOf(preposition)],
-                _ => [unit.BaseValue]
-            };
+            // The prompt shows only the English, so any word it describes is right (girl: chica, niña). The asked
+            // word stays first: it is the one shown back when the answer was wrong.
+            var expected = SynonymsOf(unit).Prepend(unit)
+                .SelectMany(SpanishAnswers)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
             return new TypedScenario(unit, ScenarioType.Fill, "Translate to Spanish",
                 unit.TranslationDisplay, null, expected);
         }
@@ -200,14 +200,21 @@ public class ScenarioFactory(IRandomSource random, LearnLibrary library)
         return WithNotes(pair, Irregularities.OfPairedNoun(noun));
     }
 
-    /// <summary>The other prepositions of the library meaning one of <paramref name="preposition"/>'s alternatives.</summary>
-    private List<string> SynonymsOf(Preposition preposition)
+    /// <summary>What may be typed for the word; a noun's article is optional.</summary>
+    private static IEnumerable<string> SpanishAnswers(LearnUnit unit) => unit is Noun
+        ? [unit.BaseValue.Trim(), SpanishDisplay(unit).Trim()]
+        : [unit.BaseValue.Trim()];
+
+    /// <summary>
+    /// The other words of the same kind that fit the English prompt of <paramref name="unit"/>. A hint in the prompt
+    /// narrows it, one on the other word doesn't: "girl" (chica) also fits niña, "girl (child)", but "short (length)"
+    /// (corto) doesn't fit bajo, "short".
+    /// </summary>
+    private List<LearnUnit> SynonymsOf(LearnUnit unit)
     {
-        var word = preposition.BaseValue.Trim();
-        return PrepositionsMeaning(preposition.TranslationAlternatives)
-            .Select(p => p.BaseValue.Trim())
-            .Where(p => !string.Equals(p, word, StringComparison.OrdinalIgnoreCase))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
+        var word = unit.BaseValue.Trim();
+        return Meaning(library.Words.Where(w => w.Kind == unit.Kind), unit.WrittenTranslations)
+            .Where(w => !string.Equals(w.BaseValue.Trim(), word, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }
 
@@ -217,8 +224,12 @@ public class ScenarioFactory(IRandomSource random, LearnLibrary library)
     /// accepts sobre la mesa only while en has no "on" (which would give prompts like "on the house").
     /// </summary>
     private IEnumerable<Preposition> PrepositionsMeaning(IReadOnlyList<string> english) =>
-        library.Prepositions.Where(p => !string.IsNullOrWhiteSpace(p.BaseValue)
-                                        && p.TranslationAlternatives.Any(t => english.Contains(t, StringComparer.OrdinalIgnoreCase)));
+        Meaning(library.Prepositions, english);
+
+    /// <summary>The <paramref name="words"/> having one of <paramref name="english"/> among their alternatives.</summary>
+    private static IEnumerable<T> Meaning<T>(IEnumerable<T> words, IReadOnlyList<string> english) where T : LearnUnit =>
+        words.Where(w => !string.IsNullOrWhiteSpace(w.BaseValue)
+                         && w.TranslationAlternatives.Any(t => english.Contains(t, StringComparer.OrdinalIgnoreCase)));
 
     /// <summary>A random linked noun the pair can use.</summary>
     private Noun DrawLinkedNoun(NounLinkedUnit unit)
