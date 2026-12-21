@@ -71,32 +71,31 @@ public class LearnLibrary : IJsonOnDeserialized
         foreach (var unit in Units)
         {
             unit.Topics.RemoveAll(t => t is null);
-            foreach (var type in unit.Progress.Where(p => p.Value is null).Select(p => p.Key).ToList())
-            {
-                unit.Progress.Remove(type);
-            }
-            foreach (var progress in unit.Progress.Values)
-            {
-                progress.Recent.RemoveAll(r => r is null);
-            }
+            RemoveNullProgress(unit.Progress);
         }
         foreach (var verb in Verbs)
         {
             verb.PresentConjugations = verb.PresentConjugations.Select(f => f ?? string.Empty).ToArray();
             verb.PreteriteConjugations = verb.PreteriteConjugations.Select(f => f ?? string.Empty).ToArray();
-            foreach (var type in verb.IrregularProgress.Where(p => p.Value is null).Select(p => p.Key).ToList())
-            {
-                verb.IrregularProgress.Remove(type);
-            }
-            foreach (var progress in verb.IrregularProgress.Values)
-            {
-                progress.Recent.RemoveAll(r => r is null);
-            }
+            RemoveNullProgress(verb.IrregularProgress);
         }
         foreach (var linked in NounLinkedWords)
         {
             // Links to nouns that are not in the file cannot be practiced.
             NormalizeLinks(linked);
+        }
+    }
+
+    /// <summary>Drops the null progress and answers a hand-edited file may contain.</summary>
+    private static void RemoveNullProgress(Dictionary<ScenarioType, LearnProgress> store)
+    {
+        foreach (var type in store.Where(p => p.Value is null).Select(p => p.Key).ToList())
+        {
+            store.Remove(type);
+        }
+        foreach (var progress in store.Values)
+        {
+            progress.Recent.RemoveAll(r => r is null);
         }
     }
 

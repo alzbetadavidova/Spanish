@@ -28,7 +28,7 @@ public class VerbFamiliesTests
     }
 
     [Test]
-    public void NullVerb_Throws()
+    public void IrregularPersonsOfAndRuleOf_NullVerb_Throw()
     {
         Assert.Multiple(() =>
         {
@@ -99,6 +99,9 @@ public class VerbFamiliesTests
                 Is.EqualTo("PresentEndings:ar"));
             Assert.That(VerbFamilies.RuleOf(comer, ScenarioType.Present, ConjugationPart.All), Is.EqualTo("Present:er"));
             Assert.That(VerbFamilies.RuleOf(comer, ScenarioType.Preterite, ConjugationPart.All), Is.EqualTo("Preterite:er-ir"));
+            // -er and -ir share their preterite endings, and so the rule.
+            Assert.That(VerbFamilies.RuleOf(Verb("vivir", preterite: "viví viviste vivió vivimos vivieron"),
+                ScenarioType.Preterite, ConjugationPart.All), Is.EqualTo("Preterite:er-ir"));
             Assert.That(VerbFamilies.RuleOf(vivir, ScenarioType.Present, ConjugationPart.All), Is.EqualTo("Present:ir"));
             Assert.That(VerbFamilies.RuleOf(abrir, ScenarioType.Present, ConjugationPart.All), Is.EqualTo("Present:ir"));
         });
@@ -172,7 +175,7 @@ public class VerbFamiliesTests
         Assert.That(VerbFamilies.Of(Verb(infinitive, forms), VerbTense.Present), Is.EqualTo(new VerbFamily(key, description)));
     }
 
-    // ser, ir: one of a kind. estar: the accent is not a stem change. oír: nosotros breaks the rule too.
+    // ser: one of a kind, nosotros included. estar: the accent is not a stem change. oír: nosotros breaks the rule too.
     // poder with yo pudo: a stem change, but a yo that is no family's.
     [TestCase("ser", "soy eres es somos son")]
     [TestCase("estar", "estoy estás está estamos están")]
@@ -204,15 +207,18 @@ public class VerbFamiliesTests
             Is.EqualTo(new VerbFamily(key, description)));
     }
 
-    // ser: one of a kind. tener/tuveron: a strong stem that keeps no family's ellos (and tuv does not end in j).
-    // tener/tuvieran: likewise. sentir/sentó: él and ellos differ, but not by a stem change.
-    // creer/creyó, creeron: él looks like i→y, ellos doesn't. e: a yo that is only the ending.
+    // ser: one of a kind. tener/tuveron: a strong stem with -eron, but tuv does not end in j.
+    // decir/dijieran: a j stem with no family's ellos. sentir/sentó: él and ellos differ, but not by a stem change.
+    // pedir/pidó: él misses the stem change's ending. pedir/pedieron: él changes and ellos doesn't.
+    // pedir/pidí: yo changes too, which the él-and-ellos family never does.
+    // creer/creyó, creeron: él looks like i→y, ellos doesn't. ir/e: a yo that is only the ending.
     [TestCase("ser", "fui fuiste fue fuimos fueron")]
     [TestCase("tener", "tuve tuviste tuvo tuvimos tuveron")]
-    [TestCase("tener", "tuve tuviste tuvo tuvimos tuvieran")]
     [TestCase("decir", "dije dijiste dijo dijimos dijieran")]
     [TestCase("sentir", "sentí sentiste sentó sentimos sentaron")]
     [TestCase("pedir", "pedí pediste pidó pedimos pidieron")]
+    [TestCase("pedir", "pedí pediste pidió pedimos pedieron")]
+    [TestCase("pedir", "pidí pediste pidió pedimos pidieron")]
     [TestCase("creer", "creí creíste creyó creímos creeron")]
     [TestCase("ir", "e iste o imos ieron")]
     public void Of_Preterite_OneOfAKind_IsNull(string infinitive, string forms)

@@ -23,8 +23,9 @@ public class LearnSession
     /// <summary>How many times longer a verb that follows a known rule is left alone.</summary>
     public const int KnownRuleStretch = 3;
 
+    /// <summary>The scenarios that practice a tense, and so may follow a rule.</summary>
     private static readonly ScenarioType[] RuleTypes =
-        [ScenarioType.Present, ScenarioType.Preterite, ScenarioType.PresentEndings, ScenarioType.PreteriteEndings];
+        Enum.GetValues<ScenarioType>().Where(t => VerbFamilies.TenseOf(t) is not null).ToArray();
 
     private readonly LearnLibrary _library;
     private readonly ScenarioFactory _factory;
@@ -104,8 +105,9 @@ public class LearnSession
         var now = _clock.Now;
         var newBudget = NewWordBudget(now);
         var knownRules = KnownRules(_library.Units);
-        var best = fresh.Min(e => SortKey(e, now, newBudget, knownRules));
-        var candidates = fresh.Where(e => SortKey(e, now, newBudget, knownRules) == best).ToList();
+        var keyed = fresh.Select(e => (Exercise: e, Key: SortKey(e, now, newBudget, knownRules))).ToList();
+        var best = keyed.Min(k => k.Key);
+        var candidates = keyed.Where(k => k.Key == best).Select(k => k.Exercise).ToList();
         var exercise = candidates[_random.Next(candidates.Count)];
         return _factory.Create(exercise.Unit, exercise.Type, Settings.Direction, exercise.Part);
     }
@@ -221,8 +223,9 @@ public class LearnSession
             return ((int)Bucket.Due, 0);
         }
 
-        // A verb that follows a rule the user knows teaches nothing new, so it waits behind the words never met.
-        if (followsKnownRule)
+        // A known verb that follows a rule the user knows teaches nothing new, so it waits behind the words never met.
+        // A word never met still goes by the day's ration of new words.
+        if (followsKnownRule && !exercise.Unit.IsNew)
         {
             return ((int)Bucket.NotDue, WithinBucket(progress));
         }

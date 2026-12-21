@@ -32,12 +32,8 @@ public static class LearnStats
 
     /// <summary>
     /// One scenario's figures, over every part it is practiced in (puedo and podemos), so that a split tense reads as
-    /// one row like any other: the index is the share of right answers among all the recent ones.
+    /// one row like any other.
     /// </summary>
-    private static ScenarioStat StatOf(ScenarioType type, IReadOnlyList<LearnProgress> parts)
-    {
-        var recent = parts.SelectMany(p => p.Recent).ToList();
-        double? index = recent.Count == 0 ? null : (double)recent.Count(r => r.Correct) / recent.Count;
-        return new ScenarioStat(type, index, parts.Sum(p => p.Attempts));
-    }
+    private static ScenarioStat StatOf(ScenarioType type, IReadOnlyList<LearnProgress> parts) =>
+        new(type, LearnProgress.IndexOf(parts), parts.Sum(p => p.Attempts));
 }

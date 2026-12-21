@@ -194,7 +194,7 @@ public class LearnProgressSchedulingTests
     }
 
     [Test]
-    public void IsDue_StretchedButCarryingNoDueDate_Is()
+    public void IsDue_StretchedWithoutDueDate_IsTrue()
     {
         var progress = new LearnProgress { Attempts = 1, Recent = [new AnswerRecord(At, true)] };
 

@@ -95,7 +95,7 @@ public class ConjugationPartTests
     }
 
     [Test]
-    public void ProgressFor_HasEveryPart()
+    public void ProgressFor_SplitTense_HasEveryPart()
     {
         var poder = Poder();
         poder.RecordAnswer(ScenarioType.Present, true, _clock.Now, ConjugationPart.Irregular);
@@ -109,6 +109,27 @@ public class ConjugationPartTests
             Assert.That(poder.ProgressFor(ScenarioType.Preterite), Is.Empty);
             // A noun answered under one name only counts once.
             Assert.That(noun.ProgressFor(ScenarioType.Card).Count(), Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public void ProgressFor_FormsEditedSoTheTenseIsNoLongerSplit_KeepsTheIrregularPart()
+    {
+        var poder = Poder();
+        poder.RecordAnswer(ScenarioType.Present, false, _clock.Now, ConjugationPart.Irregular);
+
+        // Edited to regular forms: the tense is no longer split, but the answers were still given.
+        poder.PresentConjugations = ["podo", "podes", "pode", "podemos", "poden"];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(poder.PartsOf(ScenarioType.Present), Is.EqualTo(new[] { ConjugationPart.All }));
+            Assert.That(poder.ProgressFor(ScenarioType.Present),
+                Is.EqualTo(new[] { poder.IrregularProgress[ScenarioType.Present] }));
+            Assert.That(LearnStats.BuildRow(poder).Attempts, Is.EqualTo(1));
+            Assert.That(poder.IsNew, Is.False);
+            Assert.That(LearnSession.GetExercises(new LearnLibrary { Verbs = [poder] }, PresentOnly).Select(e => e.Key),
+                Is.EqualTo(new[] { "Verb:poder:Present" }));
         });
     }
 
@@ -181,8 +202,8 @@ public class ConjugationPartTests
                 Is.EqualTo(new ScenarioStat(ScenarioType.Present, 1.0 / 3, 3)));
             Assert.That(row.Attempts, Is.EqualTo(3));
             Assert.That(row.LastPracticed, Is.EqualTo(_clock.Now));
-            // The average of the two parts' indexes.
-            Assert.That(row.OverallIndex, Is.EqualTo(0.5));
+            // The split tense is one scenario: it weighs no more than any other.
+            Assert.That(row.OverallIndex, Is.EqualTo(1.0 / 3));
         });
     }
 
@@ -198,7 +219,7 @@ public class ConjugationPartTests
             Assert.That(() => factory.Create(Poder(), ScenarioType.Present, Direction.Mixed),
                 Throws.ArgumentException.With.Property(nameof(ArgumentException.ParamName)).EqualTo("part"));
             Assert.That(() => factory.Create(TestData.Hablar(), ScenarioType.Present, Direction.Mixed, ConjugationPart.Irregular),
-                Throws.ArgumentException);
+                Throws.ArgumentException.With.Property(nameof(ArgumentException.ParamName)).EqualTo("part"));
         });
     }
 
@@ -222,12 +243,12 @@ public class ConjugationPartTests
     [Test]
     public void Create_NamesTheFamilyWithTheLibrarysOtherVerbs()
     {
-        // The duplicate poder is the same verb; contar and the rest are kept to three.
+        // The duplicate poder is the verb itself and the duplicate volver is named once; the rest are kept to three.
         var library = new LearnLibrary
         {
             Verbs =
             [
-                Poder(), Volver(), Poder(), TestData.Hablar(),
+                Poder(), Volver(), Poder(), TestData.Hablar(), Volver(),
                 VerbFamiliesTests.Verb("contar", "cuento cuentas cuenta contamos cuentan"),
                 VerbFamiliesTests.Verb("dormir", "duermo duermes duerme dormimos duermen"),
                 VerbFamiliesTests.Verb("morir", "muero mueres muere morimos mueren")
@@ -262,7 +283,7 @@ public class ConjugationPartTests
         var scenario = new ScenarioFactory(new FakeRandom(), new LearnLibrary { Verbs = [poder, Volver()] })
             .Create(poder, type, Direction.EnglishToSpanish);
 
-        Assert.That(scenario.Notes.Select(n => n.Reason), Has.None.Contains("like"));
+        Assert.That(scenario.Notes, Is.EqualTo(Irregularities.For(poder, type)));
     }
 
     [Test]
@@ -336,7 +357,26 @@ public class ConjugationPartTests
 
         var next = CreateSession(library, settings).Next();
 
-        Assert.That(next!.Unit, Is.SameAs(volver));
+        Assert.Multiple(() =>
+        {
+            Assert.That(next!.Unit, Is.SameAs(volver));
+            Assert.That(next.Type, Is.EqualTo(ScenarioType.Preterite));
+        });
+    }
+
+    [Test]
+    public void Next_ARegularPartWithoutAnswers_LeavesTheIrregularPartUnasked()
+    {
+        // A hand-edited file may hold progress that was never answered; it says nothing about the irregular forms.
+        // poder is known from its card, so it isn't new either; hablar, never met, should come first.
+        var poder = Poder();
+        poder.RecordAnswer(ScenarioType.Card, true, _clock.Now);
+        poder.Progress[ScenarioType.Present] = new LearnProgress();
+        var library = new LearnLibrary { Verbs = [poder, TestData.Hablar()] };
+
+        var next = CreateSession(library, PresentOnly).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo("hablar"));
     }
 
     // --- Known rules ---
@@ -352,7 +392,7 @@ public class ConjugationPartTests
     }
 
     [Test]
-    public void KnownRules_TooFewSolidVerbs_DoNot()
+    public void KnownRules_TooFewSolidVerbs_IsEmpty()
     {
         var verbs = SolidArVerbs();
         verbs[2] = Answered(Ar("tomar"), ScenarioType.Preterite, LearnSession.KnownRuleStrength - 1, 0);
@@ -435,6 +475,55 @@ public class ConjugationPartTests
     }
 
     [Test]
+    public void KnownRules_ASlipAnsweredRightAgain_KnowsTheRuleAgain()
+    {
+        var llevar = Ar("llevar");
+        llevar.RecordAnswer(ScenarioType.Preterite, true, _clock.Now);
+        llevar.RecordAnswer(ScenarioType.Preterite, false, _clock.Now);
+        llevar.RecordAnswer(ScenarioType.Preterite, true, _clock.Now);
+
+        Assert.That(LearnSession.KnownRules([..SolidArVerbs(), llevar]), Is.EquivalentTo(new[] { "Preterite:ar" }));
+    }
+
+    [Test]
+    public void KnownRules_ASlipInOneRule_KeepsTheOthers()
+    {
+        var comer = Answered(VerbFamiliesTests.Verb("comer", "como comes come comemos comen"), ScenarioType.Present, 2, 0,
+            lastRight: false);
+
+        Assert.That(LearnSession.KnownRules([..SolidArVerbs(), comer]), Is.EquivalentTo(new[] { "Preterite:ar" }));
+    }
+
+    [Test]
+    public void KnownRules_ASlipOnTheIrregularPart_KeepsTheRule()
+    {
+        // puedo breaks the rule, so getting it wrong says nothing about the -er present.
+        var verbs = new[] { "comer", "beber", "deber" }
+            .Select(v => Answered(VerbFamiliesTests.Verb(v, $"{v[..^2]}o {v[..^2]}es {v[..^2]}e {v[..^2]}emos {v[..^2]}en"),
+                ScenarioType.Present, 3, 0))
+            .ToList();
+        var poder = Poder();
+        poder.RecordAnswer(ScenarioType.Present, false, _clock.Now, ConjugationPart.Irregular);
+
+        Assert.That(LearnSession.KnownRules([..verbs, poder]), Is.EquivalentTo(new[] { "Present:er" }));
+    }
+
+    [TestCase(ScenarioType.PresentEndings, "PresentEndings:ar")]
+    [TestCase(ScenarioType.PreteriteEndings, "PreteriteEndings:ar")]
+    public void KnownRules_TheEndingsDrill_HasRulesOfItsOwn(ScenarioType type, string rule)
+    {
+        var verbs = new[] { "hablar", "mirar", "tomar" }.Select(v => Answered(Ar(v), type, 3, 0));
+
+        Assert.That(LearnSession.KnownRules(verbs), Is.EquivalentTo(new[] { rule }));
+    }
+
+    [Test]
+    public void KnownRules_TypingTheForms_TeachesNothingAboutTheEndingsDrill()
+    {
+        Assert.That(LearnSession.KnownRules(SolidArVerbs()), Does.Not.Contain("PreteriteEndings:ar"));
+    }
+
+    [Test]
     public void KnownRules_Null_Throws()
     {
         Assert.That(() => LearnSession.KnownRules(null!), Throws.ArgumentNullException);
@@ -459,19 +548,108 @@ public class ConjugationPartTests
     [Test]
     public void Next_AVerbOfAKnownRule_IsDueOnceTheLongerWaitIsOver()
     {
-        var llevar = Answered(Ar("llevar"), ScenarioType.Preterite, 1, 4);
+        // Right once three days ago: due after a day as usual, after three once stretched, which is now.
+        var llevar = Answered(Ar("llevar"), ScenarioType.Preterite, 1, 3);
         var library = new LearnLibrary { Verbs = [..SolidArVerbs(), llevar, TestData.Tener()] };
 
         Assert.That(CreateSession(library, PreteriteOnly).Next()!.Unit, Is.SameAs(llevar));
     }
 
+    [TestCase(SessionOrder.LeastRecentlyPracticed, "llevar")]
+    [TestCase(SessionOrder.LeastLearned, "dejar")]
+    public void Next_TwoVerbsOfAKnownRuleNotDue_FollowTheOrder(SessionOrder order, string expected)
+    {
+        // Neither is due once stretched. llevar was practiced longest ago; dejar was right less often.
+        var llevar = Answered(Ar("llevar"), ScenarioType.Preterite, 1, 2);
+        var dejar = Ar("dejar");
+        dejar.RecordAnswer(ScenarioType.Preterite, false, _clock.Now);
+        dejar.RecordAnswer(ScenarioType.Preterite, true, _clock.Now);
+        // The expected verb comes first and the random source picks the last candidate, so a tie can't pass.
+        List<Verb> pair = expected == "llevar" ? [llevar, dejar] : [dejar, llevar];
+        var library = new LearnLibrary { Verbs = [..pair, ..SolidArVerbs()] };
+
+        var next = CreateSession(library, PreteriteOnly with { Order = order }, new FakeRandom(99)).Next();
+
+        Assert.That(next!.Unit.BaseValue, Is.EqualTo(expected));
+    }
+
     [Test]
-    public void Next_ANewVerbOfAKnownRule_WaitsBehindNewWords()
+    public void Next_ARuleKnownFromAnotherTopic_StillWaitsLonger()
+    {
+        // The solid verbs are in a topic this session leaves out: knowing a rule doesn't depend on the topic.
+        var solid = SolidArVerbs();
+        solid.ForEach(v => v.Topics = ["work"]);
+        var llevar = Answered(Ar("llevar"), ScenarioType.Preterite, 1, 2);
+        llevar.Topics = ["home"];
+        var tener = TestData.Tener();
+        tener.Topics = ["home"];
+        var library = new LearnLibrary { Verbs = [llevar, tener, ..solid], Topics = ["work", "home"] };
+
+        var next = CreateSession(library, PreteriteOnly with { Topics = ["home"] }).Next();
+
+        Assert.That(next!.Unit, Is.SameAs(tener));
+    }
+
+    [Test]
+    public void Next_AKnownVerbsUnaskedTenseOfAKnownRule_ComesBeforeNewWordsOverTheLimit()
     {
         var llevar = Ar("llevar");
+        llevar.RecordAnswer(ScenarioType.Card, true, _clock.Now);
+        var library = new LearnLibrary { Verbs = [TestData.Tener(), llevar, ..SolidArVerbs()] };
+
+        var next = CreateSession(library, PreteriteOnly with { NewWordsPerDay = 0, Order = SessionOrder.LeastLearned }).Next();
+
+        Assert.That(next!.Unit, Is.SameAs(llevar));
+    }
+
+    [Test]
+    public void Next_AKnownVerbsUnaskedTenseOfAKnownRule_WaitsBehindNewWords()
+    {
+        // llevar is known from its card; its preterite, never asked, follows a rule the user knows.
+        var llevar = Ar("llevar");
+        llevar.RecordAnswer(ScenarioType.Card, true, _clock.Now);
         var tener = TestData.Tener();
         var library = new LearnLibrary { Verbs = [..SolidArVerbs(), llevar, tener] };
 
         Assert.That(CreateSession(library, PreteriteOnly).Next()!.Unit, Is.SameAs(tener));
+    }
+
+    [Test]
+    public void Next_ANewVerbOfAKnownRule_StillGoesByTheDaysNewWords()
+    {
+        // The day has no room for new words, so llevar, never met, waits behind the reviews that are not due.
+        var llevar = Ar("llevar");
+        var library = new LearnLibrary { Verbs = [llevar, ..SolidArVerbs()] };
+
+        var next = CreateSession(library, PreteriteOnly with { NewWordsPerDay = 0 }).Next();
+
+        Assert.That(next!.Unit, Is.Not.SameAs(llevar));
+    }
+
+    [Test]
+    public void Next_ADueDateAtTheEndOfTime_DoesNotOverflowWhenStretched()
+    {
+        var llevar = Ar("llevar");
+        llevar.Progress[ScenarioType.Preterite] = new LearnProgress { Attempts = 1, Strength = 7, DueAt = DateTime.MaxValue };
+        var library = new LearnLibrary { Verbs = [..SolidArVerbs(), llevar] };
+
+        Assert.That(() => CreateSession(library, PreteriteOnly).Next(), Throws.Nothing);
+    }
+
+    [Test]
+    public void IndexOf_MergesTheRecentAnswersOfEveryPart()
+    {
+        var right = new LearnProgress();
+        right.Record(true, _clock.Now);
+        var wrong = new LearnProgress();
+        wrong.Record(false, _clock.Now);
+        wrong.Record(false, _clock.Now);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(LearnProgress.IndexOf([right, wrong]), Is.EqualTo(1.0 / 3));
+            Assert.That(LearnProgress.IndexOf([new LearnProgress()]), Is.Null);
+            Assert.That(() => LearnProgress.IndexOf(null!), Throws.ArgumentNullException);
+        });
     }
 }
