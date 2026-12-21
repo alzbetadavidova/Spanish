@@ -193,6 +193,7 @@ public class ConjugationPartTests
         poder.RecordAnswer(ScenarioType.Present, true, _clock.Now.AddDays(-2), ConjugationPart.Regular);
         poder.RecordAnswer(ScenarioType.Present, false, _clock.Now.AddDays(-1), ConjugationPart.Irregular);
         poder.RecordAnswer(ScenarioType.Present, false, _clock.Now, ConjugationPart.Irregular);
+        poder.RecordAnswer(ScenarioType.Gerund, true, _clock.Now.AddDays(-3));
 
         var row = LearnStats.BuildRow(poder);
 
@@ -200,10 +201,10 @@ public class ConjugationPartTests
         {
             Assert.That(row.Breakdown.Single(b => b.Type == ScenarioType.Present),
                 Is.EqualTo(new ScenarioStat(ScenarioType.Present, 1.0 / 3, 3)));
-            Assert.That(row.Attempts, Is.EqualTo(3));
+            Assert.That(row.Attempts, Is.EqualTo(4));
             Assert.That(row.LastPracticed, Is.EqualTo(_clock.Now));
-            // The split tense is one scenario: it weighs no more than any other.
-            Assert.That(row.OverallIndex, Is.EqualTo(1.0 / 3));
+            // The split tense is one scenario: it weighs the same as the gerund.
+            Assert.That(row.OverallIndex, Is.EqualTo((1.0 / 3 + 1) / 2).Within(1e-9));
         });
     }
 
@@ -623,7 +624,7 @@ public class ConjugationPartTests
 
         var next = CreateSession(library, PreteriteOnly with { NewWordsPerDay = 0 }).Next();
 
-        Assert.That(next!.Unit, Is.Not.SameAs(llevar));
+        Assert.That(next!.Unit.BaseValue, Is.AnyOf("hablar", "mirar", "tomar"));
     }
 
     [Test]
@@ -649,7 +650,8 @@ public class ConjugationPartTests
         {
             Assert.That(LearnProgress.IndexOf([right, wrong]), Is.EqualTo(1.0 / 3));
             Assert.That(LearnProgress.IndexOf([new LearnProgress()]), Is.Null);
-            Assert.That(() => LearnProgress.IndexOf(null!), Throws.ArgumentNullException);
+            Assert.That(() => LearnProgress.IndexOf(null!),
+                Throws.ArgumentNullException.With.Property(nameof(ArgumentException.ParamName)).EqualTo("parts"));
         });
     }
 }

@@ -206,6 +206,19 @@ public class LearnProgressSchedulingTests
     }
 
     [Test]
+    public void IsDue_StretchedPastTheEndOfTime_IsNeverDue()
+    {
+        // A hand-edited file may set the latest date there is to mean "never"; stretching must keep it that way.
+        var progress = new LearnProgress { Attempts = 1, Strength = 7, DueAt = DateTime.MaxValue };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(progress.IsDue(At, 3), Is.False);
+            Assert.That(progress.Overdue(At, 3), Is.EqualTo(TimeSpan.Zero));
+        });
+    }
+
+    [Test]
     public void Overdue_AnsweredButCarryingNoDueDate_IsNothing()
     {
         // It counts as due, but there is no date to measure the wait from.

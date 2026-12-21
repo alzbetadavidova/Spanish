@@ -209,7 +209,7 @@ public class VerbFamiliesTests
 
     // ser: one of a kind. tener/tuveron: a strong stem with -eron, but tuv does not end in j.
     // decir/dijieran: a j stem with no family's ellos. sentir/sentó: él and ellos differ, but not by a stem change.
-    // pedir/pidó: él misses the stem change's ending. pedir/pedieron: él changes and ellos doesn't.
+    // pedir/pidó: él misses the stem change's ending. pedir/pidieran: él changes and ellos breaks the rule another way.
     // pedir/pidí: yo changes too, which the él-and-ellos family never does.
     // creer/creyó, creeron: él looks like i→y, ellos doesn't. ir/e: a yo that is only the ending.
     [TestCase("ser", "fui fuiste fue fuimos fueron")]
@@ -217,7 +217,7 @@ public class VerbFamiliesTests
     [TestCase("decir", "dije dijiste dijo dijimos dijieran")]
     [TestCase("sentir", "sentí sentiste sentó sentimos sentaron")]
     [TestCase("pedir", "pedí pediste pidó pedimos pidieron")]
-    [TestCase("pedir", "pedí pediste pidió pedimos pedieron")]
+    [TestCase("pedir", "pedí pediste pidió pedimos pidieran")]
     [TestCase("pedir", "pidí pediste pidió pedimos pidieron")]
     [TestCase("creer", "creí creíste creyó creímos creeron")]
     [TestCase("ir", "e iste o imos ieron")]
