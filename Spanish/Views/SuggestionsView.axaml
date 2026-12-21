@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Spanish.ViewModels"
+             xmlns:core="using:Spanish.Core"
+             x:Class="Spanish.Views.SuggestionsView"
+             x:DataType="vm:LearnViewModel">
+
+    <!--
+    The suggested sessions, worked out when the pane opens. Each card starts its session on a tap;
+    the user's own settings are left as they are, so closing this costs nothing.
+    -->
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Padding="20,14"
+                BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Suggested" Classes="heading" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Close" Command="{Binding CloseSuggestionsCommand}" />
+            </Grid>
+        </Border>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="20,16" Spacing="10">
+                <TextBlock Text="Nothing to suggest right now. Come back when some words are due, or add new ones in the library."
+                           Classes="label" TextWrapping="Wrap" IsVisible="{Binding HasNoSuggestions}" />
+                <ItemsControl ItemsSource="{Binding Suggestions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="core:SessionSuggestion">
+                            <Button Classes="card" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                    Margin="0,0,0,10" MinHeight="56"
+                                    Command="{Binding $parent[UserControl].((vm:LearnViewModel)DataContext).StartSuggestionCommand}"
+                                    CommandParameter="{Binding}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Detail}" Classes="muted" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="A suggested session leaves your own session settings as they are, and ends once every word in it is answered right."
+                           Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

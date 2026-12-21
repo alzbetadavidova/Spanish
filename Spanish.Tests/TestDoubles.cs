@@ -214,7 +214,35 @@ public static class TestAppearance
     /// to satisfy a constructor.</summary>
     public static AppearanceViewModel Create(
         IFileStore<AppPreferences>? store = null, IThemeHost? host = null, ThemeChoice theme = ThemeChoice.System) =>
-        new(store ?? new InMemoryStore<AppPreferences>(new AppPreferences()),
-            host ?? new FakeThemeHost(),
-            new AppPreferences { Theme = theme });
+        new(new PreferencesContext(store ?? new InMemoryStore<AppPreferences>(new AppPreferences()),
+                new AppPreferences { Theme = theme }),
+            host ?? new FakeThemeHost());
+}
+
+/// <summary>Records what the reminder view model asked the device to do, and answers the permission prompt as told.</summary>
+public class FakeReminderScheduler(bool isSupported = true, bool grantsPermission = true) : IReminderScheduler
+{
+    public bool IsSupported { get; } = isSupported;
+    public bool GrantsPermission { get; set; } = grantsPermission;
+    public int PermissionRequests { get; private set; }
+    public List<TimeOnly> Scheduled { get; } = [];
+    public int CancelCount { get; private set; }
+
+    public Task<bool> RequestPermissionAsync()
+    {
+        PermissionRequests++;
+        return Task.FromResult(GrantsPermission);
+    }
+
+    public void Schedule(TimeOnly at) => Scheduled.Add(at);
+
+    public void Cancel() => CancelCount++;
+}
+
+public static class TestReminder
+{
+    /// <summary>A reminder view model wired to throwaway doubles, for tests that only need one to satisfy a constructor.</summary>
+    public static ReminderViewModel Create() =>
+        new(new PreferencesContext(new InMemoryStore<AppPreferences>(new AppPreferences()), new AppPreferences()),
+            new FakeReminderScheduler());
 }

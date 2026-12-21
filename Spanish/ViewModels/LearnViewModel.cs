@@ -21,8 +21,14 @@ public partial class LearnViewModel : ObservableObject, IPage
     private LearnSession _session;
     private bool _settingsNeedSaving;
 
+    /// <summary>
+    /// The user's own settings, the ones saved to disk. They are what the session runs on, except
+    /// while a suggested session runs on its own; then they wait here, untouched, to come back to.
+    /// </summary>
+    private SessionSettings _saved;
+
     public LearnViewModel(LibraryContext context, IFileStore<SessionSettings> settingsStore, SessionSettings settings,
-        IRandomSource random, IClock clock, AppearanceViewModel appearance)
+        IRandomSource random, IClock clock, AppearanceViewModel appearance, ReminderViewModel reminder)
     {
         _context = context;
         _settingsStore = settingsStore;
@@ -31,11 +37,11 @@ public partial class LearnViewModel : ObservableObject, IPage
         _factory = new ScenarioFactory(random, context.Library);
 
         // Saved settings may name topics that were deleted since.
-        var valid = settings.WithTopicsFrom(context.Library.Topics);
-        _settingsNeedSaving = !ReferenceEquals(valid, settings);
-        Settings = new SessionSettingsViewModel(context.Library, valid, appearance);
+        _saved = settings.WithTopicsFrom(context.Library.Topics);
+        _settingsNeedSaving = !ReferenceEquals(_saved, settings);
+        Settings = new SessionSettingsViewModel(context.Library, _saved, appearance, reminder);
         Settings.PropertyChanged += OnSettingsPropertyChanged;
-        _session = CreateSession(valid);
+        _session = CreateSession(_saved);
 
         _context.Changed += OnLibraryChanged;
         _context.TopicRenamed += OnTopicRenamed;
@@ -47,11 +53,24 @@ public partial class LearnViewModel : ObservableObject, IPage
     public SessionSettingsViewModel Settings { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty), nameof(IsNothingToPractice), nameof(IsSuggestionDone))]
     private ScenarioViewModel? _currentScenario;
 
     [ObservableProperty]
     private bool _isSettingsOpen;
+
+    [ObservableProperty]
+    private bool _isSuggestionsOpen;
+
+    /// <summary>The suggestions as they stood when the panel was last opened.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoSuggestions))]
+    private IReadOnlyList<SessionSuggestion> _suggestions = [];
+
+    /// <summary>The suggestion the running session came from; null for the user's own session.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNothingToPractice), nameof(IsSuggestionDone), nameof(SummaryChips))]
+    private SessionSuggestion? _activeSuggestion;
 
     /// <summary>
     /// How the previous question went, shown above the answer box. It survives into the next
@@ -63,41 +82,87 @@ public partial class LearnViewModel : ObservableObject, IPage
 
     public bool IsEmpty => CurrentScenario is null;
 
+    /// <summary>The user's own settings match nothing; a finished suggestion is a different message.</summary>
+    public bool IsNothingToPractice => IsEmpty && ActiveSuggestion is null;
+
+    /// <summary>A suggested session has nothing left in it.</summary>
+    public bool IsSuggestionDone => IsEmpty && ActiveSuggestion is not null;
+
+    public bool HasNoSuggestions => Suggestions.Count == 0;
+
     public string ProgressText => $"{_session.Answered} answered · {_session.CorrectCount} correct";
 
-    public IReadOnlyList<string> SummaryChips => BuildSummary(_session.Settings);
+    public IReadOnlyList<string> SummaryChips =>
+        ActiveSuggestion is { } suggestion ? [$"Suggested: {suggestion.Title}"] : BuildSummary(_saved);
 
     public void OnActivated() => Settings.RefreshTopics();
 
-    /// <summary>Opens the pane showing the running settings; unapplied edits from last time are discarded.</summary>
+    /// <summary>Opens the pane showing the user's own settings; unapplied edits from last time are discarded.</summary>
     [RelayCommand]
     private void OpenSettings()
     {
-        Settings.Load(_session.Settings);
+        Settings.Load(_saved);
+        IsSuggestionsOpen = false;
         IsSettingsOpen = true;
     }
 
     [RelayCommand]
     private void CloseSettings() => IsSettingsOpen = false;
 
+    /// <summary>Works the suggestions out afresh, since what is due changes by the minute.</summary>
+    [RelayCommand]
+    public void OpenSuggestions()
+    {
+        Suggestions = SessionSuggester.Suggest(_context.Library, _saved, _clock.Now);
+        IsSettingsOpen = false;
+        IsSuggestionsOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseSuggestions() => IsSuggestionsOpen = false;
+
+    /// <summary>Runs <paramref name="suggestion"/> in place of the user's session, leaving their settings alone.</summary>
+    [RelayCommand]
+    private void StartSuggestion(SessionSuggestion suggestion)
+    {
+        ArgumentNullException.ThrowIfNull(suggestion);
+        ActiveSuggestion = suggestion;
+        Restart(CreateSession(suggestion.Settings, suggestion.Focus));
+        IsSuggestionsOpen = false;
+    }
+
+    /// <summary>Leaves a suggested session for the user's own one.</summary>
+    [RelayCommand]
+    private void BackToSession()
+    {
+        ActiveSuggestion = null;
+        Restart(CreateSession(_saved));
+    }
+
     [RelayCommand(CanExecute = nameof(CanStartSession))]
     private async Task StartSession()
     {
-        var settings = Settings.ToSettings();
-        _session = CreateSession(settings);
-        LastAnswer = null;
+        _saved = Settings.ToSettings();
+        ActiveSuggestion = null;
+        Restart(CreateSession(_saved));
         IsSettingsOpen = false;
-        OnPropertyChanged(nameof(SummaryChips));
-        OnPropertyChanged(nameof(ProgressText));
-        ShowNext();
         _settingsNeedSaving = true;
         await SaveSettingsIfNeededAsync();
     }
 
     private bool CanStartSession() => Settings.MatchCount > 0;
 
-    private LearnSession CreateSession(SessionSettings settings) =>
-        new(_context.Library, settings, _factory, _random, _clock);
+    private LearnSession CreateSession(SessionSettings settings, SessionFocus focus = SessionFocus.None) =>
+        new(_context.Library, settings, _factory, _random, _clock, focus);
+
+    private void Restart(LearnSession session)
+    {
+        _session = session;
+        LastAnswer = null;
+        OnPropertyChanged(nameof(SummaryChips));
+        OnPropertyChanged(nameof(ProgressText));
+        ShowNext();
+    }
 
     private void ShowNext()
     {
@@ -130,11 +195,11 @@ public partial class LearnViewModel : ObservableObject, IPage
         {
             return;
         }
-        var settings = _session.Settings;
+        var settings = _saved;
         var saved = await _context.RunSaveAsync(SettingsTarget, ct => _settingsStore.SaveAsync(settings, ct));
         // A failed save stays pending and is retried at the next save. Settings changed during the
         // save also stay pending.
-        if (saved && ReferenceEquals(settings, _session.Settings))
+        if (saved && ReferenceEquals(settings, _saved))
         {
             _settingsNeedSaving = false;
         }
@@ -144,13 +209,13 @@ public partial class LearnViewModel : ObservableObject, IPage
     private void OnTopicRenamed(object? sender, TopicRenamedEventArgs e)
     {
         Settings.RenameTopic(e.OldName, e.NewName);
-        ApplySettings(_session.Settings.WithTopicRenamed(e.OldName, e.NewName));
+        ApplySettings(s => s.WithTopicRenamed(e.OldName, e.NewName));
     }
 
     private void OnLibraryChanged(object? sender, EventArgs e)
     {
         Settings.RefreshTopics();
-        var topicsChanged = ApplySettings(_session.Settings.WithTopicsFrom(_context.Library.Topics));
+        var topicsChanged = ApplySettings(s => s.WithTopicsFrom(_context.Library.Topics));
 
         var currentUnit = CurrentScenario?.Scenario.Unit;
         if (topicsChanged || currentUnit is null || !_context.Library.Units.Contains(currentUnit))
@@ -159,16 +224,26 @@ public partial class LearnViewModel : ObservableObject, IPage
         }
     }
 
-    /// <summary>Updates the running session when library changes affect its settings.</summary>
-    /// <returns>Whether the settings changed.</returns>
-    private bool ApplySettings(SessionSettings settings)
+    /// <summary>
+    /// Follows a library change in the user's settings and in the running session's, which differ
+    /// while a suggestion runs. Only the user's own are saved.
+    /// </summary>
+    /// <returns>Whether the running session's settings changed.</returns>
+    private bool ApplySettings(Func<SessionSettings, SessionSettings> change)
     {
-        if (ReferenceEquals(settings, _session.Settings))
+        var saved = change(_saved);
+        if (!ReferenceEquals(saved, _saved))
+        {
+            _saved = saved;
+            _settingsNeedSaving = true;
+        }
+
+        var running = ActiveSuggestion is null ? _saved : change(_session.Settings);
+        if (ReferenceEquals(running, _session.Settings))
         {
             return false;
         }
-        _session.Settings = settings;
-        _settingsNeedSaving = true;
+        _session.Settings = running;
         OnPropertyChanged(nameof(SummaryChips));
         return true;
     }

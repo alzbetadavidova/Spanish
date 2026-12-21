@@ -14,6 +14,10 @@ public partial class LearnView : UserControl
 
         // Keeps the settings pane to the width there is. A fixed 600 hangs off the side of a phone,
         // and a style class would only switch between two widths; this stays right at every size.
-        SizeChanged += (_, _) => Settings.OpenPaneLength = Math.Min(SettingsPaneWidth, Bounds.Width);
+        SizeChanged += (_, _) =>
+        {
+            Settings.OpenPaneLength = Math.Min(SettingsPaneWidth, Bounds.Width);
+            Suggestions.OpenPaneLength = Math.Min(SettingsPaneWidth, Bounds.Width);
+        };
     }
 }

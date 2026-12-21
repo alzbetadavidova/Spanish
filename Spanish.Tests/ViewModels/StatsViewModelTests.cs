@@ -220,7 +220,10 @@ public class MainWindowViewModelTests
         _settingsStore = new InMemoryStore<SessionSettings>(new SessionSettings());
     }
 
-    private MainWindowViewModel Create() => new(_libraryStore, _settingsStore, new InMemoryStore<AppPreferences>(new AppPreferences()), new FakeThemeHost(), new FakeRandom(), new FakeClock());
+    private readonly SuggestionRequests _requests = new();
+
+    private MainWindowViewModel Create() => new(_libraryStore, _settingsStore, new InMemoryStore<AppPreferences>(new AppPreferences()),
+        new FakeThemeHost(), new FakeReminderScheduler(), _requests, new FakeRandom(), new FakeClock());
 
     [Test]
     public async Task Initialize_BuildsPagesAndShowsLearn()

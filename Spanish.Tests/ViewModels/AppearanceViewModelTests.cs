@@ -16,7 +16,7 @@ public class AppearanceViewModelTests
     }
 
     private AppearanceViewModel Create(ThemeChoice theme = ThemeChoice.System) =>
-        new(_store, _host, new AppPreferences { Theme = theme });
+        new(new PreferencesContext(_store, new AppPreferences { Theme = theme }), _host);
 
     [Test]
     public void Constructor_AppliesTheStoredChoice_SoAStartedAppLooksRightWithoutATouch()

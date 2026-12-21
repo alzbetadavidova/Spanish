@@ -21,14 +21,14 @@ public interface IThemeHost
 /// </summary>
 public partial class AppearanceViewModel : ObservableObject
 {
-    private readonly IFileStore<AppPreferences> _store;
+    private readonly PreferencesContext _preferences;
     private readonly IThemeHost _host;
 
-    public AppearanceViewModel(IFileStore<AppPreferences> store, IThemeHost host, AppPreferences preferences)
+    public AppearanceViewModel(PreferencesContext preferences, IThemeHost host)
     {
-        _store = store;
+        _preferences = preferences;
         _host = host;
-        _theme = preferences.Theme;
+        _theme = preferences.Current.Theme;
         // The stored choice has to reach the app at startup too, not only when the user changes it.
         host.Apply(_theme);
     }
@@ -63,6 +63,7 @@ public partial class AppearanceViewModel : ObservableObject
     partial void OnThemeChanged(ThemeChoice value)
     {
         _host.Apply(value);
-        _ = _store.SaveAsync(new AppPreferences { Theme = value });
+        // Through the shared context, so the reminder settings in the same file are kept.
+        _preferences.Update(p => p with { Theme = value });
     }
 }

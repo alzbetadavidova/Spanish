@@ -220,7 +220,7 @@ public class PrepositionLibraryPagesTests
     [Test]
     public void SessionSettings_LoadsAndAppliesPrepositionChoices()
     {
-        var vm = new SessionSettingsViewModel(_library, PrepositionPairsOnly, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(_library, PrepositionPairsOnly, TestAppearance.Create(), TestReminder.Create());
 
         Assert.Multiple(() =>
         {
@@ -247,7 +247,7 @@ public class PrepositionLibraryPagesTests
     public async Task Learn_PracticesPrepositionPairAndSavesProgress()
     {
         var learn = new LearnViewModel(_context, new InMemoryStore<SessionSettings>(PrepositionPairsOnly), PrepositionPairsOnly,
-            new FakeRandom(), new FakeClock(), TestAppearance.Create());
+            new FakeRandom(), new FakeClock(), TestAppearance.Create(), TestReminder.Create());
 
         var typed = (TypedScenarioViewModel)learn.CurrentScenario!;
         Assert.Multiple(() =>
