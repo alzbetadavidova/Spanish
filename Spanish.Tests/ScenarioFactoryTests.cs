@@ -66,6 +66,59 @@ public class ScenarioFactoryTests
         Assert.That(fill.ExpectedAnswers, Is.EqualTo(new[] { "hablar" }));
     }
 
+    private static TypedScenario FillToSpanish(LearnLibrary library, LearnUnit unit) =>
+        (TypedScenario)new ScenarioFactory(new FakeRandom(), library).Create(unit, ScenarioType.Fill, Direction.EnglishToSpanish);
+
+    [Test]
+    public void Create_FillEnglishToSpanish_Noun_AcceptsAnotherNounThePromptFits()
+    {
+        var chica = new Noun { BaseValue = "chica", Translation = "girl", Gender = Gender.Feminine };
+        var nina = new Noun { BaseValue = "niña", Translation = "girl (child)", Gender = Gender.Feminine };
+        var library = new LearnLibrary { Nouns = [nina, chica, new Noun { BaseValue = " ", Translation = "girl" }] };
+
+        var fill = FillToSpanish(library, chica);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(fill.ExpectedAnswers, Is.EqualTo(new[] { "chica", "la chica", "niña", "la niña" }));
+            Assert.That(AnswerChecker.Check("niña", fill.ExpectedAnswers).Outcome, Is.EqualTo(AnswerOutcome.Correct));
+            // The hint asks for niña, so the general word is not enough.
+            Assert.That(FillToSpanish(library, nina).ExpectedAnswers, Is.EqualTo(new[] { "niña", "la niña" }));
+        });
+    }
+
+    [Test]
+    public void Create_FillEnglishToSpanish_DifferentHints_AreNotSynonyms()
+    {
+        var ser = new Verb { BaseValue = "ser", Translation = "to be (permanent)" };
+        var estar = new Verb { BaseValue = "estar", Translation = "to be (state, location)" };
+
+        var fill = FillToSpanish(new LearnLibrary { Verbs = [ser, estar] }, ser);
+
+        Assert.That(fill.ExpectedAnswers, Is.EqualTo(new[] { "ser" }));
+    }
+
+    [Test]
+    public void Create_FillEnglishToSpanish_VerbsAndAdjectives_AcceptSynonymsOfTheirOwnKind()
+    {
+        var pensar = new Verb { BaseValue = "pensar", Translation = "to think" };
+        var creer = new Verb { BaseValue = "creer", Translation = "to believe; To think" };
+        var bonito = new Adjective { BaseValue = "bonito", Translation = "pretty; nice" };
+        var amable = new Adjective { BaseValue = "amable", Translation = "kind; nice" };
+        var library = new LearnLibrary
+        {
+            Verbs = [pensar, creer],
+            Adjectives = [bonito, amable],
+            Nouns = [new Noun { BaseValue = "clase", Translation = "kind" }]
+        };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(FillToSpanish(library, pensar).ExpectedAnswers, Is.EqualTo(new[] { "pensar", "creer" }));
+            Assert.That(FillToSpanish(library, amable).ExpectedAnswers, Is.EqualTo(new[] { "amable", "bonito" }));
+        });
+    }
+
     [Test]
     public void Create_FillSpanishToEnglish_Noun_ExpectsTranslations()
     {

@@ -59,6 +59,31 @@ public class JsonFileStoreTests
         Assert.That(result.Value.Words.Count(), Is.EqualTo(3));
     }
 
+    [TestCase(0, "kind; nice")]
+    [TestCase(LearnLibrary.CurrentTranslationsVersion, "kind")]
+    public async Task Load_ExistingFile_IsUpgradedFromTheSeedOnlyWhenOutOfDate(int version, string expected)
+    {
+        static LearnLibrary Amable(string translation, int version) => new()
+        {
+            TranslationsVersion = version,
+            Adjectives = [new Adjective { BaseValue = "amable", Translation = translation }]
+        };
+        await Store("seed.json").SaveAsync(Amable("kind; nice", LearnLibrary.CurrentTranslationsVersion));
+        await Store().SaveAsync(Amable("kind", version));
+        var store = new JsonFileStore<LearnLibrary>(Path.Combine(_directory, "library.json"),
+            Seed(Path.Combine(_directory, "seed.json")), () => new LearnLibrary(), _clock,
+            new SeedUpgrade<LearnLibrary>(l => l.TranslationsVersion < LearnLibrary.CurrentTranslationsVersion,
+                (l, starter) => l.AddMissingTranslations(starter)));
+
+        var result = await store.LoadAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Value.Adjectives[0].Translation, Is.EqualTo(expected));
+            Assert.That(result.Value.TranslationsVersion, Is.EqualTo(LearnLibrary.CurrentTranslationsVersion));
+        });
+    }
+
     // The apk's asset streams are handed to the store, so it has to close them rather than leak one per load.
     [Test]
     public async Task Load_MissingFile_DisposesSeedStream()

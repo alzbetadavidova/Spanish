@@ -13,6 +13,11 @@ public interface IFileStore<T>
     Task SaveAsync(T value, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Brings a stored value up to date with the seed, which is otherwise read only when there is no file.</summary>
+/// <param name="IsNeeded">Whether the stored value is out of date; the seed is not read otherwise.</param>
+/// <param name="Apply">Updates the stored value (first) from the seed (second).</param>
+public record SeedUpgrade<T>(Func<T, bool> IsNeeded, Action<T, T> Apply);
+
 /// <summary>
 /// Stores a value as JSON. A missing file falls back to the seed (or <c>createEmpty</c>);
 /// a corrupt file is moved aside to a timestamped backup. Saves replace the file atomically.
@@ -21,7 +26,9 @@ public interface IFileStore<T>
 /// Opens the starter data, or returns null when there is none. A stream rather than a path because on
 /// Android the seed is packed into the apk and never exists as a file on disk.
 /// </param>
-public class JsonFileStore<T>(string path, Func<Stream?>? openSeed, Func<T> createEmpty, IClock clock) : IFileStore<T>
+/// <param name="upgrade">Applied to a loaded file; stored by the next save.</param>
+public class JsonFileStore<T>(string path, Func<Stream?>? openSeed, Func<T> createEmpty, IClock clock,
+    SeedUpgrade<T>? upgrade = null) : IFileStore<T>
     where T : class
 {
     public static readonly JsonSerializerOptions Options = new()
@@ -40,9 +47,10 @@ public class JsonFileStore<T>(string path, Func<Stream?>? openSeed, Func<T> crea
             return new LoadResult<T>(await LoadSeedAsync(cancellationToken), null);
         }
 
+        T value;
         try
         {
-            return new LoadResult<T>(await ReadAsync(Path, cancellationToken), null);
+            value = await ReadAsync(Path, cancellationToken);
         }
         catch (JsonException)
         {
@@ -50,6 +58,13 @@ public class JsonFileStore<T>(string path, Func<Stream?>? openSeed, Func<T> crea
             File.Move(Path, backup, overwrite: true);
             return new LoadResult<T>(await LoadSeedAsync(cancellationToken), backup);
         }
+
+        // Outside the try: a damaged seed must not get the user's good file moved aside.
+        if (upgrade is not null && upgrade.IsNeeded(value))
+        {
+            upgrade.Apply(value, await LoadSeedAsync(cancellationToken));
+        }
+        return new LoadResult<T>(value, null);
     }
 
     public async Task SaveAsync(T value, CancellationToken cancellationToken = default)

@@ -46,7 +46,10 @@ public partial class App : Application
             AppPaths.Library,
             OpenSeedLibrary,
             () => new LearnLibrary(),
-            clock);
+            clock,
+            new SeedUpgrade<LearnLibrary>(
+                library => library.TranslationsVersion < LearnLibrary.CurrentTranslationsVersion,
+                (library, starter) => library.AddMissingTranslations(starter)));
         var preferencesStore = new JsonFileStore<AppPreferences>(
             AppPaths.Preferences,
             openSeed: null,
