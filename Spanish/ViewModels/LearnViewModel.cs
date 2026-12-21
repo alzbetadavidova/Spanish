@@ -105,12 +105,34 @@ public partial class LearnViewModel : ObservableObject, IPage
     private void OpenSettings()
     {
         Settings.Load(_saved);
+        // The user may have allowed notifications in system settings since the app started.
+        Settings.Reminder.RefreshBlocked();
         IsSuggestionsOpen = false;
         IsSettingsOpen = true;
     }
 
     [RelayCommand]
     private void CloseSettings() => IsSettingsOpen = false;
+
+    /// <summary>
+    /// Closes whichever pane is open, for the phone's Back button: either fills the screen there,
+    /// so Back is how a user expects to leave it.
+    /// </summary>
+    /// <returns>Whether a pane was open, so the view knows not to let Back leave the app.</returns>
+    public bool CloseOpenPane()
+    {
+        if (IsSuggestionsOpen)
+        {
+            IsSuggestionsOpen = false;
+            return true;
+        }
+        if (IsSettingsOpen)
+        {
+            IsSettingsOpen = false;
+            return true;
+        }
+        return false;
+    }
 
     /// <summary>Works the suggestions out afresh, since what is due changes by the minute.</summary>
     [RelayCommand]

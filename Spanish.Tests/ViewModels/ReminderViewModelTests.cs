@@ -275,6 +275,20 @@ public class ReminderViewModelTests
             Assert.That(reminder.IsEnabled, Is.False);
             Assert.That(reminder.BlockedMessage, Is.EqualTo(ReminderViewModel.BlockedText));
             Assert.That(_scheduler.Scheduled, Is.Empty);
+            Assert.That(_store.SaveCount, Is.Zero);
         });
+    }
+
+    [TestCase(true, false, true)]
+    [TestCase(true, true, false)]
+    [TestCase(false, false, false)]
+    public void RefreshBlocked_WarnsOnlyWhileOnAndBlocked(bool enabled, bool canNotify, bool warns)
+    {
+        var reminder = Create(new AppPreferences { RemindersEnabled = enabled });
+
+        _scheduler.CanNotify = canNotify;
+        reminder.RefreshBlocked();
+
+        Assert.That(reminder.BlockedMessage, warns ? Is.EqualTo(ReminderViewModel.BlockedText) : Is.Null);
     }
 }

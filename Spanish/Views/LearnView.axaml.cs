@@ -47,25 +47,11 @@ public partial class LearnView : UserControl
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>
-    /// On a phone either pane fills the screen, so Back is how a user expects to leave it. Without
-    /// this Back leaves the app instead. Only a pane that is open swallows it.
-    /// </summary>
+    /// <summary>Without this, Back on a phone leaves the app even while a pane fills the screen.</summary>
     private void OnBackRequested(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not LearnViewModel learn)
+        if (DataContext is LearnViewModel learn && learn.CloseOpenPane())
         {
-            return;
-        }
-
-        if (learn.IsSuggestionsOpen)
-        {
-            learn.IsSuggestionsOpen = false;
-            e.Handled = true;
-        }
-        else if (learn.IsSettingsOpen)
-        {
-            learn.IsSettingsOpen = false;
             e.Handled = true;
         }
     }

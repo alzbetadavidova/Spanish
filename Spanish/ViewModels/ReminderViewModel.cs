@@ -64,12 +64,17 @@ public partial class ReminderViewModel : ObservableObject
             scheduler.Schedule(preferences.Current.ReminderTime);
             // Turned off in system settings since: the switch still says on, so say why nothing arrives.
             // The alarm stays set, so reminders come back as soon as they are allowed again.
-            if (!scheduler.CanNotify)
-            {
-                _blockedMessage = BlockedText;
-            }
+            _blockedMessage = BlockedWarning();
         }
     }
+
+    /// <summary>
+    /// Looks again at whether the system lets reminders through. Called when the settings pane
+    /// opens, since the user may have gone to system settings and changed it while the app was open.
+    /// </summary>
+    public void RefreshBlocked() => BlockedMessage = BlockedWarning();
+
+    private string? BlockedWarning() => IsEnabled && !_scheduler.CanNotify ? BlockedText : null;
 
     public bool IsSupported => _scheduler.IsSupported;
 

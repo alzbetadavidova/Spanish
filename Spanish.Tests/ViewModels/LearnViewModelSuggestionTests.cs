@@ -342,4 +342,40 @@ public class LearnViewModelSuggestionTests
         learn.BackToSessionCommand.Execute(null);
         Assert.That(learn.IsSuggestionActive, Is.False);
     }
+
+    [TestCase(true, false, true, false, false)]
+    [TestCase(false, true, true, false, false)]
+    [TestCase(true, true, true, false, true)]
+    [TestCase(false, false, false, false, false)]
+    public void CloseOpenPane_ClosesSuggestionsFirst_AndSaysWhetherBackWasUsed(
+        bool suggestionsOpen, bool settingsOpen, bool used, bool suggestionsAfter, bool settingsAfter)
+    {
+        var learn = Create();
+        learn.IsSuggestionsOpen = suggestionsOpen;
+        learn.IsSettingsOpen = settingsOpen;
+
+        var handled = learn.CloseOpenPane();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(handled, Is.EqualTo(used));
+            Assert.That(learn.IsSuggestionsOpen, Is.EqualTo(suggestionsAfter));
+            Assert.That(learn.IsSettingsOpen, Is.EqualTo(settingsAfter));
+        });
+    }
+
+    [Test]
+    public void OpeningSettings_LooksAgainAtWhetherRemindersAreBlocked()
+    {
+        var scheduler = new FakeReminderScheduler { CanNotify = false };
+        var reminder = TestReminder.Create(scheduler, new AppPreferences { RemindersEnabled = true });
+        var learn = new LearnViewModel(_context, _settingsStore, GenderOnly, new FakeRandom(), new FakeClock(),
+            TestAppearance.Create(), reminder);
+        Assert.That(reminder.BlockedMessage, Is.Not.Null);
+
+        scheduler.CanNotify = true; // allowed again in system settings
+        learn.OpenSettingsCommand.Execute(null);
+
+        Assert.That(reminder.BlockedMessage, Is.Null);
+    }
 }

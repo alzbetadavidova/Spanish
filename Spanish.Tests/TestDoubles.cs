@@ -254,7 +254,10 @@ public class FakeReminderScheduler(bool isSupported = true, bool grantsPermissio
 public static class TestReminder
 {
     /// <summary>A reminder view model wired to throwaway doubles, for tests that only need one to satisfy a constructor.</summary>
-    public static ReminderViewModel Create() =>
-        new(new PreferencesContext(new InMemoryStore<AppPreferences>(new AppPreferences()), new AppPreferences()),
-            new FakeReminderScheduler());
+    public static ReminderViewModel Create(FakeReminderScheduler? scheduler = null, AppPreferences? preferences = null)
+    {
+        preferences ??= new AppPreferences();
+        return new(new PreferencesContext(new InMemoryStore<AppPreferences>(preferences), preferences),
+            scheduler ?? new FakeReminderScheduler());
+    }
 }

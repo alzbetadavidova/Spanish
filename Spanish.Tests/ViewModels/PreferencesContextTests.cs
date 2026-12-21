@@ -54,6 +54,7 @@ public class PreferencesContextTests
 
     [TestCase(typeof(IOException))]
     [TestCase(typeof(UnauthorizedAccessException))]
+    [TestCase(typeof(InvalidOperationException))]
     public async Task AFailedSave_IsNotFatal_AndTheNextOneStillRuns(Type failure)
     {
         var store = new InMemoryStore<AppPreferences>(new AppPreferences())

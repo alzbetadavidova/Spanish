@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics;
-using System.IO;
 using System.Threading.Tasks;
 using Spanish.Core;
 
@@ -40,9 +39,11 @@ public sealed class PreferencesContext(IFileStore<AppPreferences> store, AppPref
         {
             await store.SaveAsync(Current);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e)
         {
-            // Nothing on screen to show it on; the next change saves everything again anyway.
+            // Nothing awaits this and nothing on screen could show it, and a fault left here would
+            // break the chain so that no later change is ever saved. So every failure stops here;
+            // the next change saves everything again anyway.
             Trace.TraceWarning($"Couldn't save preferences: {e.Message}");
         }
     }

@@ -39,6 +39,8 @@
                     <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#5A46E0" />
                     <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#5A46E0" />
                     <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#5A46E0" />
+                    <!-- The time picker's selected-row band, also the platform accent by default. -->
+                    <SolidColorBrush x:Key="TimePickerFlyoutPresenterHighlightFill" Color="#6A55F0" Opacity="0.3" />
                     <SolidColorBrush x:Key="CardSurface" Color="#FFFFFF" />
                     <!-- The prompt card's face. A gentle diagonal so it reads as a lit surface
                          rather than a flat rectangle; the dark one carries most of the effect. -->
@@ -98,6 +100,8 @@
                     <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#7D6BFF" />
                     <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#7D6BFF" />
                     <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#7D6BFF" />
+                    <!-- The time picker's selected-row band, also the platform accent by default. -->
+                    <SolidColorBrush x:Key="TimePickerFlyoutPresenterHighlightFill" Color="#5B48D8" Opacity="0.5" />
                     <SolidColorBrush x:Key="CardSurface" Color="#211D2A" />
                     <LinearGradientBrush x:Key="PromptCardFace" StartPoint="0%,0%" EndPoint="40%,100%">
                         <GradientStop Color="#2B2537" Offset="0" />

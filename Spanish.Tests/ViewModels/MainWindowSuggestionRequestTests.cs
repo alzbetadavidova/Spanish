@@ -45,7 +45,7 @@ public class MainWindowSuggestionRequestTests
     }
 
     [Test]
-    public async Task InitializingTwice_KeepsTheSamePagesAndOneListener()
+    public async Task InitializingTwice_KeepsTheSamePages()
     {
         var vm = Create();
         await vm.InitializeAsync();

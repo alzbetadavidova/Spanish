@@ -20,20 +20,21 @@
              buttons beside them leave the chips ~110px and three or four lines each, so there the
              buttons get a row of their own under the chips instead. Placement from styles only,
              for the same reason as the margins above. -->
-        <Style Selector="views|LearnView StackPanel#HeaderButtons">
+        <Style Selector="views|LearnView WrapPanel#HeaderButtons">
             <Setter Property="Grid.Row" Value="0" />
             <Setter Property="Grid.Column" Value="1" />
             <Setter Property="Margin" Value="8,0,0,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style Selector="views|LearnView.narrow StackPanel#HeaderButtons">
+        <Style Selector="views|LearnView.narrow WrapPanel#HeaderButtons">
             <Setter Property="Grid.Row" Value="1" />
             <Setter Property="Grid.Column" Value="0" />
             <Setter Property="Grid.ColumnSpan" Value="2" />
             <Setter Property="Margin" Value="0,8,0,0" />
         </Style>
-        <!-- Fluent's ~32px buttons are below the ~44px a thumb needs. -->
-        <Style Selector="views|LearnView.narrow Button">
+        <!-- Fluent's ~32px buttons are below the ~44px a thumb needs. Only this view's own
+             buttons: the scenarios and the settings pane inside it size theirs themselves. -->
+        <Style Selector="views|LearnView.narrow WrapPanel#HeaderButtons > Button, views|LearnView.narrow StackPanel.emptyState Button">
             <Setter Property="MinHeight" Value="44" />
         </Style>
     </UserControl.Styles>
@@ -66,14 +67,15 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <StackPanel x:Name="HeaderButtons" Orientation="Horizontal" Spacing="8">
+                    <!-- Wraps, so three buttons during a suggestion still fit a phone at a large font. -->
+                    <WrapPanel x:Name="HeaderButtons" ItemSpacing="8" LineSpacing="8">
                         <!-- While a suggestion runs, the way back without finishing it or
                              re-saving settings through Start session. -->
                         <Button Content="My session" Command="{Binding BackToSessionCommand}"
                                 IsVisible="{Binding IsSuggestionActive}" />
                         <Button Content="Suggested" Command="{Binding OpenSuggestionsCommand}" />
                         <Button Content="Session settings" Command="{Binding OpenSettingsCommand}" />
-                    </StackPanel>
+                    </WrapPanel>
                 </Grid>
 
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding ProgressText}" Classes="muted"
@@ -87,7 +89,7 @@
                          it, so they can give back width instead of overflowing. -->
                     <ContentControl Content="{Binding CurrentScenario}"
                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                    <StackPanel IsVisible="{Binding IsSuggestionDone}" Spacing="8"
+                    <StackPanel Classes="emptyState" IsVisible="{Binding IsSuggestionDone}" Spacing="8"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
                         <TextBlock Text="All done" Classes="heading" HorizontalAlignment="Center" />
                         <TextBlock Text="Every word in this suggested session is answered right. Pick another suggestion, or go back to your own session."
@@ -99,7 +101,7 @@
                             <Button Content="Back to my session" Classes="accent" Command="{Binding BackToSessionCommand}" />
                         </WrapPanel>
                     </StackPanel>
-                    <StackPanel IsVisible="{Binding IsNothingToPractice}" Spacing="8"
+                    <StackPanel Classes="emptyState" IsVisible="{Binding IsNothingToPractice}" Spacing="8"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
                         <TextBlock Text="Nothing to practice" Classes="heading" HorizontalAlignment="Center" />
                         <TextBlock Text="No exercises match your session settings. Pick other word types or topics, or add words in the library."
