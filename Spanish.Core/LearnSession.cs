@@ -1,8 +1,8 @@
 namespace Spanish.Core;
 
-public record Exercise(LearnUnit Unit, ScenarioType Type)
+public record Exercise(LearnUnit Unit, ScenarioType Type, ConjugationPart Part = ConjugationPart.All)
 {
-    public string Key => $"{WordKey}:{Type}";
+    public string Key => Part == ConjugationPart.All ? $"{WordKey}:{Type}" : $"{WordKey}:{Type}:{Part}";
 
     /// <summary>Identifies the word regardless of the scenario.</summary>
     public string WordKey => $"{Unit.Kind}:{Unit.BaseValue.ToLowerInvariant()}";
@@ -14,6 +14,19 @@ public class LearnSession
     public const int RecentCapacity = 5;
     public const int RecentWordCapacity = 3;
 
+    /// <summary>How many wholly regular verbs must be solid in a rule before the rule counts as known.</summary>
+    public const int KnownRuleVerbs = 3;
+
+    /// <summary>How many right answers in a row make a verb solid in a rule.</summary>
+    public const int KnownRuleStrength = 3;
+
+    /// <summary>How many times longer a verb that follows a known rule is left alone.</summary>
+    public const int KnownRuleStretch = 3;
+
+    /// <summary>The scenarios that practice a tense, and so may follow a rule.</summary>
+    private static readonly ScenarioType[] RuleTypes =
+        Enum.GetValues<ScenarioType>().Where(t => VerbFamilies.TenseOf(t) is not null).ToArray();
+
     private readonly LearnLibrary _library;
     private readonly ScenarioFactory _factory;
     private readonly IRandomSource _random;
@@ -23,7 +36,8 @@ public class LearnSession
 
     /// <summary>
     /// For a focused session, the exercises still to get right; null for an ordinary session.
-    /// Fixed when the session starts, so a library change cannot widen a suggested session.
+    /// Fixed when the session starts, so a library change cannot widen a suggested session. An edit that splits a
+    /// verb's tense into parts, or joins them, changes its exercises' keys, so that verb leaves the session.
     /// </summary>
     private readonly HashSet<string>? _remaining;
 
@@ -45,7 +59,8 @@ public class LearnSession
         if (focus != SessionFocus.None)
         {
             var now = clock.Now;
-            var chosen = SessionFocusRules.Select(GetExercises(library, settings), focus, now, NewWordBudget(library, settings, now));
+            var chosen = SessionFocusRules.Select(GetExercises(library, settings), focus, now, NewWordBudget(library, settings, now),
+                KnownRules(library.Units));
             _remaining = chosen.Select(e => e.Key).ToHashSet();
         }
     }
@@ -71,7 +86,7 @@ public class LearnSession
             .Where(settings.Includes)
             .SelectMany(u => settings.ScenarioTypesFor(u.Kind)
                 .Where(t => library.CanPractice(u, t))
-                .Select(t => new Exercise(u, t)))
+                .SelectMany(t => u.PartsOf(t).Select(p => new Exercise(u, t, p))))
             .ToList();
     }
 
@@ -112,17 +127,19 @@ public class LearnSession
         // every candidate is judged against the same moment.
         var now = _clock.Now;
         var newBudget = NewWordBudget(_library, Settings, now);
-        var best = fresh.Min(e => SortKey(e, now, newBudget));
-        var candidates = fresh.Where(e => SortKey(e, now, newBudget) == best).ToList();
+        var knownRules = KnownRules(_library.Units);
+        var keyed = fresh.Select(e => (Exercise: e, Key: SortKey(e, now, newBudget, knownRules))).ToList();
+        var best = keyed.Min(k => k.Key);
+        var candidates = keyed.Where(k => k.Key == best).Select(k => k.Exercise).ToList();
         var exercise = candidates[_random.Next(candidates.Count)];
-        return _factory.Create(exercise.Unit, exercise.Type, Settings.Direction);
+        return _factory.Create(exercise.Unit, exercise.Type, Settings.Direction, exercise.Part);
     }
 
     public void Record(Scenario scenario, bool correct)
     {
         ArgumentNullException.ThrowIfNull(scenario);
-        scenario.Unit.RecordAnswer(scenario.Type, correct, _clock.Now);
-        var exercise = new Exercise(scenario.Unit, scenario.Type);
+        scenario.Unit.RecordAnswer(scenario.Type, correct, _clock.Now, scenario.Part);
+        var exercise = new Exercise(scenario.Unit, scenario.Type, scenario.Part);
         _recent.Add(exercise.Key);
         // A word picked again by the fallback moves to the front, so the history keeps distinct words.
         _recentWords.Touch(exercise.WordKey);
@@ -168,8 +185,72 @@ public class LearnSession
         return Math.Max(0, limit - metToday);
     }
 
+    /// <summary>
+    /// The conjugation rules the user knows, e.g. "Preterite:ar": enough wholly regular verbs are solid in them, and
+    /// the last answer to none of the rule's exercises was wrong. Counted over the whole library, like the day's new
+    /// words, because knowing a rule doesn't depend on the topic practiced. A slip puts the rule back on the usual
+    /// schedule until that verb is answered right again.
+    /// </summary>
+    public static IReadOnlySet<string> KnownRules(IEnumerable<LearnUnit> units)
+    {
+        ArgumentNullException.ThrowIfNull(units);
+        var solid = new Dictionary<string, HashSet<string>>();
+        var slipped = new HashSet<string>();
+        foreach (var verb in units.OfType<Verb>())
+        {
+            foreach (var type in RuleTypes)
+            {
+                foreach (var part in verb.PartsOf(type))
+                {
+                    if (VerbFamilies.RuleOf(verb, type, part) is not { } rule || verb.GetProgress(type, part) is not { } progress)
+                    {
+                        continue;
+                    }
+                    if (progress.Recent is [.., { Correct: false }])
+                    {
+                        slipped.Add(rule);
+                    }
+                    else if (part == ConjugationPart.All && progress.Strength >= KnownRuleStrength)
+                    {
+                        // A verb in the file twice counts once.
+                        (solid.TryGetValue(rule, out var verbs) ? verbs : solid[rule] = new HashSet<string>(StringComparer.OrdinalIgnoreCase))
+                            .Add(verb.BaseValue.Trim());
+                    }
+                }
+            }
+        }
+        return solid.Where(r => r.Value.Count >= KnownRuleVerbs && !slipped.Contains(r.Key)).Select(r => r.Key).ToHashSet();
+    }
+
+    /// <summary>
+    /// Whether <paramref name="exercise"/> is due for review at <paramref name="now"/>, as a session ranks it:
+    /// its review date has come (later for a verb following one of <paramref name="knownRules"/>), or it is the
+    /// irregular forms of a tense so far practiced only through its regular ones.
+    /// </summary>
+    public static bool IsDue(Exercise exercise, DateTime now, IReadOnlySet<string> knownRules)
+    {
+        ArgumentNullException.ThrowIfNull(exercise);
+        ArgumentNullException.ThrowIfNull(knownRules);
+        var progress = exercise.Unit.GetProgress(exercise.Type, exercise.Part);
+        return progress is null
+            ? IsUnmetIrregularPart(exercise)
+            : progress.IsDue(now, FollowsKnownRule(exercise, knownRules) ? KnownRuleStretch : 1);
+    }
+
+    private static bool FollowsKnownRule(Exercise exercise, IReadOnlySet<string> knownRules) =>
+        VerbFamilies.RuleOf(exercise.Unit, exercise.Type, exercise.Part) is { } rule && knownRules.Contains(rule);
+
+    /// <summary>
+    /// The irregular forms of a tense that was practiced as a whole (before they were tracked apart, or through
+    /// the other part) are not known yet, so they are due.
+    /// </summary>
+    private static bool IsUnmetIrregularPart(Exercise exercise) =>
+        exercise.Part == ConjugationPart.Irregular
+        && exercise.Unit.GetProgress(exercise.Type, exercise.Part) is null
+        && exercise.Unit.GetProgress(exercise.Type, ConjugationPart.Regular) is { Attempts: > 0 };
+
     /// <summary>Lower is picked first; ties are broken at random.</summary>
-    private (int Bucket, double Within) SortKey(Exercise exercise, DateTime now, int newBudget)
+    private (int Bucket, double Within) SortKey(Exercise exercise, DateTime now, int newBudget, IReadOnlySet<string> knownRules)
     {
         // Random means random: it is the escape hatch from all of this, so it ranks everything equal.
         if (Settings.Order == SessionOrder.Random)
@@ -177,11 +258,26 @@ public class LearnSession
             return ((int)Bucket.Due, 0);
         }
 
-        var progress = exercise.Unit.GetProgress(exercise.Type);
-        if (progress is not null && progress.IsDue(now))
+        var followsKnownRule = FollowsKnownRule(exercise, knownRules);
+        var stretch = followsKnownRule ? KnownRuleStretch : 1;
+        var progress = exercise.Unit.GetProgress(exercise.Type, exercise.Part);
+        if (progress is not null && progress.IsDue(now, stretch))
         {
             // Negated, so the one that has been waiting longest sorts first.
-            return ((int)Bucket.Due, -progress.Overdue(now).TotalMinutes);
+            return ((int)Bucket.Due, -progress.Overdue(now, stretch).TotalMinutes);
+        }
+
+        // Behind everything that has been waiting.
+        if (progress is null && IsUnmetIrregularPart(exercise))
+        {
+            return ((int)Bucket.Due, 0);
+        }
+
+        // A known verb that follows a rule the user knows teaches nothing new, so it waits behind the words never met.
+        // A word never met still goes by the day's ration of new words.
+        if (followsKnownRule && !exercise.Unit.IsNew)
+        {
+            return ((int)Bucket.NotDue, WithinBucket(progress));
         }
 
         // New is a property of the word, not of this exercise: a word already known in another

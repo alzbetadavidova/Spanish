@@ -97,30 +97,51 @@ public abstract class LearnUnit
     {
         get
         {
-            var indexes = Progress.Values.Select(p => p.Index).OfType<double>().ToList();
+            // A tense practiced in parts is still one scenario, so it weighs no more than the others.
+            var indexes = ProgressTypes.Select(t => LearnProgress.IndexOf(ProgressFor(t))).OfType<double>().ToList();
             return indexes.Count == 0 ? null : indexes.Average();
         }
     }
 
     /// <summary>Whether the word has never been answered, in any scenario.</summary>
     [JsonIgnore]
-    public bool IsNew => Progress.Values.All(p => p.Attempts == 0);
+    public bool IsNew => AllProgress.All(p => p.Attempts == 0);
 
     /// <summary>
     /// When the word was first answered, in any scenario; null when it never was, and for a word
     /// answered before this app started keeping the date.
     /// </summary>
     [JsonIgnore]
-    public DateTime? FirstSeen => Progress.Values.Select(p => p.FirstSeen).Where(d => d is not null).Min();
+    public DateTime? FirstSeen => AllProgress.Select(p => p.FirstSeen).Where(d => d is not null).Min();
 
-    public LearnProgress? GetProgress(ScenarioType type) => Progress.GetValueOrDefault(type);
+    /// <summary>Every progress the word keeps, whichever scenario and part it belongs to.</summary>
+    [JsonIgnore]
+    public virtual IEnumerable<LearnProgress> AllProgress => Progress.Values;
 
-    public void RecordAnswer(ScenarioType type, bool correct, DateTime at)
+    /// <summary>The scenarios the word keeps any progress for.</summary>
+    [JsonIgnore]
+    public virtual IEnumerable<ScenarioType> ProgressTypes => Progress.Keys;
+
+    /// <summary>The parts <paramref name="type"/> is practiced in, each with its own progress.</summary>
+    public virtual IReadOnlyList<ConjugationPart> PartsOf(ScenarioType type) => [ConjugationPart.All];
+
+    public LearnProgress? GetProgress(ScenarioType type, ConjugationPart part = ConjugationPart.All) =>
+        ProgressOf(part).GetValueOrDefault(type);
+
+    /// <summary>The progress kept for <paramref name="type"/>, in every part.</summary>
+    public virtual IEnumerable<LearnProgress> ProgressFor(ScenarioType type) =>
+        GetProgress(type) is { } progress ? [progress] : [];
+
+    /// <summary>Where the progress of <paramref name="part"/> is kept.</summary>
+    protected virtual Dictionary<ScenarioType, LearnProgress> ProgressOf(ConjugationPart part) => Progress;
+
+    public void RecordAnswer(ScenarioType type, bool correct, DateTime at, ConjugationPart part = ConjugationPart.All)
     {
-        if (!Progress.TryGetValue(type, out var progress))
+        var store = ProgressOf(part);
+        if (!store.TryGetValue(type, out var progress))
         {
             progress = new LearnProgress();
-            Progress[type] = progress;
+            store[type] = progress;
         }
         progress.Record(correct, at);
     }
@@ -222,8 +243,44 @@ public class Verb : LearnUnit
     private string _nonPersonalGerund = string.Empty;
     public string NonPersonalGerund { get => _nonPersonalGerund; set => _nonPersonalGerund = value ?? string.Empty; }
 
+    // The setter replaces null (possible in hand-edited JSON) with an empty dictionary.
+    private Dictionary<ScenarioType, LearnProgress> _irregularProgress = [];
+
+    /// <summary>
+    /// The progress of the persons that break the rule, in a tense where the others follow it (puedo, puedes, puede,
+    /// pueden); <see cref="LearnUnit.Progress"/> keeps the ones that follow it (podemos). Kept apart because getting
+    /// podemos right says nothing about puedo.
+    /// </summary>
+    public Dictionary<ScenarioType, LearnProgress> IrregularProgress
+    {
+        get => _irregularProgress;
+        set => _irregularProgress = value ?? [];
+    }
+
     public override WordKind Kind => WordKind.Verb;
     public override IReadOnlyList<ScenarioType> SupportedScenarios => Scenarios;
+
+    public override IEnumerable<LearnProgress> AllProgress => Progress.Values.Concat(IrregularProgress.Values);
+
+    public override IEnumerable<ScenarioType> ProgressTypes => Progress.Keys.Union(IrregularProgress.Keys);
+
+    /// <summary>
+    /// Both parts. The irregular part is included even when the verb's forms were since edited and the tense is no
+    /// longer split: those answers were still given, and the part comes back if the tense is split again.
+    /// </summary>
+    public override IEnumerable<LearnProgress> ProgressFor(ScenarioType type) =>
+        base.ProgressFor(type).Concat(IrregularProgress.TryGetValue(type, out var irregular) ? [irregular] : []);
+
+    /// <summary>Typing one form is split by part; the endings drill asks every person at once, so it is not.</summary>
+    public override IReadOnlyList<ConjugationPart> PartsOf(ScenarioType type) => type switch
+    {
+        ScenarioType.Present => VerbFamilies.PartsOf(this, VerbTense.Present),
+        ScenarioType.Preterite => VerbFamilies.PartsOf(this, VerbTense.Preterite),
+        _ => base.PartsOf(type)
+    };
+
+    protected override Dictionary<ScenarioType, LearnProgress> ProgressOf(ConjugationPart part) =>
+        part == ConjugationPart.Irregular ? IrregularProgress : Progress;
 
     public static string[] EmptyConjugations() => Enumerable.Repeat(string.Empty, PersonCount).ToArray();
 

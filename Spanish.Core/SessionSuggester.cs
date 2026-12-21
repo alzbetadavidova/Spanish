@@ -45,28 +45,29 @@ public static class SessionSuggester
         };
         var exercises = LearnSession.GetExercises(library, everything);
         var budget = LearnSession.NewWordBudget(library, everything, now);
+        var knownRules = LearnSession.KnownRules(library.Units);
 
         List<SessionSuggestion> suggestions = [];
-        var due = WordCount(SessionFocusRules.Select(exercises, SessionFocus.Due, now, budget));
+        var due = WordCount(SessionFocusRules.Select(exercises, SessionFocus.Due, now, budget, knownRules));
         if (due > 0)
         {
             suggestions.Add(new SessionSuggestion(SuggestionKind.Due, "Due for review",
                 $"{Words(due)} ready to review", due, everything, SessionFocus.Due));
         }
 
-        if (MostBehindTopic(library, everything, now) is { } topic)
+        if (MostBehindTopic(library, everything, now, knownRules) is { } topic)
         {
             suggestions.Add(topic);
         }
 
-        var weak = WordCount(SessionFocusRules.Select(exercises, SessionFocus.Weak, now, budget));
+        var weak = WordCount(SessionFocusRules.Select(exercises, SessionFocus.Weak, now, budget, knownRules));
         if (weak > 0)
         {
             suggestions.Add(new SessionSuggestion(SuggestionKind.Weak, "Weak words",
                 $"{Words(weak)} you often miss", weak, everything, SessionFocus.Weak));
         }
 
-        var fresh = WordCount(SessionFocusRules.Select(exercises, SessionFocus.New, now, budget));
+        var fresh = WordCount(SessionFocusRules.Select(exercises, SessionFocus.New, now, budget, knownRules));
         if (fresh > 0)
         {
             suggestions.Add(new SessionSuggestion(SuggestionKind.New, "New words",
@@ -84,15 +85,16 @@ public static class SessionSuggester
     /// alone longest, since that is the one most likely to be slipping. Numerals are left out: they
     /// have no topics, and the topic filter would let all of them in.
     /// </summary>
-    private static SessionSuggestion? MostBehindTopic(LearnLibrary library, SessionSettings everything, DateTime now)
+    private static SessionSuggestion? MostBehindTopic(LearnLibrary library, SessionSettings everything, DateTime now,
+        IReadOnlySet<string> knownRules)
     {
         var best = library.Topics
             .Select(topic =>
             {
                 var settings = everything with { IncludeNumerals = false, Topics = [topic] };
                 var exercises = LearnSession.GetExercises(library, settings);
-                var due = WordCount(SessionFocusRules.Select(exercises, SessionFocus.Due, now, 0));
-                var last = exercises.Select(e => e.Unit.GetProgress(e.Type)?.LastPracticed).Max() ?? DateTime.MinValue;
+                var due = WordCount(SessionFocusRules.Select(exercises, SessionFocus.Due, now, 0, knownRules));
+                var last = exercises.Select(e => e.Unit.GetProgress(e.Type, e.Part)?.LastPracticed).Max() ?? DateTime.MinValue;
                 return (Topic: topic, Settings: settings, Due: due, Last: last);
             })
             .Where(t => t.Due > 0)

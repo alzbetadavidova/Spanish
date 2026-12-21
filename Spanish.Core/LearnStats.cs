@@ -25,10 +25,15 @@ public static class LearnStats
     public static StatsRow BuildRow(LearnUnit unit)
     {
         ArgumentNullException.ThrowIfNull(unit);
-        var breakdown = unit.SupportedScenarios
-            .Select(t => unit.GetProgress(t) is { } p ? new ScenarioStat(t, p.Index, p.Attempts) : new ScenarioStat(t, null, 0))
-            .ToList();
-        var lastPracticed = unit.Progress.Values.Select(p => p.LastPracticed).Max();
+        var breakdown = unit.SupportedScenarios.Select(t => StatOf(t, unit.ProgressFor(t).ToList())).ToList();
+        var lastPracticed = unit.AllProgress.Select(p => p.LastPracticed).Max();
         return new StatsRow(unit, unit.OverallIndex, breakdown, breakdown.Sum(b => b.Attempts), lastPracticed);
     }
+
+    /// <summary>
+    /// One scenario's figures, over every part it is practiced in (puedo and podemos), so that a split tense reads as
+    /// one row like any other.
+    /// </summary>
+    private static ScenarioStat StatOf(ScenarioType type, IReadOnlyList<LearnProgress> parts) =>
+        new(type, LearnProgress.IndexOf(parts), parts.Sum(p => p.Attempts));
 }

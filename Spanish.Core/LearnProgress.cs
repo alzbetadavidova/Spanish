@@ -60,20 +60,47 @@ public class LearnProgress
     /// Whether the word is worth asking at <paramref name="now"/>. A word answered before this app
     /// kept due dates carries none, and counts as due: nothing better is known about it.
     /// </summary>
-    public bool IsDue(DateTime now) => Attempts > 0 && (DueAt is null || DueAt <= now);
+    /// <param name="stretch">How many times the usual wait to leave the word alone; more than once for a word that
+    /// follows a rule the user knows.</param>
+    public bool IsDue(DateTime now, int stretch = 1) => Attempts > 0 && (StretchedDueAt(stretch) is not { } due || due <= now);
 
     /// <summary>
     /// How long the word has been waiting past its due date, so the longest-waiting one is asked
     /// first. Zero when it is not due, and for a word that carries no due date at all.
     /// </summary>
-    public TimeSpan Overdue(DateTime now)
+    public TimeSpan Overdue(DateTime now, int stretch = 1)
     {
-        if (!IsDue(now) || DueAt is not { } due)
+        if (!IsDue(now, stretch) || StretchedDueAt(stretch) is not { } due)
         {
             return TimeSpan.Zero;
         }
 
         return now - due;
+    }
+
+    /// <summary>
+    /// The due date with the wait that led to it taken <paramref name="stretch"/> times; null without a due date.
+    /// Stops at the latest date there is, which a hand-edited file may already use to mean "never".
+    /// </summary>
+    private DateTime? StretchedDueAt(int stretch)
+    {
+        if (DueAt is not { } due)
+        {
+            return null;
+        }
+        var extra = Intervals[Strength] * (Math.Max(1, stretch) - 1);
+        return DateTime.MaxValue - due < extra ? DateTime.MaxValue : due + extra;
+    }
+
+    /// <summary>
+    /// The share of right answers among the recent answers of <paramref name="parts"/>, e.g. the two parts of a
+    /// split tense; null when there are none. For one progress it is its <see cref="Index"/>.
+    /// </summary>
+    public static double? IndexOf(IEnumerable<LearnProgress> parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        var recent = parts.SelectMany(p => p.Recent).ToList();
+        return recent.Count == 0 ? null : (double)recent.Count(r => r.Correct) / recent.Count;
     }
 
     public void Record(bool correct, DateTime at)
