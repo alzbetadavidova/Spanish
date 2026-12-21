@@ -4,6 +4,9 @@ public abstract record Scenario(LearnUnit Unit, ScenarioType Type)
 {
     /// <summary>How the practiced word breaks the rules, shown once the user answered.</summary>
     public IReadOnlyList<Irregularity> Notes { get; init; } = Array.Empty<Irregularity>();
+
+    /// <summary>Which persons a conjugation asks about, and so which progress the answer counts for.</summary>
+    public ConjugationPart Part { get; init; } = ConjugationPart.All;
 }
 
 /// <summary>Flip card; the user assesses themselves.</summary>

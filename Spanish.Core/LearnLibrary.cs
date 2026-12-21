@@ -84,6 +84,14 @@ public class LearnLibrary : IJsonOnDeserialized
         {
             verb.PresentConjugations = verb.PresentConjugations.Select(f => f ?? string.Empty).ToArray();
             verb.PreteriteConjugations = verb.PreteriteConjugations.Select(f => f ?? string.Empty).ToArray();
+            foreach (var type in verb.IrregularProgress.Where(p => p.Value is null).Select(p => p.Key).ToList())
+            {
+                verb.IrregularProgress.Remove(type);
+            }
+            foreach (var progress in verb.IrregularProgress.Values)
+            {
+                progress.Recent.RemoveAll(r => r is null);
+            }
         }
         foreach (var linked in NounLinkedWords)
         {

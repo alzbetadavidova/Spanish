@@ -64,9 +64,11 @@ public class ExceptionScenarioFactoryTests
     [Test]
     public void Create_Present_KeepsOnlyThePresentNote()
     {
-        var present = Factory(new LearnLibrary()).Create(Tener(), ScenarioType.Present, Direction.Mixed);
+        var present = Factory(new LearnLibrary()).Create(Tener(), ScenarioType.Present, Direction.Mixed, ConjugationPart.Irregular);
 
-        Assert.That(present.Notes.Select(n => n.Kind), Is.EqualTo(new[] { IrregularityKind.IrregularPresent }));
+        // The irregular forms, then the family they belong to.
+        Assert.That(present.Notes.Select(n => n.Kind),
+            Is.EqualTo(new[] { IrregularityKind.IrregularPresent, IrregularityKind.IrregularPresent }));
     }
 
     [Test]

@@ -170,6 +170,42 @@ public class LearnProgressSchedulingTests
     }
 
     [Test]
+    public void IsDue_Stretched_WaitsThatManyTimesTheInterval()
+    {
+        // Right once: due a day later, or three days later when stretched three times.
+        var progress = Practiced(1);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(progress.IsDue(At.AddDays(2), 3), Is.False);
+            Assert.That(progress.IsDue(At.AddDays(3), 3), Is.True);
+            Assert.That(progress.Overdue(At.AddDays(4), 3), Is.EqualTo(TimeSpan.FromDays(1)));
+            Assert.That(progress.Overdue(At.AddDays(2), 3), Is.EqualTo(TimeSpan.Zero));
+        });
+    }
+
+    [TestCase(0)]
+    [TestCase(-2)]
+    public void IsDue_StretchBelowOne_IsTheUsualWait(int stretch)
+    {
+        var progress = Practiced(1);
+
+        Assert.That(progress.IsDue(At.AddDays(1), stretch), Is.True);
+    }
+
+    [Test]
+    public void IsDue_StretchedButCarryingNoDueDate_Is()
+    {
+        var progress = new LearnProgress { Attempts = 1, Recent = [new AnswerRecord(At, true)] };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(progress.IsDue(At, 3), Is.True);
+            Assert.That(progress.Overdue(At.AddDays(9), 3), Is.EqualTo(TimeSpan.Zero));
+        });
+    }
+
+    [Test]
     public void Overdue_AnsweredButCarryingNoDueDate_IsNothing()
     {
         // It counts as due, but there is no date to measure the wait from.

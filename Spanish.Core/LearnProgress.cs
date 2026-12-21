@@ -60,21 +60,26 @@ public class LearnProgress
     /// Whether the word is worth asking at <paramref name="now"/>. A word answered before this app
     /// kept due dates carries none, and counts as due: nothing better is known about it.
     /// </summary>
-    public bool IsDue(DateTime now) => Attempts > 0 && (DueAt is null || DueAt <= now);
+    /// <param name="stretch">How many times the usual wait to leave the word alone; more than once for a word that
+    /// follows a rule the user knows.</param>
+    public bool IsDue(DateTime now, int stretch = 1) => Attempts > 0 && (StretchedDueAt(stretch) is not { } due || due <= now);
 
     /// <summary>
     /// How long the word has been waiting past its due date, so the longest-waiting one is asked
     /// first. Zero when it is not due, and for a word that carries no due date at all.
     /// </summary>
-    public TimeSpan Overdue(DateTime now)
+    public TimeSpan Overdue(DateTime now, int stretch = 1)
     {
-        if (!IsDue(now) || DueAt is not { } due)
+        if (!IsDue(now, stretch) || StretchedDueAt(stretch) is not { } due)
         {
             return TimeSpan.Zero;
         }
 
         return now - due;
     }
+
+    /// <summary>The due date with the wait that led to it taken <paramref name="stretch"/> times; null without a due date.</summary>
+    private DateTime? StretchedDueAt(int stretch) => DueAt + Intervals[Strength] * (Math.Max(1, stretch) - 1);
 
     public void Record(bool correct, DateTime at)
     {

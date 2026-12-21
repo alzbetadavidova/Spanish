@@ -71,7 +71,9 @@ public class EndingsScenarioFactoryTests
         Assert.Multiple(() =>
         {
             Assert.That(Split(endings), Is.EqualTo(new[] { "|tengo", "|tienes", "|tiene", "ten|emos", "|tienen" }));
-            Assert.That(endings.Notes.Select(n => n.Kind), Is.EqualTo(new[] { IrregularityKind.IrregularPresent }));
+            // The irregular forms, then the family they belong to.
+            Assert.That(endings.Notes.Select(n => n.Kind),
+                Is.EqualTo(new[] { IrregularityKind.IrregularPresent, IrregularityKind.IrregularPresent }));
         });
     }
 
@@ -83,7 +85,8 @@ public class EndingsScenarioFactoryTests
         Assert.Multiple(() =>
         {
             Assert.That(Split(endings), Is.EqualTo(new[] { "|tuve", "|tuviste", "|tuvo", "|tuvimos", "|tuvieron" }));
-            Assert.That(endings.Notes.Select(n => n.Kind), Is.EqualTo(new[] { IrregularityKind.IrregularPreterite }));
+            Assert.That(endings.Notes.Select(n => n.Kind),
+                Is.EqualTo(new[] { IrregularityKind.IrregularPreterite, IrregularityKind.IrregularPreterite }));
         });
     }
 
