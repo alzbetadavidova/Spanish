@@ -21,7 +21,15 @@ public class LearnSession
     private readonly LearnCache _recent = new(RecentCapacity);
     private readonly LearnCache _recentWords = new(RecentWordCapacity);
 
-    public LearnSession(LearnLibrary library, SessionSettings settings, ScenarioFactory factory, IRandomSource random, IClock clock)
+    /// <summary>
+    /// For a focused session, the exercises still to get right; null for an ordinary session.
+    /// Fixed when the session starts, so a library change cannot widen a suggested session.
+    /// </summary>
+    private readonly HashSet<string>? _remaining;
+
+    /// <param name="focus">Narrows the session to the exercises that qualify for it now; see <see cref="SessionFocus"/>.</param>
+    public LearnSession(LearnLibrary library, SessionSettings settings, ScenarioFactory factory, IRandomSource random, IClock clock,
+        SessionFocus focus = SessionFocus.None)
     {
         ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(settings);
@@ -33,7 +41,16 @@ public class LearnSession
         _factory = factory;
         _random = random;
         _clock = clock;
+        Focus = focus;
+        if (focus != SessionFocus.None)
+        {
+            var now = clock.Now;
+            var chosen = SessionFocusRules.Select(GetExercises(library, settings), focus, now, NewWordBudget(library, settings, now));
+            _remaining = chosen.Select(e => e.Key).ToHashSet();
+        }
     }
+
+    public SessionFocus Focus { get; }
 
     private SessionSettings _settings;
 
@@ -62,6 +79,10 @@ public class LearnSession
     public Scenario? Next()
     {
         var exercises = GetExercises(_library, Settings);
+        if (_remaining is not null)
+        {
+            exercises = exercises.Where(e => _remaining.Contains(e.Key)).ToList();
+        }
         if (exercises.Count == 0)
         {
             return null;
@@ -90,7 +111,7 @@ public class LearnSession
         // One reading of the clock and one count of the day's new words for the whole decision, so
         // every candidate is judged against the same moment.
         var now = _clock.Now;
-        var newBudget = NewWordBudget(now);
+        var newBudget = NewWordBudget(_library, Settings, now);
         var best = fresh.Min(e => SortKey(e, now, newBudget));
         var candidates = fresh.Where(e => SortKey(e, now, newBudget) == best).ToList();
         var exercise = candidates[_random.Next(candidates.Count)];
@@ -109,6 +130,7 @@ public class LearnSession
         if (correct)
         {
             CorrectCount++;
+            _remaining?.Remove(exercise.Key);
         }
     }
 
@@ -133,14 +155,16 @@ public class LearnSession
     /// rather than the words these settings match, because the limit is on the day's learning and
     /// not on one session's; switching topic should not buy another ten words.
     /// </summary>
-    private int NewWordBudget(DateTime now)
+    public static int NewWordBudget(LearnLibrary library, SessionSettings settings, DateTime now)
     {
-        if (Settings.NewWordsPerDay is not { } limit)
+        ArgumentNullException.ThrowIfNull(library);
+        ArgumentNullException.ThrowIfNull(settings);
+        if (settings.NewWordsPerDay is not { } limit)
         {
             return int.MaxValue;
         }
 
-        var metToday = _library.Units.Count(u => u.FirstSeen?.Date == now.Date);
+        var metToday = library.Units.Count(u => u.FirstSeen?.Date == now.Date);
         return Math.Max(0, limit - metToday);
     }
 

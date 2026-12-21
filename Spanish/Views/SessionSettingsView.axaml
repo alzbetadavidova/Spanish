@@ -176,6 +176,30 @@
                     </Grid>
                 </Border>
 
+                <!-- Like Appearance, applies as it is changed. Hidden where the device has no way to
+                     remind anyone while the app is closed, which today is everywhere but Android. -->
+                <Border Classes="separator" IsVisible="{Binding Reminder.IsSupported}">
+                    <Grid Classes="row" ColumnDefinitions="Auto,*">
+                        <TextBlock Text="Daily reminder" Classes="rowLabel" TextWrapping="Wrap" />
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <!-- One above the other: Fluent's minimum widths for the two side by
+                                 side come to ~400px, more than a phone leaves this column. A
+                                 24-hour clock drops the AM/PM column so the picker fits a phone too. -->
+                            <ToggleSwitch IsChecked="{Binding Reminder.IsEnabled, Mode=TwoWay}"
+                                          OnContent="On" OffContent="Off"
+                                          AutomationProperties.Name="Daily reminder" />
+                            <TimePicker SelectedTime="{Binding Reminder.Time, Mode=TwoWay}" MinuteIncrement="15"
+                                        ClockIdentifier="24HourClock" MinWidth="0" HorizontalAlignment="Stretch"
+                                        IsEnabled="{Binding Reminder.IsEnabled}"
+                                        AutomationProperties.Name="Reminder time" />
+                            <TextBlock Text="A notification every day at this time, with how many words are ready to review. Tap it to see your suggested sessions."
+                                       Classes="muted" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Reminder.BlockedMessage}" Classes="error" TextWrapping="Wrap"
+                                       IsVisible="{Binding Reminder.BlockedMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <Border Classes="separator">
                     <Grid Classes="row" ColumnDefinitions="Auto,*">
                         <TextBlock Text="Order" Classes="rowLabel" />

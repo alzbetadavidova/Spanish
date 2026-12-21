@@ -214,7 +214,50 @@ public static class TestAppearance
     /// to satisfy a constructor.</summary>
     public static AppearanceViewModel Create(
         IFileStore<AppPreferences>? store = null, IThemeHost? host = null, ThemeChoice theme = ThemeChoice.System) =>
-        new(store ?? new InMemoryStore<AppPreferences>(new AppPreferences()),
-            host ?? new FakeThemeHost(),
-            new AppPreferences { Theme = theme });
+        new(new PreferencesContext(store ?? new InMemoryStore<AppPreferences>(new AppPreferences()),
+                new AppPreferences { Theme = theme }),
+            host ?? new FakeThemeHost());
+}
+
+/// <summary>Records what the reminder view model asked the device to do, and answers the permission prompt as told.</summary>
+public class FakeReminderScheduler(bool isSupported = true, bool grantsPermission = true) : IReminderScheduler
+{
+    public bool IsSupported { get; } = isSupported;
+    public bool CanNotify { get; set; } = true;
+    public bool GrantsPermission { get; set; } = grantsPermission;
+
+    /// <summary>When set, the permission prompt stays up until the test answers through this.</summary>
+    public TaskCompletionSource<bool>? PendingPermission { get; set; }
+
+    /// <summary>When set, asking for permission throws this.</summary>
+    public Exception? PermissionFailure { get; set; }
+
+    public int PermissionRequests { get; private set; }
+    public List<TimeOnly> Scheduled { get; } = [];
+    public int CancelCount { get; private set; }
+
+    public Task<bool> RequestPermissionAsync()
+    {
+        PermissionRequests++;
+        if (PermissionFailure is not null)
+        {
+            return Task.FromException<bool>(PermissionFailure);
+        }
+        return PendingPermission?.Task ?? Task.FromResult(GrantsPermission);
+    }
+
+    public void Schedule(TimeOnly at) => Scheduled.Add(at);
+
+    public void Cancel() => CancelCount++;
+}
+
+public static class TestReminder
+{
+    /// <summary>A reminder view model wired to throwaway doubles, for tests that only need one to satisfy a constructor.</summary>
+    public static ReminderViewModel Create(FakeReminderScheduler? scheduler = null, AppPreferences? preferences = null)
+    {
+        preferences ??= new AppPreferences();
+        return new(new PreferencesContext(new InMemoryStore<AppPreferences>(preferences), preferences),
+            scheduler ?? new FakeReminderScheduler());
+    }
 }

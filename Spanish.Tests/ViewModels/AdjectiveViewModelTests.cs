@@ -343,7 +343,7 @@ public class AdjectiveLibraryPagesTests
             AdjectiveScenarioTypes = [ScenarioType.PairWithNoun]
         };
 
-        var vm = new SessionSettingsViewModel(_library, settings, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(_library, settings, TestAppearance.Create(), TestReminder.Create());
 
         Assert.Multiple(() =>
         {

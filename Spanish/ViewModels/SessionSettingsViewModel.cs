@@ -20,9 +20,14 @@ public partial class SessionSettingsViewModel : ObservableObject
     /// </summary>
     public AppearanceViewModel Appearance { get; }
 
-    public SessionSettingsViewModel(LearnLibrary library, SessionSettings settings, AppearanceViewModel appearance)
+    /// <summary>The daily reminder rides along for the same reason, and like Appearance applies at once.</summary>
+    public ReminderViewModel Reminder { get; }
+
+    public SessionSettingsViewModel(LearnLibrary library, SessionSettings settings, AppearanceViewModel appearance,
+        ReminderViewModel reminder)
     {
         Appearance = appearance;
+        Reminder = reminder;
         _library = library;
         Load(settings);
     }
