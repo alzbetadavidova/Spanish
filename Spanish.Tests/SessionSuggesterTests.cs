@@ -134,6 +134,8 @@ public class SessionSuggesterTests
         library.Nouns[0].RecordAnswer(ScenarioType.Card, true, _now.AddDays(-2));
         library.Verbs[0].RecordAnswer(ScenarioType.Card, true, _now.AddDays(-2));
         library.Nouns[1].RecordAnswer(ScenarioType.Card, true, _now.AddDays(-9));
+        // A due numeral: the topic filter would let it into every topic if numerals were not left out.
+        library.Numerals[0].RecordAnswer(ScenarioType.NumberToText, true, _now.AddDays(-2));
 
         var topic = SessionSuggester.Suggest(library, ReviewOnly, _now).Single(s => s.Kind == SuggestionKind.Topic);
 

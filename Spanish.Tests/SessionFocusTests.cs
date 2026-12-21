@@ -61,6 +61,7 @@ public class SessionFocusTests
         var library = TestData.Library();
         var ciudad = library.Nouns[0];
         var perro = library.Nouns[1];
+        library.Nouns.Add(TestData.Mujer()); // never answered
         ciudad.RecordAnswer(ScenarioType.Card, true, _clock.Now);
         perro.RecordAnswer(ScenarioType.Card, false, _clock.Now);
         var exercises = LearnSession.GetExercises(library, NounsOnly);

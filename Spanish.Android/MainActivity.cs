@@ -21,7 +21,10 @@ namespace Spanish;
     LaunchMode = LaunchMode.SingleTop,
     // Handle these ourselves so a rotation or a theme switch doesn't restart the activity and
     // throw away the practice session in progress.
-    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode,
+    // ScreenLayout and SmallestScreenSize cover split screen and folding, which would otherwise
+    // restart it too, and with it any notification prompt that was showing.
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode
+                           | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize,
     // The typing scenarios put the answer box mid-screen; resizing keeps it above the soft keyboard.
     WindowSoftInputMode = SoftInput.AdjustResize)]
 public class MainActivity : AvaloniaMainActivity
@@ -49,7 +52,8 @@ public class MainActivity : AvaloniaMainActivity
             return waiting.Task;
         }
 
-        _permission = new TaskCompletionSource<bool>();
+        // Asynchronous continuations, so the view model does not carry on inside Android's callback.
+        _permission = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         ActivityCompat.RequestPermissions(_current, [Manifest.Permission.PostNotifications],
             AndroidReminderScheduler.PermissionRequestCode);
         return _permission.Task;
@@ -59,10 +63,13 @@ public class MainActivity : AvaloniaMainActivity
     {
         base.OnCreate(savedInstanceState);
         _current = this;
-        // Not on a restore: the extra stays on the intent, and a rotation must not reopen the panel.
-        if (savedInstanceState is null)
+        // Not on a restore, and not when reopened from Recents: Android hands back the intent the
+        // app was first started with, extra and all, and neither is the user tapping a reminder.
+        if (savedInstanceState is null
+            && Intent is { } intent
+            && !intent.Flags.HasFlag(ActivityFlags.LaunchedFromHistory))
         {
-            HandleIntent(Intent);
+            HandleIntent(intent);
         }
     }
 
@@ -77,7 +84,13 @@ public class MainActivity : AvaloniaMainActivity
         if (ReferenceEquals(_current, this))
         {
             _current = null;
-            _permission?.TrySetResult(false);
+            // Only when the app is really going away. A recreated activity is handed the answer to
+            // a prompt that was showing, so the wait carries over to it; answering false here
+            // would flip the switch back even when the user taps Allow.
+            if (IsFinishing)
+            {
+                _permission?.TrySetResult(false);
+            }
         }
         base.OnDestroy();
     }
@@ -91,10 +104,12 @@ public class MainActivity : AvaloniaMainActivity
         }
     }
 
+    /// <summary>Acts on a tapped reminder once: the extra is taken off so nothing replays it.</summary>
     private static void HandleIntent(Intent? intent)
     {
         if (intent?.GetBooleanExtra(OpenSuggestionsExtra, false) == true)
         {
+            intent.RemoveExtra(OpenSuggestionsExtra);
             PlatformServices.SuggestionRequests.Request();
         }
     }

@@ -69,7 +69,7 @@ public partial class LearnViewModel : ObservableObject, IPage
 
     /// <summary>The suggestion the running session came from; null for the user's own session.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNothingToPractice), nameof(IsSuggestionDone), nameof(SummaryChips))]
+    [NotifyPropertyChangedFor(nameof(IsNothingToPractice), nameof(IsSuggestionDone), nameof(IsSuggestionActive), nameof(SummaryChips))]
     private SessionSuggestion? _activeSuggestion;
 
     /// <summary>
@@ -87,6 +87,9 @@ public partial class LearnViewModel : ObservableObject, IPage
 
     /// <summary>A suggested session has nothing left in it.</summary>
     public bool IsSuggestionDone => IsEmpty && ActiveSuggestion is not null;
+
+    /// <summary>A suggested session is running, finished or not.</summary>
+    public bool IsSuggestionActive => ActiveSuggestion is not null;
 
     public bool HasNoSuggestions => Suggestions.Count == 0;
 
@@ -209,6 +212,12 @@ public partial class LearnViewModel : ObservableObject, IPage
     private void OnTopicRenamed(object? sender, TopicRenamedEventArgs e)
     {
         Settings.RenameTopic(e.OldName, e.NewName);
+        // A topic suggestion is named after its topic, and the chip shows that name.
+        if (ActiveSuggestion is { Kind: SuggestionKind.Topic } topic
+            && string.Equals(topic.Title, e.OldName, StringComparison.OrdinalIgnoreCase))
+        {
+            ActiveSuggestion = topic with { Title = e.NewName };
+        }
         ApplySettings(s => s.WithTopicRenamed(e.OldName, e.NewName));
     }
 

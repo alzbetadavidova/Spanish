@@ -223,7 +223,15 @@ public static class TestAppearance
 public class FakeReminderScheduler(bool isSupported = true, bool grantsPermission = true) : IReminderScheduler
 {
     public bool IsSupported { get; } = isSupported;
+    public bool CanNotify { get; set; } = true;
     public bool GrantsPermission { get; set; } = grantsPermission;
+
+    /// <summary>When set, the permission prompt stays up until the test answers through this.</summary>
+    public TaskCompletionSource<bool>? PendingPermission { get; set; }
+
+    /// <summary>When set, asking for permission throws this.</summary>
+    public Exception? PermissionFailure { get; set; }
+
     public int PermissionRequests { get; private set; }
     public List<TimeOnly> Scheduled { get; } = [];
     public int CancelCount { get; private set; }
@@ -231,7 +239,11 @@ public class FakeReminderScheduler(bool isSupported = true, bool grantsPermissio
     public Task<bool> RequestPermissionAsync()
     {
         PermissionRequests++;
-        return Task.FromResult(GrantsPermission);
+        if (PermissionFailure is not null)
+        {
+            return Task.FromException<bool>(PermissionFailure);
+        }
+        return PendingPermission?.Task ?? Task.FromResult(GrantsPermission);
     }
 
     public void Schedule(TimeOnly at) => Scheduled.Add(at);

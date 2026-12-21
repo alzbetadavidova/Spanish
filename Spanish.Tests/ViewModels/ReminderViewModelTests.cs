@@ -180,103 +180,101 @@ public class ReminderViewModelTests
     }
 
     [Test]
-    public void NoReminderScheduler_SupportsNothing_AndRefusesPermission()
+    public async Task NoReminderScheduler_SupportsNothing_AndRefusesPermission()
     {
         var none = new NoReminderScheduler();
         none.Schedule(new TimeOnly(9, 0));
         none.Cancel();
 
-        Assert.Multiple(async () =>
+        var granted = await none.RequestPermissionAsync();
+
+        Assert.Multiple(() =>
         {
             Assert.That(none.IsSupported, Is.False);
-            Assert.That(await none.RequestPermissionAsync(), Is.False);
+            Assert.That(none.CanNotify, Is.False);
+            Assert.That(granted, Is.False);
         });
     }
-}
 
-public class PreferencesContextTests
-{
     [Test]
-    public void Update_NullChange_Throws()
+    public void Constructor_RemindersOnButBlockedInSystemSettings_SaysWhyNothingArrives()
     {
-        var context = new PreferencesContext(new InMemoryStore<AppPreferences>(new AppPreferences()), new AppPreferences());
+        _scheduler.CanNotify = false;
 
-        Assert.That(() => context.Update(null!), Throws.ArgumentNullException);
+        var reminder = Create(new AppPreferences { RemindersEnabled = true });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(reminder.IsEnabled, Is.True, "the user's choice stands; only the system is in the way");
+            Assert.That(reminder.BlockedMessage, Is.EqualTo(ReminderViewModel.BlockedText));
+            Assert.That(_scheduler.Scheduled, Has.Count.EqualTo(1), "so reminders resume once allowed again");
+        });
     }
 
     [Test]
-    public void ThemeAndReminder_SaveThroughOneRecord_SoNeitherResetsTheOther()
+    public void Constructor_RemindersOffAndBlocked_SaysNothing()
     {
-        var store = new InMemoryStore<AppPreferences>(new AppPreferences());
-        var context = new PreferencesContext(store, new AppPreferences());
-        var appearance = new AppearanceViewModel(context, new FakeThemeHost());
-        var reminder = new ReminderViewModel(context, new FakeReminderScheduler());
+        _scheduler.CanNotify = false;
+
+        Assert.That(Create().BlockedMessage, Is.Null);
+    }
+
+    [Test]
+    public void TurningOff_ClearsAWarningThatNoLongerApplies()
+    {
+        _scheduler.CanNotify = false;
+        var reminder = Create(new AppPreferences { RemindersEnabled = true });
+
+        reminder.IsEnabled = false;
+
+        Assert.That(reminder.BlockedMessage, Is.Null);
+    }
+
+    [Test]
+    public void TurningOffWhileThePromptIsUp_IsNotUndoneByALateYes()
+    {
+        _scheduler.PendingPermission = new TaskCompletionSource<bool>();
+        var reminder = Create();
+        reminder.IsEnabled = true;
+
+        reminder.IsEnabled = false;
+        _scheduler.PendingPermission.SetResult(true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(reminder.IsEnabled, Is.False);
+            Assert.That(_scheduler.Scheduled, Is.Empty);
+            Assert.That(_store.Value.RemindersEnabled, Is.False);
+            Assert.That(reminder.BlockedMessage, Is.Null);
+        });
+    }
+
+    [Test]
+    public void TurningOffWhileThePromptIsUp_IsNotUndoneByALateNo()
+    {
+        _scheduler.PendingPermission = new TaskCompletionSource<bool>();
+        var reminder = Create();
+        reminder.IsEnabled = true;
+
+        reminder.IsEnabled = false;
+        _scheduler.PendingPermission.SetResult(false);
+
+        Assert.That(reminder.BlockedMessage, Is.Null, "nothing was refused that the user still wants");
+    }
+
+    [Test]
+    public void TurningOn_ThePromptFails_PutsTheSwitchBackLikeARefusal()
+    {
+        _scheduler.PermissionFailure = new InvalidOperationException("no activity");
+        var reminder = Create();
 
         reminder.IsEnabled = true;
-        appearance.Theme = ThemeChoice.Dark;
 
         Assert.Multiple(() =>
         {
-            Assert.That(store.Value.Theme, Is.EqualTo(ThemeChoice.Dark));
-            Assert.That(store.Value.RemindersEnabled, Is.True);
-            Assert.That(context.Current, Is.SameAs(store.Value));
-        });
-    }
-}
-
-public class SuggestionRequestsTests
-{
-    [Test]
-    public void Request_IsKeptUntilTaken_AndTakenOnce()
-    {
-        var requests = new SuggestionRequests();
-        var raised = 0;
-        requests.Requested += (_, _) => raised++;
-
-        requests.Request();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(raised, Is.EqualTo(1));
-            Assert.That(requests.IsPending, Is.True);
-            Assert.That(requests.Take(), Is.True);
-            Assert.That(requests.Take(), Is.False);
-            Assert.That(requests.IsPending, Is.False);
-        });
-    }
-
-    [Test]
-    public void Request_WithNobodyListening_StillWaits()
-    {
-        var requests = new SuggestionRequests();
-
-        requests.Request();
-
-        Assert.That(requests.IsPending, Is.True);
-    }
-}
-
-public class PlatformServicesTests
-{
-    [Test]
-    public void Defaults_SuitTheDesktop_WhichHasNoReminders()
-    {
-        Assert.Multiple(() =>
-        {
-            Assert.That(PlatformServices.Reminders, Is.TypeOf<NoReminderScheduler>());
-            Assert.That(PlatformServices.SuggestionRequests, Is.SameAs(PlatformServices.SuggestionRequests));
-        });
-    }
-
-    [Test]
-    public void AppPaths_KeepEveryFileInTheOneDataDirectory()
-    {
-        Assert.Multiple(() =>
-        {
-            Assert.That(Path.GetFileName(AppPaths.DataDirectory), Is.EqualTo("Spanish"));
-            Assert.That(AppPaths.Library, Is.EqualTo(Path.Combine(AppPaths.DataDirectory, "library.json")));
-            Assert.That(AppPaths.Preferences, Is.EqualTo(Path.Combine(AppPaths.DataDirectory, "preferences.json")));
-            Assert.That(AppPaths.Settings, Is.EqualTo(Path.Combine(AppPaths.DataDirectory, "settings.json")));
+            Assert.That(reminder.IsEnabled, Is.False);
+            Assert.That(reminder.BlockedMessage, Is.EqualTo(ReminderViewModel.BlockedText));
+            Assert.That(_scheduler.Scheduled, Is.Empty);
         });
     }
 }

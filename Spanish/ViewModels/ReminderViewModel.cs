@@ -13,6 +13,9 @@ public interface IReminderScheduler
 {
     bool IsSupported { get; }
 
+    /// <summary>Whether a notification posted now would be shown, rather than dropped by a system setting.</summary>
+    bool CanNotify { get; }
+
     /// <summary>Asks for permission to show notifications, where the platform wants one. Returns whether it was given.</summary>
     Task<bool> RequestPermissionAsync();
 
@@ -26,6 +29,7 @@ public interface IReminderScheduler
 public sealed class NoReminderScheduler : IReminderScheduler
 {
     public bool IsSupported => false;
+    public bool CanNotify => false;
     public Task<bool> RequestPermissionAsync() => Task.FromResult(false);
     public void Schedule(TimeOnly at) { }
     public void Cancel() { }
@@ -58,6 +62,12 @@ public partial class ReminderViewModel : ObservableObject
         if (_isEnabled)
         {
             scheduler.Schedule(preferences.Current.ReminderTime);
+            // Turned off in system settings since: the switch still says on, so say why nothing arrives.
+            // The alarm stays set, so reminders come back as soon as they are allowed again.
+            if (!scheduler.CanNotify)
+            {
+                _blockedMessage = BlockedText;
+            }
         }
     }
 
@@ -99,12 +109,34 @@ public partial class ReminderViewModel : ObservableObject
     {
         if (!enabled)
         {
+            // Off is off: a warning that reminders are blocked no longer applies.
+            BlockedMessage = null;
             _scheduler.Cancel();
             _preferences.Update(p => p with { RemindersEnabled = false });
             return;
         }
 
-        if (!await _scheduler.RequestPermissionAsync())
+        bool granted;
+        try
+        {
+            granted = await _scheduler.RequestPermissionAsync();
+        }
+        catch (Exception e)
+        {
+            // Nothing awaits this - it runs from a property setter - so anything left to escape
+            // would vanish and leave the switch on with no reminder set. The platform's own
+            // exception types are not ours to list, hence the catch-all at this boundary.
+            System.Diagnostics.Trace.TraceWarning($"Couldn't ask for notification permission: {e.Message}");
+            granted = false;
+        }
+
+        // Switched off again while Android's prompt was up: the later answer must not turn it back on.
+        if (!IsEnabled)
+        {
+            return;
+        }
+
+        if (!granted)
         {
             BlockedMessage = BlockedText;
             _reverting = true;

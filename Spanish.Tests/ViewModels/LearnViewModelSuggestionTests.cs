@@ -49,6 +49,14 @@ public class LearnViewModelSuggestionTests
         await gender.SubmitCommand.ExecuteAsync(null);
     }
 
+    /// <summary>Answers the gender question shown, wrong.</summary>
+    private static async Task AnswerWrongAsync(LearnViewModel learn)
+    {
+        var gender = (GenderScenarioViewModel)learn.CurrentScenario!;
+        gender.ChooseCommand.Execute(((Noun)gender.Scenario.Unit).SingularArticle == Article.La ? Article.El : Article.La);
+        await gender.SubmitCommand.ExecuteAsync(null);
+    }
+
     [Test]
     public void OpeningSuggestions_WorksThemOutAndClosesTheSettingsPane()
     {
@@ -255,7 +263,83 @@ public class LearnViewModelSuggestionTests
         Assert.Multiple(() =>
         {
             Assert.That(learn.CurrentScenario, Is.SameAs(before));
+            // The suggestion's settings have no topics either, so check what only the user's have.
             Assert.That(_settingsStore.Value.Topics, Is.Empty, "the saved settings still follow the library");
+            Assert.That(_settingsStore.Value.IncludeVerbs, Is.False, "the user's own settings were saved, not the suggestion's");
+            Assert.That(_settingsStore.Value.IncludeNumerals, Is.False);
+            Assert.That(_settingsStore.Value.NounScenarioTypes, Is.EqualTo(new[] { ScenarioType.Gender }));
         });
+    }
+
+    [Test]
+    public async Task RenamingTheSuggestedTopic_KeepsTheSuggestedSessionGoing()
+    {
+        var learn = Create();
+        learn.StartSuggestionCommand.Execute(Find(learn, SuggestionKind.Topic));
+
+        _context.RenameTopic("city", "town");
+        await AnswerWrongAsync(learn);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.CurrentScenario?.Scenario.Unit.BaseValue, Is.EqualTo("ciudad"),
+                "the running session follows the rename, so it still matches its words");
+            Assert.That(learn.IsSuggestionDone, Is.False);
+            Assert.That(learn.SummaryChips, Is.EqualTo(new[] { "Suggested: town" }));
+        });
+    }
+
+    [Test]
+    public void RenamingAnotherTopic_LeavesTheSuggestionsNameAlone()
+    {
+        var learn = Create();
+        var topic = Find(learn, SuggestionKind.Topic);
+        learn.StartSuggestionCommand.Execute(topic);
+
+        _context.RenameTopic("animals", "pets");
+
+        Assert.That(learn.ActiveSuggestion, Is.SameAs(topic));
+    }
+
+    [Test]
+    public void RenamingATopicDuringANonTopicSuggestion_LeavesItsNameAlone()
+    {
+        var learn = Create();
+        var due = Find(learn, SuggestionKind.Due);
+        learn.StartSuggestionCommand.Execute(due);
+
+        _context.RenameTopic("city", "town");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(learn.ActiveSuggestion, Is.SameAs(due));
+            Assert.That(learn.SummaryChips, Is.EqualTo(new[] { "Suggested: Due for review" }));
+        });
+    }
+
+    [Test]
+    public async Task OpeningSuggestionsAgain_WorksThemOutAfresh()
+    {
+        var learn = Create();
+        learn.OpenSuggestionsCommand.Execute(null);
+        learn.StartSuggestionCommand.Execute(learn.Suggestions[0]);
+        await AnswerRightAsync(learn); // ciudad is no longer due
+
+        learn.OpenSuggestionsCommand.Execute(null);
+
+        Assert.That(learn.Suggestions, Is.Empty);
+    }
+
+    [Test]
+    public void IsSuggestionActive_FollowsTheRunningSession()
+    {
+        var learn = Create();
+        Assert.That(learn.IsSuggestionActive, Is.False);
+
+        learn.StartSuggestionCommand.Execute(Find(learn, SuggestionKind.Due));
+        Assert.That(learn.IsSuggestionActive, Is.True);
+
+        learn.BackToSessionCommand.Execute(null);
+        Assert.That(learn.IsSuggestionActive, Is.False);
     }
 }

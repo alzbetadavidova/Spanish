@@ -26,6 +26,12 @@ public sealed class AndroidReminderScheduler(Context context) : IReminderSchedul
 
     public bool IsSupported => true;
 
+    /// <summary>Allowed both at runtime (Android 13+) and in the app's notification settings.</summary>
+    public bool CanNotify =>
+        (!OperatingSystem.IsAndroidVersionAtLeast(33)
+         || ContextCompat.CheckSelfPermission(context, Manifest.Permission.PostNotifications) == Permission.Granted)
+        && NotificationsEnabled(context);
+
     public Task<bool> RequestPermissionAsync()
     {
         // Before Android 13 there is no runtime permission, only the switch in system settings.
@@ -87,6 +93,21 @@ public class ReminderReceiver : BroadcastReceiver
             try
             {
                 Post(context, Compose());
+            }
+            catch (Exception e)
+            {
+                // The top of a background job nobody awaits: anything else - a hand-edited file
+                // with a hole in it, a platform error - would fault the task unseen and lose the
+                // day's reminder. It was asked for every day, so it still goes, without the count.
+                global::Android.Util.Log.Warn("Spanish", $"Reminder fell back to the plain text: {e}");
+                try
+                {
+                    Post(context, ReminderMessage.Build([]));
+                }
+                catch (Exception again)
+                {
+                    global::Android.Util.Log.Error("Spanish", $"Reminder not shown: {again}");
+                }
             }
             finally
             {
