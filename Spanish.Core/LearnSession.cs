@@ -34,7 +34,15 @@ public class LearnSession
     private readonly LearnCache _recent = new(RecentCapacity);
     private readonly LearnCache _recentWords = new(RecentWordCapacity);
 
-    public LearnSession(LearnLibrary library, SessionSettings settings, ScenarioFactory factory, IRandomSource random, IClock clock)
+    /// <summary>
+    /// For a focused session, the exercises still to get right; null for an ordinary session.
+    /// Fixed when the session starts, so a library change cannot widen a suggested session.
+    /// </summary>
+    private readonly HashSet<string>? _remaining;
+
+    /// <param name="focus">Narrows the session to the exercises that qualify for it now; see <see cref="SessionFocus"/>.</param>
+    public LearnSession(LearnLibrary library, SessionSettings settings, ScenarioFactory factory, IRandomSource random, IClock clock,
+        SessionFocus focus = SessionFocus.None)
     {
         ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(settings);
@@ -46,7 +54,17 @@ public class LearnSession
         _factory = factory;
         _random = random;
         _clock = clock;
+        Focus = focus;
+        if (focus != SessionFocus.None)
+        {
+            var now = clock.Now;
+            var chosen = SessionFocusRules.Select(GetExercises(library, settings), focus, now, NewWordBudget(library, settings, now),
+                KnownRules(library.Units));
+            _remaining = chosen.Select(e => e.Key).ToHashSet();
+        }
     }
+
+    public SessionFocus Focus { get; }
 
     private SessionSettings _settings;
 
@@ -75,6 +93,10 @@ public class LearnSession
     public Scenario? Next()
     {
         var exercises = GetExercises(_library, Settings);
+        if (_remaining is not null)
+        {
+            exercises = exercises.Where(e => _remaining.Contains(e.Key)).ToList();
+        }
         if (exercises.Count == 0)
         {
             return null;
@@ -103,7 +125,7 @@ public class LearnSession
         // One reading of the clock and one count of the day's new words for the whole decision, so
         // every candidate is judged against the same moment.
         var now = _clock.Now;
-        var newBudget = NewWordBudget(now);
+        var newBudget = NewWordBudget(_library, Settings, now);
         var knownRules = KnownRules(_library.Units);
         var keyed = fresh.Select(e => (Exercise: e, Key: SortKey(e, now, newBudget, knownRules))).ToList();
         var best = keyed.Min(k => k.Key);
@@ -124,6 +146,7 @@ public class LearnSession
         if (correct)
         {
             CorrectCount++;
+            _remaining?.Remove(exercise.Key);
         }
     }
 
@@ -148,14 +171,16 @@ public class LearnSession
     /// rather than the words these settings match, because the limit is on the day's learning and
     /// not on one session's; switching topic should not buy another ten words.
     /// </summary>
-    private int NewWordBudget(DateTime now)
+    public static int NewWordBudget(LearnLibrary library, SessionSettings settings, DateTime now)
     {
-        if (Settings.NewWordsPerDay is not { } limit)
+        ArgumentNullException.ThrowIfNull(library);
+        ArgumentNullException.ThrowIfNull(settings);
+        if (settings.NewWordsPerDay is not { } limit)
         {
             return int.MaxValue;
         }
 
-        var metToday = _library.Units.Count(u => u.FirstSeen?.Date == now.Date);
+        var metToday = library.Units.Count(u => u.FirstSeen?.Date == now.Date);
         return Math.Max(0, limit - metToday);
     }
 
@@ -196,6 +221,32 @@ public class LearnSession
         return solid.Where(r => r.Value.Count >= KnownRuleVerbs && !slipped.Contains(r.Key)).Select(r => r.Key).ToHashSet();
     }
 
+    /// <summary>
+    /// Whether <paramref name="exercise"/> is due for review at <paramref name="now"/>, as a session ranks it:
+    /// its review date has come (later for a verb following one of <paramref name="knownRules"/>), or it is the
+    /// irregular forms of a tense so far practiced only through its regular ones.
+    /// </summary>
+    public static bool IsDue(Exercise exercise, DateTime now, IReadOnlySet<string> knownRules)
+    {
+        ArgumentNullException.ThrowIfNull(exercise);
+        ArgumentNullException.ThrowIfNull(knownRules);
+        var progress = exercise.Unit.GetProgress(exercise.Type, exercise.Part);
+        return progress is null
+            ? IsUnmetIrregularPart(exercise, progress)
+            : progress.IsDue(now, FollowsKnownRule(exercise, knownRules) ? KnownRuleStretch : 1);
+    }
+
+    private static bool FollowsKnownRule(Exercise exercise, IReadOnlySet<string> knownRules) =>
+        VerbFamilies.RuleOf(exercise.Unit, exercise.Type, exercise.Part) is { } rule && knownRules.Contains(rule);
+
+    /// <summary>
+    /// The irregular forms of a tense that was practiced as a whole (before they were tracked apart, or through
+    /// the other part) are not known yet, so they are due.
+    /// </summary>
+    private static bool IsUnmetIrregularPart(Exercise exercise, LearnProgress? progress) =>
+        progress is null && exercise.Part == ConjugationPart.Irregular
+        && exercise.Unit.GetProgress(exercise.Type, ConjugationPart.Regular) is { Attempts: > 0 };
+
     /// <summary>Lower is picked first; ties are broken at random.</summary>
     private (int Bucket, double Within) SortKey(Exercise exercise, DateTime now, int newBudget, IReadOnlySet<string> knownRules)
     {
@@ -205,8 +256,7 @@ public class LearnSession
             return ((int)Bucket.Due, 0);
         }
 
-        var followsKnownRule = VerbFamilies.RuleOf(exercise.Unit, exercise.Type, exercise.Part) is { } rule
-                               && knownRules.Contains(rule);
+        var followsKnownRule = FollowsKnownRule(exercise, knownRules);
         var stretch = followsKnownRule ? KnownRuleStretch : 1;
         var progress = exercise.Unit.GetProgress(exercise.Type, exercise.Part);
         if (progress is not null && progress.IsDue(now, stretch))
@@ -215,10 +265,8 @@ public class LearnSession
             return ((int)Bucket.Due, -progress.Overdue(now, stretch).TotalMinutes);
         }
 
-        // The irregular forms of a tense that was practiced as a whole (before they were tracked apart, or through
-        // the other part) are not known yet: they are due, behind everything that has been waiting.
-        if (progress is null && exercise.Part == ConjugationPart.Irregular
-            && exercise.Unit.GetProgress(exercise.Type, ConjugationPart.Regular) is { Attempts: > 0 })
+        // Behind everything that has been waiting.
+        if (IsUnmetIrregularPart(exercise, progress))
         {
             return ((int)Bucket.Due, 0);
         }

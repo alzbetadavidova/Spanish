@@ -15,51 +15,102 @@
         <Style Selector="views|LearnView.narrow DockPanel#Body">
             <Setter Property="Margin" Value="12,14" />
         </Style>
+
+        <!-- The header buttons sit beside the chips where there is room for both. On a phone two
+             buttons beside them leave the chips ~110px and three or four lines each, so there the
+             buttons get a row of their own under the chips instead. Placement from styles only,
+             for the same reason as the margins above. -->
+        <Style Selector="views|LearnView WrapPanel#HeaderButtons">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="views|LearnView.narrow WrapPanel#HeaderButtons">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <!-- Fluent's ~32px buttons are below the ~44px a thumb needs. Only this view's own
+             buttons: the scenarios and the settings pane inside it size theirs themselves. -->
+        <Style Selector="views|LearnView.narrow WrapPanel#HeaderButtons > Button, views|LearnView.narrow StackPanel.emptyState Button">
+            <Setter Property="MinHeight" Value="44" />
+        </Style>
     </UserControl.Styles>
 
-    <!-- OpenPaneLength is kept to min(600, our width) in code-behind, so the settings pane is a
-         side panel on a desktop and the whole screen on a phone. -->
-    <SplitView x:Name="Settings" IsPaneOpen="{Binding IsSettingsOpen, Mode=TwoWay}" DisplayMode="Overlay"
+    <!-- OpenPaneLength is kept to min(600, our width) in code-behind, so the settings and
+         suggestions panes are side panels on a desktop and the whole screen on a phone. Two
+         SplitViews rather than one with swapped content: each pane's open state stays its own
+         two-way binding, which light-dismiss needs to close the right one. -->
+    <SplitView x:Name="Suggestions" IsPaneOpen="{Binding IsSuggestionsOpen, Mode=TwoWay}" DisplayMode="Overlay"
                PanePlacement="Right" OpenPaneLength="600">
         <SplitView.Pane>
-            <views:SessionSettingsView />
+            <views:SuggestionsView />
         </SplitView.Pane>
 
-        <DockPanel x:Name="Body">
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
-                <ItemsControl Classes="pastelCycle" ItemsSource="{Binding SummaryChips}" VerticalAlignment="Center">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                            <Border Classes="chipLabel"><TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" /></Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Button Grid.Column="1" Content="Session settings" Command="{Binding OpenSettingsCommand}" />
-            </Grid>
+        <SplitView x:Name="Settings" IsPaneOpen="{Binding IsSettingsOpen, Mode=TwoWay}" DisplayMode="Overlay"
+                   PanePlacement="Right" OpenPaneLength="600">
+            <SplitView.Pane>
+                <views:SessionSettingsView />
+            </SplitView.Pane>
 
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding ProgressText}" Classes="muted"
-                       HorizontalAlignment="Center" Margin="0,12,0,0" />
+            <DockPanel x:Name="Body">
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <ItemsControl Classes="pastelCycle" ItemsSource="{Binding SummaryChips}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Classes="chipLabel"><TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" /></Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <!-- Wraps, so three buttons during a suggestion still fit a phone at a large font. -->
+                    <WrapPanel x:Name="HeaderButtons" ItemSpacing="8" LineSpacing="8">
+                        <!-- While a suggestion runs, the way back without finishing it or
+                             re-saving settings through Start session. -->
+                        <Button Content="My session" Command="{Binding BackToSessionCommand}"
+                                IsVisible="{Binding IsSuggestionActive}" />
+                        <Button Content="Suggested" Command="{Binding OpenSuggestionsCommand}" />
+                        <Button Content="Session settings" Command="{Binding OpenSettingsCommand}" />
+                    </WrapPanel>
+                </Grid>
 
-            <Grid>
-                <!-- Each scenario owns its own vertical layout now: the typed one docks its
-                     controls to the bottom and scrolls its card, the others centre and scroll
-                     themselves. So this hands over the whole area instead of centring in it.
-                     Stretch horizontally too: they cap themselves with MaxWidth and centre within
-                     it, so they can give back width instead of overflowing. -->
-                <ContentControl Content="{Binding CurrentScenario}"
-                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                <StackPanel IsVisible="{Binding IsEmpty}" Spacing="8"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
-                    <TextBlock Text="Nothing to practice" Classes="heading" HorizontalAlignment="Center" />
-                    <TextBlock Text="No exercises match your session settings. Pick other word types or topics, or add words in the library."
-                               TextWrapping="Wrap" TextAlignment="Center" Classes="label" />
-                    <Button Content="Change settings" Command="{Binding OpenSettingsCommand}"
-                            HorizontalAlignment="Center" Margin="0,8,0,0" />
-                </StackPanel>
-            </Grid>
-        </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding ProgressText}" Classes="muted"
+                           HorizontalAlignment="Center" Margin="0,12,0,0" />
+
+                <Grid>
+                    <!-- Each scenario owns its own vertical layout now: the typed one docks its
+                         controls to the bottom and scrolls its card, the others centre and scroll
+                         themselves. So this hands over the whole area instead of centring in it.
+                         Stretch horizontally too: they cap themselves with MaxWidth and centre within
+                         it, so they can give back width instead of overflowing. -->
+                    <ContentControl Content="{Binding CurrentScenario}"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                    <StackPanel Classes="emptyState" IsVisible="{Binding IsSuggestionDone}" Spacing="8"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
+                        <TextBlock Text="All done" Classes="heading" HorizontalAlignment="Center" />
+                        <TextBlock Text="Every word in this suggested session is answered right. Pick another suggestion, or go back to your own session."
+                                   TextWrapping="Wrap" TextAlignment="Center" Classes="label" />
+                        <!-- Wraps, so a larger system font puts the second button under the first
+                             instead of pushing it off a phone's edge. -->
+                        <WrapPanel HorizontalAlignment="Center" Margin="0,8,0,0" ItemSpacing="8" LineSpacing="8">
+                            <Button Content="More suggestions" Command="{Binding OpenSuggestionsCommand}" />
+                            <Button Content="Back to my session" Classes="accent" Command="{Binding BackToSessionCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Classes="emptyState" IsVisible="{Binding IsNothingToPractice}" Spacing="8"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="360">
+                        <TextBlock Text="Nothing to practice" Classes="heading" HorizontalAlignment="Center" />
+                        <TextBlock Text="No exercises match your session settings. Pick other word types or topics, or add words in the library."
+                                   TextWrapping="Wrap" TextAlignment="Center" Classes="label" />
+                        <Button Content="Change settings" Command="{Binding OpenSettingsCommand}"
+                                HorizontalAlignment="Center" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </SplitView>
     </SplitView>
 </UserControl>

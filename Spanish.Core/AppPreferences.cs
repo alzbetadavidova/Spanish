@@ -16,5 +16,13 @@ public enum ThemeChoice
 /// </summary>
 public record AppPreferences
 {
+    /// <summary>Early evening: after work, before the day is over and the words are forgotten.</summary>
+    public static readonly TimeOnly DefaultReminderTime = new(19, 0);
+
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
+
+    /// <summary>Off until asked for: a notification nobody turned on is the quickest way to get one blocked.</summary>
+    public bool RemindersEnabled { get; init; }
+
+    public TimeOnly ReminderTime { get; init; } = DefaultReminderTime;
 }

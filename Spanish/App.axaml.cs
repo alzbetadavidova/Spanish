@@ -41,27 +41,25 @@ public partial class App : Application
 
     private static MainWindowViewModel CreateMainViewModel()
     {
-        // User data lives outside the build output so builds never overwrite it. On Android this is the
-        // app's own private directory, which only an uninstall clears.
-        var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Spanish");
         var clock = new SystemClock();
         var libraryStore = new JsonFileStore<LearnLibrary>(
-            Path.Combine(dataDirectory, "library.json"),
+            AppPaths.Library,
             OpenSeedLibrary,
             () => new LearnLibrary(),
             clock);
         var preferencesStore = new JsonFileStore<AppPreferences>(
-            Path.Combine(dataDirectory, "preferences.json"),
+            AppPaths.Preferences,
             openSeed: null,
             () => new AppPreferences(),
             clock);
         var settingsStore = new JsonFileStore<SessionSettings>(
-            Path.Combine(dataDirectory, "settings.json"),
+            AppPaths.Settings,
             openSeed: null,
             () => new SessionSettings(),
             clock);
 
-        return new MainWindowViewModel(libraryStore, settingsStore, preferencesStore, new ThemeHost(), new SystemRandomSource(), clock);
+        return new MainWindowViewModel(libraryStore, settingsStore, preferencesStore, new ThemeHost(),
+            PlatformServices.Reminders, PlatformServices.SuggestionRequests, new SystemRandomSource(), clock);
     }
 
     /// <summary>

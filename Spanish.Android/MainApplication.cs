@@ -17,6 +17,13 @@ namespace Spanish;
 public class MainApplication(IntPtr handle, JniHandleOwnership ownership)
     : AvaloniaAndroidApplication<App>(handle, ownership)
 {
+    public override void OnCreate()
+    {
+        // Before the base starts the app, so the view models are built with the real scheduler.
+        PlatformServices.Reminders = new AndroidReminderScheduler(this);
+        base.OnCreate();
+    }
+
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) =>
         base.CustomizeAppBuilder(builder)
             .WithInterFont();

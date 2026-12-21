@@ -14,6 +14,8 @@ public partial class MainWindowViewModel(
     IFileStore<SessionSettings> settingsStore,
     IFileStore<AppPreferences> preferencesStore,
     IThemeHost themeHost,
+    IReminderScheduler reminders,
+    SuggestionRequests suggestionRequests,
     IRandomSource random,
     IClock clock) : ObservableObject
 {
@@ -73,7 +75,9 @@ public partial class MainWindowViewModel(
         // A damaged preferences file just falls back to following the system; it is not worth a
         // notice of its own next to a damaged library or settings file.
         var preferences = await preferencesStore.LoadAsync();
-        var appearance = new AppearanceViewModel(preferencesStore, themeHost, preferences.Value);
+        var preferencesContext = new PreferencesContext(preferencesStore, preferences.Value);
+        var appearance = new AppearanceViewModel(preferencesContext, themeHost);
+        var reminder = new ReminderViewModel(preferencesContext, reminders);
 
         if (library.CorruptFileBackupPath is not null)
         {
@@ -85,13 +89,29 @@ public partial class MainWindowViewModel(
         }
 
         Context = new LibraryContext(library.Value, libraryStore);
+        var learn = new LearnViewModel(Context, settingsStore, settings.Value, random, clock, appearance, reminder);
         NavItems =
         [
-            new("Learn", "M12 3L1 9l11 6 9-4.9V17h2V9L12 3z", new LearnViewModel(Context, settingsStore, settings.Value, random, clock, appearance)),
+            new("Learn", "M12 3L1 9l11 6 9-4.9V17h2V9L12 3z", learn),
             new("Library", "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z", new LibraryViewModel(Context)),
             new("Stats", "M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z", new StatsViewModel(Context, clock))
         ];
         SelectedNav = NavItems[0];
+
+        // A tapped reminder may have arrived while the library was loading; it waited for this.
+        suggestionRequests.Requested += (_, _) => ShowSuggestions(learn);
+        ShowSuggestions(learn);
+    }
+
+    /// <summary>Takes a waiting request to see the suggestions, if there is one, and shows them on Learn.</summary>
+    private void ShowSuggestions(LearnViewModel learn)
+    {
+        if (!suggestionRequests.Take())
+        {
+            return;
+        }
+        SelectedNav = NavItems[0];
+        learn.OpenSuggestions();
     }
 
     partial void OnSelectedNavChanged(NavItem? value)

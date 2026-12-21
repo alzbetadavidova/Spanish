@@ -29,7 +29,7 @@ public class LearnViewModelTests
     };
 
     private LearnViewModel Create(SessionSettings? settings = null) =>
-        new(_context, _settingsStore, settings ?? GenderOnly, new FakeRandom(), new FakeClock(), TestAppearance.Create());
+        new(_context, _settingsStore, settings ?? GenderOnly, new FakeRandom(), new FakeClock(), TestAppearance.Create(), TestReminder.Create());
 
     private static readonly SessionSettings FillOnly = new()
     {
@@ -320,7 +320,7 @@ public class LearnViewModelTests
     public async Task SettingsChangedDuringSave_StayPending()
     {
         var gated = new GatedStore<SessionSettings>();
-        var learn = new LearnViewModel(_context, gated, GenderOnly with { Topics = ["gone", "animals"] }, new FakeRandom(), new FakeClock(), TestAppearance.Create());
+        var learn = new LearnViewModel(_context, gated, GenderOnly with { Topics = ["gone", "animals"] }, new FakeRandom(), new FakeClock(), TestAppearance.Create(), TestReminder.Create());
 
         var firstSave = _context.SaveAsync(); // saves the cleaned settings, blocked by the gate
         _context.RenameTopic("animals", "pets"); // changes the settings while that save runs
@@ -470,7 +470,7 @@ public class SessionSettingsViewModelTests
             Direction = Direction.SpanishToEnglish
         };
 
-        var vm = new SessionSettingsViewModel(library, settings, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(library, settings, TestAppearance.Create(), TestReminder.Create());
 
         Assert.Multiple(() =>
         {
@@ -491,7 +491,7 @@ public class SessionSettingsViewModelTests
     [Test]
     public void Changes_UpdateMatchCount()
     {
-        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings(), TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings(), TestAppearance.Create(), TestReminder.Create());
         Assert.That(vm.MatchText, Is.EqualTo("28 exercises match"));
 
         vm.IncludeNumerals = false;
@@ -518,7 +518,7 @@ public class SessionSettingsViewModelTests
             NumeralScenarioTypes = [ScenarioType.TextToNumber]
         };
 
-        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create(), TestReminder.Create());
 
         Assert.Multiple(() =>
         {
@@ -544,7 +544,7 @@ public class SessionSettingsViewModelTests
     [Test]
     public void ToSettings_ReflectsSelection()
     {
-        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings(), TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings(), TestAppearance.Create(), TestReminder.Create());
         vm.SelectedOrder = SessionSettingsViewModel.Orders[1];
         vm.SelectedDirection = SessionSettingsViewModel.Directions[2];
         vm.SelectedNewWordLimit = SessionSettingsViewModel.NewWordLimits[1];
@@ -565,7 +565,7 @@ public class SessionSettingsViewModelTests
     [Test]
     public void Reset_RestoresDefaults()
     {
-        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings { IncludeNouns = false, Order = SessionOrder.Random }, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(TestData.Library(), new SessionSettings { IncludeNouns = false, Order = SessionOrder.Random }, TestAppearance.Create(), TestReminder.Create());
 
         vm.ResetCommand.Execute(null);
 
@@ -579,7 +579,7 @@ public class SessionSettingsViewModelTests
     {
         var settings = new SessionSettings { NewWordsPerDay = null };
 
-        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create(), TestReminder.Create());
 
         Assert.That(vm.SelectedNewWordLimit.Value, Is.Null);
     }
@@ -590,7 +590,7 @@ public class SessionSettingsViewModelTests
         // A hand-edited file can name any number; the dropdown only offers a few.
         var settings = new SessionSettings { NewWordsPerDay = 7 };
 
-        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(TestData.Library(), settings, TestAppearance.Create(), TestReminder.Create());
 
         Assert.That(vm.SelectedNewWordLimit.Value, Is.EqualTo(SessionSettings.DefaultNewWordsPerDay));
     }
@@ -599,7 +599,7 @@ public class SessionSettingsViewModelTests
     public void RenameTopic_RenamesOnlyMatchingSelection()
     {
         var library = TestData.Library();
-        var vm = new SessionSettingsViewModel(library, new SessionSettings { Topics = ["animals", "city"] }, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(library, new SessionSettings { Topics = ["animals", "city"] }, TestAppearance.Create(), TestReminder.Create());
         library.RenameTopic("city", "town");
 
         vm.RenameTopic("CITY", "town");
@@ -611,7 +611,7 @@ public class SessionSettingsViewModelTests
     public void RefreshTopics_KeepsSelectionAndAddsNew()
     {
         var library = TestData.Library();
-        var vm = new SessionSettingsViewModel(library, new SessionSettings { Topics = ["city"] }, TestAppearance.Create());
+        var vm = new SessionSettingsViewModel(library, new SessionSettings { Topics = ["city"] }, TestAppearance.Create(), TestReminder.Create());
         library.Topics.Add("food");
 
         vm.RefreshTopics();

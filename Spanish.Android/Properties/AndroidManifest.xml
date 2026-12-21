@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
+    <!-- The daily reminder: showing it (asked for at runtime on Android 13+), and setting it again after a restart. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application android:label="Spanish" android:icon="@mipmap/icon" android:allowBackup="true" android:supportsRtl="true" />
 </manifest>

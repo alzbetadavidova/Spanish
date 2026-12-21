@@ -524,6 +524,85 @@ public class ConjugationPartTests
         Assert.That(LearnSession.KnownRules(SolidArVerbs()), Does.Not.Contain("PreteriteEndings:ar"));
     }
 
+    // --- Suggested sessions ---
+
+    [Test]
+    public void IsDue_TheIrregularPartOfATensePracticedWhole_IsDue()
+    {
+        var poder = Poder();
+        poder.RecordAnswer(ScenarioType.Present, true, _clock.Now);
+        var parts = LearnSession.GetExercises(new LearnLibrary { Verbs = [poder] }, PresentOnly);
+
+        Assert.That(parts.Select(e => (e.Part, LearnSession.IsDue(e, _clock.Now, new HashSet<string>()))),
+            Is.EquivalentTo(new[] { (ConjugationPart.Regular, false), (ConjugationPart.Irregular, true) }));
+    }
+
+    [TestCase(false, true)]
+    [TestCase(true, false)]
+    public void IsDue_AVerbOfAKnownRule_WaitsLonger(bool ruleKnown, bool expected)
+    {
+        // Right once two days ago: due after a day as usual, after three once the rule is known.
+        var exercise = new Exercise(Answered(Ar("llevar"), ScenarioType.Preterite, 1, 2), ScenarioType.Preterite);
+        IReadOnlySet<string> rules = ruleKnown ? new HashSet<string> { "Preterite:ar" } : new HashSet<string>();
+
+        Assert.That(LearnSession.IsDue(exercise, _clock.Now, rules), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void IsDue_NeverAnswered_IsNotDue()
+    {
+        Assert.That(LearnSession.IsDue(new Exercise(Poder(), ScenarioType.Present, ConjugationPart.Irregular),
+            _clock.Now, new HashSet<string>()), Is.False);
+    }
+
+    [Test]
+    public void IsDue_Null_Throws()
+    {
+        var exercise = new Exercise(Poder(), ScenarioType.Present, ConjugationPart.Regular);
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => LearnSession.IsDue(null!, _clock.Now, new HashSet<string>()),
+                Throws.ArgumentNullException.With.Property(nameof(ArgumentException.ParamName)).EqualTo("exercise"));
+            Assert.That(() => LearnSession.IsDue(exercise, _clock.Now, null!),
+                Throws.ArgumentNullException.With.Property(nameof(ArgumentException.ParamName)).EqualTo("knownRules"));
+        });
+    }
+
+    [Test]
+    public void DueSession_TakesTheIrregularPartAndLeavesAVerbOfAKnownRuleWaiting()
+    {
+        var poder = Poder();
+        poder.RecordAnswer(ScenarioType.Present, true, _clock.Now);
+        var llevar = Answered(Ar("llevar"), ScenarioType.Preterite, 1, 2);
+        var library = new LearnLibrary { Verbs = [poder, llevar, ..SolidArVerbs()] };
+        var settings = PresentOnly with { VerbScenarioTypes = [ScenarioType.Present, ScenarioType.Preterite] };
+        var session = new LearnSession(library, settings, new ScenarioFactory(new FakeRandom(), library), new FakeRandom(),
+            _clock, SessionFocus.Due);
+
+        var first = session.Next()!;
+        session.Record(first, true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((first.Unit, first.Part), Is.EqualTo(((LearnUnit)poder, ConjugationPart.Irregular)));
+            Assert.That(session.Next(), Is.Null);
+        });
+    }
+
+    [Test]
+    public void Suggest_CountsTheIrregularPartAsDueButNotAVerbOfAKnownRule()
+    {
+        var poder = Poder();
+        poder.RecordAnswer(ScenarioType.Present, true, _clock.Now);
+        var llevar = Answered(Ar("llevar"), ScenarioType.Preterite, 1, 2);
+        var library = new LearnLibrary { Verbs = [poder, llevar, ..SolidArVerbs()] };
+        var settings = PresentOnly with { VerbScenarioTypes = [ScenarioType.Present, ScenarioType.Preterite] };
+
+        var due = SessionSuggester.Suggest(library, settings, _clock.Now).Single(s => s.Kind == SuggestionKind.Due);
+
+        Assert.That(due.WordCount, Is.EqualTo(1));
+    }
+
     [Test]
     public void KnownRules_Null_Throws()
     {
