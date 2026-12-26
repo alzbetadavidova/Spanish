@@ -82,7 +82,7 @@
                         <TextBlock Grid.Column="1" Text="Present" Classes="muted" TextWrapping="Wrap" />
                         <TextBlock Grid.Column="2" Text="Preterite (past)" Classes="muted" TextWrapping="Wrap" />
                         <TextBlock Grid.Column="3" Text="Imperfect" Classes="muted" TextWrapping="Wrap"
-                                   ToolTip.Tip="was …ing, used to" />
+                                   ToolTip.Tip="was, used to" />
                     </Grid>
                     <ItemsControl x:Name="ConjugationRows" ItemsSource="{Binding Conjugations}" />
                     <TextBlock Text="{Binding ConjugationError}" Classes="error"

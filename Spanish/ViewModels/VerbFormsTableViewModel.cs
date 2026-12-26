@@ -9,7 +9,7 @@ namespace Spanish.ViewModels;
 public record VerbFormRow(string Person, string Present, string Preterite, string Imperfect);
 
 /// <summary>One tense's forms on a line, in person order, for a screen too narrow for a column per tense.</summary>
-/// <param name="Forms">The forms joined by " · ", so a line breaks between forms and never inside one.</param>
+/// <param name="Forms">The forms joined by a no-break space and " · ", so a line breaks only after a dot, never inside a form.</param>
 public record VerbTenseLine(string Tense, string Forms);
 
 /// <summary>A verb's forms laid out like the verb editor; shown after a wrong conjugation.</summary>
@@ -17,6 +17,9 @@ public class VerbFormsTableViewModel
 {
     /// <summary>Shown for a form the verb doesn't have (e.g. a tense that was left empty).</summary>
     public const string Missing = "—";
+
+    /// <summary>Between the forms of a tense line; the no-break space keeps each dot with the form before it.</summary>
+    public const string Separator = "\u00A0· ";
 
     public VerbFormsTableViewModel(Verb verb)
     {
@@ -27,9 +30,9 @@ public class VerbFormsTableViewModel
             .ToList();
         Lines =
         [
-            new("Present", string.Join(" · ", Rows.Select(r => r.Present))),
-            new("Preterite", string.Join(" · ", Rows.Select(r => r.Preterite))),
-            new("Imperfect", string.Join(" · ", Rows.Select(r => r.Imperfect)))
+            new("Present", string.Join(Separator, Rows.Select(r => r.Present))),
+            new("Preterite", string.Join(Separator, Rows.Select(r => r.Preterite))),
+            new("Imperfect", string.Join(Separator, Rows.Select(r => r.Imperfect)))
         ];
         Gerund = OrMissing(verb.NonPersonalGerund);
     }

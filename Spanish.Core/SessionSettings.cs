@@ -152,10 +152,15 @@ public record SessionSettings : IJsonOnDeserialized
         {
             return this;
         }
-        var added = AddedInVersion1.Where(a => a.Alike.Any(VerbScenarioTypes.Contains)).Select(a => a.Added);
+        IEnumerable<ScenarioType> types = VerbScenarioTypes;
+        // One step per version, each gated on its own number, so a later version's step runs for files saved at 1.
+        if (ScenariosVersion < 1)
+        {
+            types = types.Union(AddedInVersion1.Where(a => a.Alike.Any(VerbScenarioTypes.Contains)).Select(a => a.Added));
+        }
         return this with
         {
-            VerbScenarioTypes = VerbScenarioTypes.Union(added).ToList(),
+            VerbScenarioTypes = types.ToList(),
             ScenariosVersion = CurrentScenariosVersion
         };
     }

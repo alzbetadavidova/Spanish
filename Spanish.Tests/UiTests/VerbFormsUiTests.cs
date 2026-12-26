@@ -34,10 +34,12 @@ public class VerbFormsUiTests
 
     private static VerbFormsTable Table() => new() { DataContext = new VerbFormsTableViewModel(TestData.Hablar()) };
 
+    [TestCase(540)] // the endings exercise at its widest
+    [TestCase(700)]
     [AvaloniaTest]
-    public void FormsTable_Wide_ShowsAColumnPerTense()
+    public void FormsTable_Wide_ShowsAColumnPerTense(double width)
     {
-        var window = Show(Table(), 700);
+        var window = Show(Table(), width);
 
         var texts = VisibleTexts(window);
         Assert.Multiple(() =>
@@ -45,42 +47,68 @@ public class VerbFormsUiTests
             Assert.That(texts, Does.Contain("ellos / ellas / ustedes"));
             Assert.That(texts, Does.Contain("hablábamos"));
             Assert.That(texts, Does.Contain("Imperfect"));
-            Assert.That(texts.Any(t => t.Contains(" · ")), Is.False, "the narrow lines show next to the columns");
+            Assert.That(texts.Any(t => t.Contains(VerbFormsTableViewModel.Separator)), Is.False, "the narrow lines show next to the columns");
         });
     }
 
+    [TestCase(360)] // a phone
+    [TestCase(414)] // the typed exercise's card, which is never wider
+    [TestCase(480)] // too narrow for "preguntábamos" in a column
     [AvaloniaTest]
-    public void FormsTable_Phone_ShowsATenseToALine()
+    public void FormsTable_Narrow_ShowsATenseToALine(double width)
     {
-        var window = Show(Table(), 360);
+        var window = Show(Table(), width);
 
         var texts = VisibleTexts(window);
         Assert.Multiple(() =>
         {
-            Assert.That(texts, Does.Contain("hablaba · hablabas · hablaba · hablábamos · hablaban"));
+            Assert.That(texts, Does.Contain(string.Join(VerbFormsTableViewModel.Separator, "hablaba", "hablabas", "hablaba", "hablábamos", "hablaban")));
             Assert.That(texts, Does.Contain("Imperfect"));
             Assert.That(texts, Does.Not.Contain("ellos / ellas / ustedes"), "the columns show next to the lines");
             Assert.That(texts, Does.Not.Contain("hablábamos"));
         });
     }
 
-    [AvaloniaTest]
-    public void VerbEditor_Phone_OffersAnImperfectBoxForEveryPerson()
+    private static Window ShowEditor(double width)
     {
         var library = TestData.Library();
         var context = new LibraryContext(library, new InMemoryStore<LearnLibrary>(library));
         var editor = new VerbEditorViewModel(context, library.Verbs[0], new EditorCallbacks(_ => { }, () => { }, () => { }));
+        return Show(new VerbEditorView { DataContext = editor }, width);
+    }
 
-        // Between the old threshold (420) and the new one (520): three columns would leave each box too small.
-        var window = Show(new VerbEditorView { DataContext = editor }, 500);
-
-        var boxes = window.GetVisualDescendants().OfType<TextBox>()
+    private static List<string?> ImperfectBoxes(Visual root) =>
+        root.GetVisualDescendants().OfType<TextBox>()
             .Where(b => b.IsEffectivelyVisible && AutomationProperties.GetName(b) == "Imperfect")
+            .Select(b => b.Text)
             .ToList();
+
+    private static readonly string[] Hablaba = ["hablaba", "hablabas", "hablaba", "hablábamos", "hablaban"];
+
+    [AvaloniaTest]
+    public void VerbEditor_Phone_OffersAnImperfectBoxForEveryPerson()
+    {
+        // Below the editor's 520px threshold, where three columns would leave each box too small.
+        var window = ShowEditor(500);
+
         Assert.Multiple(() =>
         {
-            Assert.That(boxes.Select(b => b.Text), Is.EqualTo(new[] { "hablaba", "hablabas", "hablaba", "hablábamos", "hablaban" }));
+            Assert.That(ImperfectBoxes(window), Is.EqualTo(Hablaba));
             Assert.That(VisibleTexts(window), Does.Contain("imperfect (was, used to)"));
+        });
+    }
+
+    [AvaloniaTest]
+    public void VerbEditor_Wide_OffersAnImperfectColumn()
+    {
+        var window = ShowEditor(700);
+
+        var texts = VisibleTexts(window);
+        Assert.Multiple(() =>
+        {
+            Assert.That(ImperfectBoxes(window), Is.EqualTo(Hablaba));
+            Assert.That(texts, Does.Contain("Imperfect"));
+            Assert.That(texts, Does.Not.Contain("imperfect (was, used to)"));
         });
     }
 }

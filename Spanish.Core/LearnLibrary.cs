@@ -154,12 +154,14 @@ public class LearnLibrary : IJsonOnDeserialized
         }
     }
 
+    private static readonly HashSet<string> CompoundsOfVer = ["prever", "entrever", "rever", "antever"];
+
     /// <summary>
     /// Fills in the imperfect of the verbs that have none, so that a library from before the tense can practice it.
-    /// A starter verb takes the starter's forms, which is how ser, ir and ver get theirs; any other single-word
-    /// infinitive takes the forms the rules give, which is right for every verb but those three. A phrase (ir a comer)
-    /// or a word without -ar, -er or -ir is left empty: the rules would conjugate its last letters. An imperfect with
-    /// any form filled in is the user's and is never touched.
+    /// A starter verb takes the starter's forms, which is how ser, ir and ver get theirs; any other infinitive of
+    /// letters alone takes the forms the rules give. Left empty, for the user to fill in: a phrase (ir a comer, ser/estar),
+    /// where the rules would conjugate the last letters; a word without -ar, -er or -ir; and the compounds of ver
+    /// (prever: preveía), which keep ver's e. An imperfect with any form filled in is the user's and is never touched.
     /// </summary>
     /// <remarks>
     /// Does nothing, and leaves the library out of date, when <paramref name="starter"/> has no verbs: without it ser,
@@ -177,7 +179,7 @@ public class LearnLibrary : IJsonOnDeserialized
         {
             var word = verb.BaseValue.Trim().ToLowerInvariant();
             IReadOnlyList<string>? forms = starters[word].Select(s => s.ImperfectConjugations).FirstOrDefault(Verb.IsComplete);
-            if (forms is null && !word.Contains(' '))
+            if (forms is null && word.All(char.IsLetter) && !CompoundsOfVer.Contains(word))
             {
                 forms = VerbFormSuggester.Suggest(word)?.Imperfect;
             }

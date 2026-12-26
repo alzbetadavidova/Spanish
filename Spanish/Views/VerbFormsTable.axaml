@@ -4,12 +4,12 @@
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.VerbFormsTable"
              x:DataType="vm:VerbFormsTableViewModel"
-             views:Narrow.Below="440">
+             views:Narrow.Below="500">
 
     <UserControl.Styles>
         <!--
-        A column per tense beside "ellos / ellas / ustedes" needs about 440px before "hablábamos" fits
-        its column; narrower, Wrap would break it mid-word ("hablába / mos"), which in a language app
+        A column per tense beside "ellos / ellas / ustedes" needs about 500px before the longest library
+        form ("preguntábamos", 13 letters) fits its column; narrower, Wrap would break it mid-word, which in a language app
         reads as a wrong form. So a narrow table - every phone, and the typed exercise, whose card is
         at most about 414px - lists each tense on a line instead, the forms in person order with " · "
         between them, and the line breaks only between forms. Defaults come from styles: a local value

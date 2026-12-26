@@ -205,7 +205,7 @@ public class ImperfectTenseTests
         {
             Assert.That(VerbFamilies.Of(verb, VerbTense.Imperfect), Is.Null);
             Assert.That(Factory(verb).Create(verb, ScenarioType.ImperfectEndings, Direction.Mixed).Notes.Select(n => n.Kind),
-                Is.All.EqualTo(IrregularityKind.IrregularImperfect));
+                Is.Not.Empty.And.All.EqualTo(IrregularityKind.IrregularImperfect));
         });
     }
 
@@ -447,6 +447,8 @@ public class ImperfectTenseTests
         });
     }
 
+    private static readonly string[] Bailaba = ["bailaba", "bailabas", "bailaba", "bailábamos", "bailaban"];
+
     /// <summary>A starter with ser, the least a real starter has.</summary>
     private static LearnLibrary Starter() => new() { Verbs = [WithImperfect("ser", Era)] };
 
@@ -495,15 +497,31 @@ public class ImperfectTenseTests
 
         library.AddMissingImperfect(Starter());
 
-        Assert.That(library.Verbs[0].ImperfectConjugations[0], Is.EqualTo("bailaba"));
+        Assert.That(library.Verbs[0].ImperfectConjugations, Is.EqualTo(Bailaba));
     }
 
     [TestCase("ir a comer")]
     [TestCase("dejar de fumar")]
+    [TestCase("ser/estar")]
+    [TestCase("ir\u00a0a comer")]
     public void AddMissingImperfect_Phrase_StaysEmpty(string phrase)
     {
         // The rules would conjugate the phrase's last letters: "ir a comía".
         var library = new LearnLibrary { Verbs = [new Verb { BaseValue = phrase }] };
+
+        library.AddMissingImperfect(Starter());
+
+        Assert.That(library.Verbs[0].ImperfectConjugations, Is.EqualTo(Verb.EmptyConjugations()));
+    }
+
+    [TestCase("prever")]
+    [TestCase("entrever")]
+    [TestCase("rever")]
+    [TestCase("antever")]
+    public void AddMissingImperfect_CompoundOfVer_StaysEmpty(string compound)
+    {
+        // They keep ver's e (preveía), which the rules would drop (prevía).
+        var library = new LearnLibrary { Verbs = [new Verb { BaseValue = compound }] };
 
         library.AddMissingImperfect(Starter());
 
@@ -544,7 +562,7 @@ public class ImperfectTenseTests
             Assert.Multiple(() =>
             {
                 Assert.That(library.Verbs[0].ImperfectConjugations, Is.EqualTo(Era));
-                Assert.That(library.Verbs[1].ImperfectConjugations[3], Is.EqualTo("bailábamos"));
+                Assert.That(library.Verbs[1].ImperfectConjugations, Is.EqualTo(Bailaba));
                 Assert.That(library.FormsVersion, Is.EqualTo(LearnLibrary.CurrentFormsVersion));
             });
         }

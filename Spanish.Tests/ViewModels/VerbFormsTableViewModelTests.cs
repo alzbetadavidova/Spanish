@@ -6,6 +6,7 @@ namespace Spanish.Tests.ViewModels;
 public class VerbFormsTableViewModelTests
 {
     private const string Missing = VerbFormsTableViewModel.Missing;
+    private const string Separator = VerbFormsTableViewModel.Separator;
 
     [Test]
     public void Constructor_ListsEveryPersonWithEveryTenseAndTheGerund()
@@ -36,9 +37,9 @@ public class VerbFormsTableViewModelTests
 
         Assert.That(table.Lines, Is.EqualTo(new[]
         {
-            new VerbTenseLine("Present", "hablo · hablas · habla · hablamos · hablan"),
-            new VerbTenseLine("Preterite", $"{Missing} · {Missing} · {Missing} · {Missing} · {Missing}"),
-            new VerbTenseLine("Imperfect", "hablaba · hablabas · hablaba · hablábamos · hablaban")
+            new VerbTenseLine("Present", string.Join(Separator, "hablo", "hablas", "habla", "hablamos", "hablan")),
+            new VerbTenseLine("Preterite", string.Join(Separator, Enumerable.Repeat(Missing, 5))),
+            new VerbTenseLine("Imperfect", string.Join(Separator, "hablaba", "hablabas", "hablaba", "hablábamos", "hablaban"))
         }));
     }
 
