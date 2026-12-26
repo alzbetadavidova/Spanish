@@ -207,7 +207,7 @@ public class ScenarioViewModelTests
         {
             Assert.That(typed.ShowVerbForms, Is.True);
             Assert.That(changed, Does.Contain(nameof(TypedScenarioViewModel.ShowVerbForms)));
-            Assert.That(typed.VerbForms!.Rows[0], Is.EqualTo(new VerbFormRow("yo", "hablo", "hablé")));
+            Assert.That(typed.VerbForms!.Rows[0], Is.EqualTo(new VerbFormRow("yo", "hablo", "hablé", "hablaba")));
         });
     }
 

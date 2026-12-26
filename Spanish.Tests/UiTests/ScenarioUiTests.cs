@@ -39,7 +39,8 @@ public class ScenarioUiTests
     private static LearnUnit UnitFor(ScenarioType type) => type switch
     {
         ScenarioType.Present or ScenarioType.Preterite or ScenarioType.Gerund
-            or ScenarioType.PresentEndings or ScenarioType.PreteriteEndings => TestData.Hablar(),
+            or ScenarioType.PresentEndings or ScenarioType.PreteriteEndings
+            or ScenarioType.Imperfect or ScenarioType.ImperfectEndings => TestData.Hablar(),
         ScenarioType.PairWithNoun => TestData.Bajo(),
         ScenarioType.NumberToText or ScenarioType.TextToNumber => Numeral.CreateBuiltIn()[0],
         _ => TestData.Ciudad()
@@ -256,6 +257,6 @@ public class ScenarioUiTests
     public void TheScenarioTypesCoveredHere_AreAllOfThem()
     {
         // Guards the case above: a new ScenarioType should fail here rather than quietly go untested.
-        Assert.That(AllScenarioTypes.Count(), Is.EqualTo(12));
+        Assert.That(AllScenarioTypes.Count(), Is.EqualTo(14));
     }
 }

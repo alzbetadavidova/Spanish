@@ -41,6 +41,7 @@ public static class VerbFamilies
     {
         ScenarioType.Present or ScenarioType.PresentEndings => VerbTense.Present,
         ScenarioType.Preterite or ScenarioType.PreteriteEndings => VerbTense.Preterite,
+        ScenarioType.Imperfect or ScenarioType.ImperfectEndings => VerbTense.Imperfect,
         _ => null
     };
 
@@ -100,11 +101,15 @@ public static class VerbFamilies
         return follows ? $"{type}:{verbClass}" : null;
     }
 
-    /// <summary>How the tense breaks the rules, when it does so like other verbs do; null when it is regular or one of a kind (ser).</summary>
+    /// <summary>
+    /// How the tense breaks the rules, when it does so like other verbs do; null when it is regular or one of a kind
+    /// (ser). The imperfect has no families: only ser (era), ir (iba) and ver (veía) break its rules, each its own way.
+    /// </summary>
     public static VerbFamily? Of(Verb verb, VerbTense tense)
     {
         ArgumentNullException.ThrowIfNull(verb);
-        if (Forms(verb, tense) is not { } forms || Regular(verb, tense) is not { } regular
+        if (tense == VerbTense.Imperfect
+            || Forms(verb, tense) is not { } forms || Regular(verb, tense) is not { } regular
             || VerbFormSuggester.StemOf(verb.BaseValue) is not { } stem)
         {
             return null;
@@ -236,7 +241,7 @@ public static class VerbFamilies
 
     /// <summary>
     /// The conjugation a rule belongs to: ar, er or ir in the present, where nosotros tells -er from -ir; ar or er-ir in
-    /// the preterite, where they share their endings. Null when the word is not an infinitive.
+    /// the preterite and the imperfect, where they share their endings. Null when the word is not an infinitive.
     /// </summary>
     private static string? ClassOf(Verb verb, VerbTense tense)
     {
@@ -246,25 +251,22 @@ public static class VerbFamilies
             return null;
         }
         var ending = word[^2..] == "ír" ? "ir" : word[^2..];
-        return tense == VerbTense.Preterite && ending != "ar" ? "er-ir" : ending;
+        return tense != VerbTense.Present && ending != "ar" ? "er-ir" : ending;
     }
 
     /// <summary>The verb's forms of the tense, or null when they are not all filled in.</summary>
     private static string[]? Forms(Verb verb, VerbTense tense)
     {
-        var forms = tense == VerbTense.Present ? verb.PresentConjugations : verb.PreteriteConjugations;
+        var forms = verb.ConjugationsOf(tense);
         return Verb.IsComplete(forms) ? forms : null;
     }
 
-    private static IReadOnlyList<string>? Regular(Verb verb, VerbTense tense) => VerbFormSuggester.Suggest(verb.BaseValue) switch
-    {
-        null => null,
-        var suggested => tense == VerbTense.Present ? suggested.Present : suggested.Preterite
-    };
+    private static IReadOnlyList<string>? Regular(Verb verb, VerbTense tense) => VerbFormSuggester.Suggest(verb.BaseValue)?.Of(tense);
 }
 
 public enum VerbTense
 {
     Present,
-    Preterite
+    Preterite,
+    Imperfect
 }

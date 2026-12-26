@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace Spanish.Core;
 
-public record SessionSettings
+public record SessionSettings : IJsonOnDeserialized
 {
     public const int DefaultNewWordsPerDay = 10;
 
@@ -10,7 +12,24 @@ public record SessionSettings
     public static readonly IReadOnlyList<ScenarioType> DefaultVerbScenarioTypes =
     [
         ScenarioType.Card, ScenarioType.Fill, ScenarioType.Present, ScenarioType.Preterite,
-        ScenarioType.PresentEndings, ScenarioType.PreteriteEndings
+        ScenarioType.PresentEndings, ScenarioType.PreteriteEndings, ScenarioType.Imperfect, ScenarioType.ImperfectEndings
+    ];
+
+    /// <summary>
+    /// Raise it, and add the step to <see cref="Upgraded"/>, when a new scenario should reach the settings people
+    /// already saved. Settings files keep the chosen scenarios as a list, so a new default would otherwise never
+    /// reach them.
+    /// </summary>
+    public const int CurrentScenariosVersion = 1;
+
+    /// <summary>
+    /// The verb scenarios added in version 1, each with the scenarios that already practice the same skill: the
+    /// imperfect joins whoever types single forms, its endings whoever fills in endings.
+    /// </summary>
+    private static readonly (ScenarioType Added, ScenarioType[] Alike)[] AddedInVersion1 =
+    [
+        (ScenarioType.Imperfect, [ScenarioType.Present, ScenarioType.Preterite]),
+        (ScenarioType.ImperfectEndings, [ScenarioType.PresentEndings, ScenarioType.PreteriteEndings])
     ];
 
     public static readonly IReadOnlyList<ScenarioType> DefaultAdjectiveScenarioTypes =
@@ -23,7 +42,9 @@ public record SessionSettings
 
     // Setters replace null (possible in hand-edited JSON) with an empty list.
     private readonly IReadOnlyList<ScenarioType> _nounScenarioTypes = DefaultNounScenarioTypes;
-    private readonly IReadOnlyList<ScenarioType> _verbScenarioTypes = DefaultVerbScenarioTypes;
+    // Not readonly: OnDeserialized upgrades these two.
+    private IReadOnlyList<ScenarioType> _verbScenarioTypes = DefaultVerbScenarioTypes;
+    private int _scenariosVersion;
     private readonly IReadOnlyList<ScenarioType> _adjectiveScenarioTypes = DefaultAdjectiveScenarioTypes;
     private readonly IReadOnlyList<ScenarioType> _prepositionScenarioTypes = DefaultPrepositionScenarioTypes;
     private readonly IReadOnlyList<ScenarioType> _numeralScenarioTypes = DefaultNumeralScenarioTypes;
@@ -74,6 +95,12 @@ public record SessionSettings
         init => _topics = value ?? [];
     }
 
+    /// <summary>
+    /// Which new scenarios these settings were already offered; 0 for files from before the imperfect. Whoever saves
+    /// settings the user chose sets it to <see cref="CurrentScenariosVersion"/>, so that a scenario turned off stays off.
+    /// </summary>
+    public int ScenariosVersion { get => _scenariosVersion; init => _scenariosVersion = value; }
+
     public SessionOrder Order { get; init; } = SessionOrder.LeastLearned;
     public Direction Direction { get; init; } = Direction.Mixed;
 
@@ -113,6 +140,41 @@ public record SessionSettings
         WordKind.Numeral => NumeralScenarioTypes,
         _ => []
     };
+
+    /// <summary>
+    /// Turns on the scenarios added since these settings were saved, once. Each joins only settings that already
+    /// practice the same skill: someone who turned off every endings drill has said they don't want one, and doesn't
+    /// get the imperfect's. Returns this instance when it is up to date.
+    /// </summary>
+    public SessionSettings Upgraded()
+    {
+        if (ScenariosVersion >= CurrentScenariosVersion)
+        {
+            return this;
+        }
+        IEnumerable<ScenarioType> types = VerbScenarioTypes;
+        // One step per version, each gated on its own number, so a later version's step runs for files saved at 1.
+        if (ScenariosVersion < 1)
+        {
+            types = types.Union(AddedInVersion1.Where(a => a.Alike.Any(VerbScenarioTypes.Contains)).Select(a => a.Added));
+        }
+        return this with
+        {
+            VerbScenarioTypes = types.ToList(),
+            ScenariosVersion = CurrentScenariosVersion
+        };
+    }
+
+    /// <summary>
+    /// Upgrades settings read from a file, so that every reader (the app, and the phone's reminder, which reads the
+    /// file on its own) sees the same scenarios.
+    /// </summary>
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        var upgraded = Upgraded();
+        _verbScenarioTypes = upgraded.VerbScenarioTypes;
+        _scenariosVersion = upgraded.ScenariosVersion;
+    }
 
     /// <summary>
     /// Drops topics the library no longer has and uses the library's spelling.

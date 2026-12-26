@@ -4,21 +4,22 @@
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.VerbEditorView"
              x:DataType="vm:VerbEditorViewModel"
-             views:Narrow.Below="420">
+             views:Narrow.Below="520">
 
     <UserControl.Resources>
         <DataTemplate x:Key="ConjugationColumns" x:DataType="vm:ConjugationRow">
-            <Grid ColumnDefinitions="150,*,*" ColumnSpacing="8" Margin="0,0,0,6">
+            <Grid ColumnDefinitions="150,*,*,*" ColumnSpacing="8" Margin="0,0,0,6">
                 <TextBlock Text="{Binding Person}" Classes="label" />
-                <TextBox Grid.Column="1" Text="{Binding Present}" />
-                <TextBox Grid.Column="2" Text="{Binding Preterite}" />
+                <TextBox Grid.Column="1" Text="{Binding Present}" AutomationProperties.Name="Present" />
+                <TextBox Grid.Column="2" Text="{Binding Preterite}" AutomationProperties.Name="Preterite" />
+                <TextBox Grid.Column="3" Text="{Binding Imperfect}" AutomationProperties.Name="Imperfect" />
             </Grid>
         </DataTemplate>
 
         <!--
         Phone layout. Side by side, the 150px person column - sized for "ellos / ellas / ustedes" -
-        leaves about 15px for each conjugation box in a phone-width editor, so both boxes overflow
-        their cells and the Preterite column lands off-screen. Stacked, each box gets the full width
+        leaves almost nothing for each conjugation box in a phone-width editor, so the boxes overflow
+        their cells and the later tenses land off-screen. Three tenses need about 520px side by side. Stacked, each box gets the full width
         and carries its own label, so the shared header is not needed.
         -->
         <DataTemplate x:Key="ConjugationStacked" x:DataType="vm:ConjugationRow">
@@ -30,6 +31,8 @@
                 <TextBox Text="{Binding Present}" AutomationProperties.Name="Present" />
                 <TextBlock Text="preterite (past)" Classes="muted" FontSize="11" Margin="0,4,0,0" />
                 <TextBox Text="{Binding Preterite}" AutomationProperties.Name="Preterite" />
+                <TextBlock Text="imperfect (was, used to)" Classes="muted" FontSize="11" Margin="0,4,0,0" />
+                <TextBox Text="{Binding Imperfect}" AutomationProperties.Name="Imperfect" />
             </StackPanel>
         </DataTemplate>
     </UserControl.Resources>
@@ -75,9 +78,11 @@
 
                 <TextBlock Grid.Row="2" Text="Conjugation" Classes="label" VerticalAlignment="Top" Margin="0,7,0,0" />
                 <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6">
-                    <Grid x:Name="ConjugationHeader" ColumnDefinitions="150,*,*" ColumnSpacing="8">
+                    <Grid x:Name="ConjugationHeader" ColumnDefinitions="150,*,*,*" ColumnSpacing="8">
                         <TextBlock Grid.Column="1" Text="Present" Classes="muted" TextWrapping="Wrap" />
                         <TextBlock Grid.Column="2" Text="Preterite (past)" Classes="muted" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="3" Text="Imperfect" Classes="muted" TextWrapping="Wrap"
+                                   ToolTip.Tip="was, used to" />
                     </Grid>
                     <ItemsControl x:Name="ConjugationRows" ItemsSource="{Binding Conjugations}" />
                     <TextBlock Text="{Binding ConjugationError}" Classes="error"

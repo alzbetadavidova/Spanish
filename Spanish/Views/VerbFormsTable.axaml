@@ -1,22 +1,49 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Spanish.ViewModels"
+             xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.VerbFormsTable"
-             x:DataType="vm:VerbFormsTableViewModel">
+             x:DataType="vm:VerbFormsTableViewModel"
+             views:Narrow.Below="500">
+
+    <UserControl.Styles>
+        <!--
+        A column per tense beside "ellos / ellas / ustedes" needs about 500px before the longest library
+        form ("preguntábamos", 13 letters) fits its column; narrower, Wrap would break it mid-word, which in a language app
+        reads as a wrong form. So a narrow table - every phone, and the typed exercise, whose card is
+        at most about 414px - lists each tense on a line instead, the forms in person order with " · "
+        between them, and the line breaks only between forms. Defaults come from styles: a local value
+        would outrank the narrow override.
+        -->
+        <Style Selector="views|VerbFormsTable StackPanel#Columns">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|VerbFormsTable ItemsControl#Lines">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|VerbFormsTable.narrow StackPanel#Columns">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|VerbFormsTable.narrow ItemsControl#Lines">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
 
     <!-- All forms of a verb, laid out like the verb editor; the host decides when it is shown. -->
     <Border Background="{DynamicResource SubtleSurface}" CornerRadius="6" Padding="12,8">
         <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
             <TextBlock Text="All forms" FontWeight="SemiBold" />
-            <StackPanel Spacing="4">
+            <StackPanel x:Name="Columns" Spacing="4">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="1" Text="Present" Classes="muted" TextWrapping="Wrap" />
                     <TextBlock Grid.Column="2" Text="Preterite" Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="3" Text="Imperfect" Classes="muted" TextWrapping="Wrap" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemTemplate>
@@ -26,15 +53,27 @@
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Person}" Classes="label" />
                                 <TextBlock Grid.Column="1" Text="{Binding Present}" TextWrapping="Wrap" />
                                 <TextBlock Grid.Column="2" Text="{Binding Preterite}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="3" Text="{Binding Imperfect}" TextWrapping="Wrap" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
+            <ItemsControl x:Name="Lines" ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:VerbTenseLine">
+                        <StackPanel Margin="0,0,0,6" Spacing="1">
+                            <TextBlock Text="{Binding Tense}" Classes="muted" FontSize="11" />
+                            <TextBlock Text="{Binding Forms}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />

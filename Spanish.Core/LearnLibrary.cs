@@ -18,6 +18,20 @@ public class LearnLibrary : IJsonOnDeserialized
     /// <summary>Which starter translations this library already took over; 0 for files older than the version.</summary>
     public int TranslationsVersion { get; set; }
 
+    /// <summary>Raise it, here and in the starter library.json, when verbs gain a tense the existing ones should get.</summary>
+    public const int CurrentFormsVersion = 1;
+
+    /// <summary>Which verb tenses this library already had filled in; 0 for files from before the imperfect.</summary>
+    public int FormsVersion { get; set; }
+
+    /// <summary>How the app brings a saved library up to date with the starter data when it loads it.</summary>
+    public static SeedUpgrade<LearnLibrary> StarterUpgrade { get; } =
+        new(library => library.NeedsUpgrade, (library, starter) => library.UpgradeFrom(starter));
+
+    /// <summary>Whether the starter data has something this library still lacks; see <see cref="UpgradeFrom"/>.</summary>
+    [JsonIgnore]
+    public bool NeedsUpgrade => TranslationsVersion < CurrentTranslationsVersion || FormsVersion < CurrentFormsVersion;
+
     // Setters replace null (possible in hand-edited JSON) with an empty value.
     private List<Noun> _nouns = [];
     public List<Noun> Nouns { get => _nouns; set => _nouns = value ?? []; }
@@ -83,6 +97,7 @@ public class LearnLibrary : IJsonOnDeserialized
         {
             verb.PresentConjugations = verb.PresentConjugations.Select(f => f ?? string.Empty).ToArray();
             verb.PreteriteConjugations = verb.PreteriteConjugations.Select(f => f ?? string.Empty).ToArray();
+            verb.ImperfectConjugations = verb.ImperfectConjugations.Select(f => f ?? string.Empty).ToArray();
             RemoveNullProgress(verb.IrregularProgress);
         }
         foreach (var linked in NounLinkedWords)
@@ -123,6 +138,57 @@ public class LearnLibrary : IJsonOnDeserialized
             }
         }
         TranslationsVersion = CurrentTranslationsVersion;
+    }
+
+    /// <summary>Takes over from <paramref name="starter"/> whatever <see cref="NeedsUpgrade"/> found missing.</summary>
+    public void UpgradeFrom(LearnLibrary starter)
+    {
+        ArgumentNullException.ThrowIfNull(starter);
+        if (TranslationsVersion < CurrentTranslationsVersion)
+        {
+            AddMissingTranslations(starter);
+        }
+        if (FormsVersion < CurrentFormsVersion)
+        {
+            AddMissingImperfect(starter);
+        }
+    }
+
+    private static readonly HashSet<string> CompoundsOfVer = ["prever", "entrever", "rever", "antever"];
+
+    /// <summary>
+    /// Fills in the imperfect of the verbs that have none, so that a library from before the tense can practice it.
+    /// A starter verb takes the starter's forms, which is how ser, ir and ver get theirs; any other infinitive of
+    /// letters alone takes the forms the rules give. Left empty, for the user to fill in: a phrase (ir a comer, ser/estar),
+    /// where the rules would conjugate the last letters; a word without -ar, -er or -ir; and the compounds of ver
+    /// (prever: preveía), which keep ver's e. An imperfect with any form filled in is the user's and is never touched.
+    /// </summary>
+    /// <remarks>
+    /// Does nothing, and leaves the library out of date, when <paramref name="starter"/> has no verbs: without it ser,
+    /// ir and ver would get the regular forms, and a later load with the real starter could no longer put that right.
+    /// </remarks>
+    public void AddMissingImperfect(LearnLibrary starter)
+    {
+        ArgumentNullException.ThrowIfNull(starter);
+        if (starter.Verbs.Count == 0)
+        {
+            return;
+        }
+        var starters = starter.Verbs.ToLookup(v => v.BaseValue.Trim().ToLowerInvariant());
+        foreach (var verb in Verbs.Where(v => v.ImperfectConjugations.All(string.IsNullOrWhiteSpace)))
+        {
+            var word = verb.BaseValue.Trim().ToLowerInvariant();
+            IReadOnlyList<string>? forms = starters[word].Select(s => s.ImperfectConjugations).FirstOrDefault(Verb.IsComplete);
+            if (forms is null && word.All(char.IsLetter) && !CompoundsOfVer.Contains(word))
+            {
+                forms = VerbFormSuggester.Suggest(word)?.Imperfect;
+            }
+            if (forms is not null)
+            {
+                verb.ImperfectConjugations = [..forms];
+            }
+        }
+        FormsVersion = CurrentFormsVersion;
     }
 
     /// <summary>The nouns <paramref name="unit"/> is linked to, in link order.</summary>
@@ -166,6 +232,7 @@ public class LearnLibrary : IJsonOnDeserialized
         {
             AddConjugationError(errors, nameof(Verb.PresentConjugations), verb.PresentConjugations, "present");
             AddConjugationError(errors, nameof(Verb.PreteriteConjugations), verb.PreteriteConjugations, "preterite");
+            AddConjugationError(errors, nameof(Verb.ImperfectConjugations), verb.ImperfectConjugations, "imperfect");
         }
 
         if (candidate is NounLinkedUnit linked)

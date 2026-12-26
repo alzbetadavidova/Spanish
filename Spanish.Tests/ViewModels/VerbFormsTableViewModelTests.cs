@@ -6,9 +6,10 @@ namespace Spanish.Tests.ViewModels;
 public class VerbFormsTableViewModelTests
 {
     private const string Missing = VerbFormsTableViewModel.Missing;
+    private const string Separator = VerbFormsTableViewModel.Separator;
 
     [Test]
-    public void Constructor_ListsEveryPersonWithBothTensesAndTheGerund()
+    public void Constructor_ListsEveryPersonWithEveryTenseAndTheGerund()
     {
         var table = new VerbFormsTableViewModel(TestData.Hablar());
 
@@ -16,14 +17,30 @@ public class VerbFormsTableViewModelTests
         {
             Assert.That(table.Rows, Is.EqualTo(new[]
             {
-                new VerbFormRow("yo", "hablo", "hablé"),
-                new VerbFormRow("tú", "hablas", "hablaste"),
-                new VerbFormRow("él / ella / usted", "habla", "habló"),
-                new VerbFormRow("nosotros / nosotras", "hablamos", "hablamos"),
-                new VerbFormRow("ellos / ellas / ustedes", "hablan", "hablaron")
+                new VerbFormRow("yo", "hablo", "hablé", "hablaba"),
+                new VerbFormRow("tú", "hablas", "hablaste", "hablabas"),
+                new VerbFormRow("él / ella / usted", "habla", "habló", "hablaba"),
+                new VerbFormRow("nosotros / nosotras", "hablamos", "hablamos", "hablábamos"),
+                new VerbFormRow("ellos / ellas / ustedes", "hablan", "hablaron", "hablaban")
             }));
             Assert.That(table.Gerund, Is.EqualTo("hablando"));
         });
+    }
+
+    [Test]
+    public void Constructor_LinesHoldEachTenseInPersonOrder()
+    {
+        var verb = TestData.Hablar();
+        verb.PreteriteConjugations = Verb.EmptyConjugations();
+
+        var table = new VerbFormsTableViewModel(verb);
+
+        Assert.That(table.Lines, Is.EqualTo(new[]
+        {
+            new VerbTenseLine("Present", string.Join(Separator, "hablo", "hablas", "habla", "hablamos", "hablan")),
+            new VerbTenseLine("Preterite", string.Join(Separator, Enumerable.Repeat(Missing, 5))),
+            new VerbTenseLine("Imperfect", string.Join(Separator, "hablaba", "hablabas", "hablaba", "hablábamos", "hablaban"))
+        }));
     }
 
     [Test]
@@ -61,7 +78,7 @@ public class VerbFormsTableViewModelTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(table.Rows.Select(r => (r.Present, r.Preterite)), Is.All.EqualTo((Missing, Missing)));
+            Assert.That(table.Rows.Select(r => (r.Present, r.Preterite, r.Imperfect)), Is.All.EqualTo((Missing, Missing, Missing)));
             Assert.That(table.Gerund, Is.EqualTo("hablando"));
         });
     }

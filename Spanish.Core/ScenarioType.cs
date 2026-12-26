@@ -13,14 +13,17 @@ public enum ScenarioType
     NumberToText, // show a number, date or time in digits, type it in spanish words
     TextToNumber, // show a number, date or time in spanish words, type it in digits
     PresentEndings, // show a verb's root, type the endings of all its present forms
-    PreteriteEndings // show a verb's root, type the endings of all its preterite forms
+    PreteriteEndings, // show a verb's root, type the endings of all its preterite forms
+    Imperfect, // conjugate a verb in the imperfect (hablaba)
+    ImperfectEndings // show a verb's root, type the endings of all its imperfect forms
 }
 
 public static class ScenarioTypeExtensions
 {
     /// <summary>Whether the scenario practices the forms of a verb (not its meaning).</summary>
     public static bool IsConjugation(this ScenarioType type) => type is ScenarioType.Present or ScenarioType.Preterite
-        or ScenarioType.Gerund or ScenarioType.PresentEndings or ScenarioType.PreteriteEndings;
+        or ScenarioType.Gerund or ScenarioType.PresentEndings or ScenarioType.PreteriteEndings
+        or ScenarioType.Imperfect or ScenarioType.ImperfectEndings;
 }
 
 public enum WordKind

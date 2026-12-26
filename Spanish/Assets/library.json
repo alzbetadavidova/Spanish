@@ -1,5 +1,6 @@
 {
   "TranslationsVersion": 1,
+  "FormsVersion": 1,
   "Nouns": [
     {
       "BaseValue": "ciudad",
@@ -3572,6 +3573,7 @@
       "Translation": "to be (permanent)",
       "PresentConjugations": ["soy", "eres", "es", "somos", "son"],
       "PreteriteConjugations": ["fui", "fuiste", "fue", "fuimos", "fueron"],
+      "ImperfectConjugations": ["era", "eras", "era", "éramos", "eran"],
       "NonPersonalGerund": "siendo"
     },
     {
@@ -3579,6 +3581,7 @@
       "Translation": "to be (state, location)",
       "PresentConjugations": ["estoy", "estás", "está", "estamos", "están"],
       "PreteriteConjugations": ["estuve", "estuviste", "estuvo", "estuvimos", "estuvieron"],
+      "ImperfectConjugations": ["estaba", "estabas", "estaba", "estábamos", "estaban"],
       "NonPersonalGerund": "estando"
     },
     {
@@ -3586,6 +3589,7 @@
       "Translation": "to have (auxiliary); there is",
       "PresentConjugations": ["he", "has", "ha", "hemos", "han"],
       "PreteriteConjugations": ["hube", "hubiste", "hubo", "hubimos", "hubieron"],
+      "ImperfectConjugations": ["había", "habías", "había", "habíamos", "habían"],
       "NonPersonalGerund": "habiendo"
     },
     {
@@ -3593,6 +3597,7 @@
       "Translation": "to have",
       "PresentConjugations": ["tengo", "tienes", "tiene", "tenemos", "tienen"],
       "PreteriteConjugations": ["tuve", "tuviste", "tuvo", "tuvimos", "tuvieron"],
+      "ImperfectConjugations": ["tenía", "tenías", "tenía", "teníamos", "tenían"],
       "NonPersonalGerund": "teniendo"
     },
     {
@@ -3600,6 +3605,7 @@
       "Translation": "to do; to make",
       "PresentConjugations": ["hago", "haces", "hace", "hacemos", "hacen"],
       "PreteriteConjugations": ["hice", "hiciste", "hizo", "hicimos", "hicieron"],
+      "ImperfectConjugations": ["hacía", "hacías", "hacía", "hacíamos", "hacían"],
       "NonPersonalGerund": "haciendo"
     },
     {
@@ -3607,6 +3613,7 @@
       "Translation": "to be able to; can",
       "PresentConjugations": ["puedo", "puedes", "puede", "podemos", "pueden"],
       "PreteriteConjugations": ["pude", "pudiste", "pudo", "pudimos", "pudieron"],
+      "ImperfectConjugations": ["podía", "podías", "podía", "podíamos", "podían"],
       "NonPersonalGerund": "pudiendo"
     },
     {
@@ -3614,6 +3621,7 @@
       "Translation": "to say; to tell",
       "PresentConjugations": ["digo", "dices", "dice", "decimos", "dicen"],
       "PreteriteConjugations": ["dije", "dijiste", "dijo", "dijimos", "dijeron"],
+      "ImperfectConjugations": ["decía", "decías", "decía", "decíamos", "decían"],
       "NonPersonalGerund": "diciendo"
     },
     {
@@ -3621,6 +3629,7 @@
       "Translation": "to go",
       "PresentConjugations": ["voy", "vas", "va", "vamos", "van"],
       "PreteriteConjugations": ["fui", "fuiste", "fue", "fuimos", "fueron"],
+      "ImperfectConjugations": ["iba", "ibas", "iba", "íbamos", "iban"],
       "NonPersonalGerund": "yendo"
     },
     {
@@ -3628,6 +3637,7 @@
       "Translation": "to see; to watch",
       "PresentConjugations": ["veo", "ves", "ve", "vemos", "ven"],
       "PreteriteConjugations": ["vi", "viste", "vio", "vimos", "vieron"],
+      "ImperfectConjugations": ["veía", "veías", "veía", "veíamos", "veían"],
       "NonPersonalGerund": "viendo"
     },
     {
@@ -3635,6 +3645,7 @@
       "Translation": "to give",
       "PresentConjugations": ["doy", "das", "da", "damos", "dan"],
       "PreteriteConjugations": ["di", "diste", "dio", "dimos", "dieron"],
+      "ImperfectConjugations": ["daba", "dabas", "daba", "dábamos", "daban"],
       "NonPersonalGerund": "dando"
     },
     {
@@ -3642,6 +3653,7 @@
       "Translation": "to know (facts)",
       "PresentConjugations": ["sé", "sabes", "sabe", "sabemos", "saben"],
       "PreteriteConjugations": ["supe", "supiste", "supo", "supimos", "supieron"],
+      "ImperfectConjugations": ["sabía", "sabías", "sabía", "sabíamos", "sabían"],
       "NonPersonalGerund": "sabiendo"
     },
     {
@@ -3649,6 +3661,7 @@
       "Translation": "to want; to love",
       "PresentConjugations": ["quiero", "quieres", "quiere", "queremos", "quieren"],
       "PreteriteConjugations": ["quise", "quisiste", "quiso", "quisimos", "quisieron"],
+      "ImperfectConjugations": ["quería", "querías", "quería", "queríamos", "querían"],
       "NonPersonalGerund": "queriendo"
     },
     {
@@ -3656,6 +3669,7 @@
       "Translation": "to arrive",
       "PresentConjugations": ["llego", "llegas", "llega", "llegamos", "llegan"],
       "PreteriteConjugations": ["llegué", "llegaste", "llegó", "llegamos", "llegaron"],
+      "ImperfectConjugations": ["llegaba", "llegabas", "llegaba", "llegábamos", "llegaban"],
       "NonPersonalGerund": "llegando"
     },
     {
@@ -3663,6 +3677,7 @@
       "Translation": "to pass; to happen; to spend (time)",
       "PresentConjugations": ["paso", "pasas", "pasa", "pasamos", "pasan"],
       "PreteriteConjugations": ["pasé", "pasaste", "pasó", "pasamos", "pasaron"],
+      "ImperfectConjugations": ["pasaba", "pasabas", "pasaba", "pasábamos", "pasaban"],
       "NonPersonalGerund": "pasando"
     },
     {
@@ -3670,6 +3685,7 @@
       "Translation": "to owe; must; to have to; should",
       "PresentConjugations": ["debo", "debes", "debe", "debemos", "deben"],
       "PreteriteConjugations": ["debí", "debiste", "debió", "debimos", "debieron"],
+      "ImperfectConjugations": ["debía", "debías", "debía", "debíamos", "debían"],
       "NonPersonalGerund": "debiendo"
     },
     {
@@ -3677,6 +3693,7 @@
       "Translation": "to put; to place",
       "PresentConjugations": ["pongo", "pones", "pone", "ponemos", "ponen"],
       "PreteriteConjugations": ["puse", "pusiste", "puso", "pusimos", "pusieron"],
+      "ImperfectConjugations": ["ponía", "ponías", "ponía", "poníamos", "ponían"],
       "NonPersonalGerund": "poniendo"
     },
     {
@@ -3684,6 +3701,7 @@
       "Translation": "to seem; to appear",
       "PresentConjugations": ["parezco", "pareces", "parece", "parecemos", "parecen"],
       "PreteriteConjugations": ["parecí", "pareciste", "pareció", "parecimos", "parecieron"],
+      "ImperfectConjugations": ["parecía", "parecías", "parecía", "parecíamos", "parecían"],
       "NonPersonalGerund": "pareciendo"
     },
     {
@@ -3691,6 +3709,7 @@
       "Translation": "to stay; to remain; to meet up",
       "PresentConjugations": ["quedo", "quedas", "queda", "quedamos", "quedan"],
       "PreteriteConjugations": ["quedé", "quedaste", "quedó", "quedamos", "quedaron"],
+      "ImperfectConjugations": ["quedaba", "quedabas", "quedaba", "quedábamos", "quedaban"],
       "NonPersonalGerund": "quedando"
     },
     {
@@ -3698,6 +3717,7 @@
       "Translation": "to believe; to think",
       "PresentConjugations": ["creo", "crees", "cree", "creemos", "creen"],
       "PreteriteConjugations": ["creí", "creíste", "creyó", "creímos", "creyeron"],
+      "ImperfectConjugations": ["creía", "creías", "creía", "creíamos", "creían"],
       "NonPersonalGerund": "creyendo"
     },
     {
@@ -3705,6 +3725,7 @@
       "Translation": "to speak; to talk",
       "PresentConjugations": ["hablo", "hablas", "habla", "hablamos", "hablan"],
       "PreteriteConjugations": ["hablé", "hablaste", "habló", "hablamos", "hablaron"],
+      "ImperfectConjugations": ["hablaba", "hablabas", "hablaba", "hablábamos", "hablaban"],
       "NonPersonalGerund": "hablando"
     },
     {
@@ -3712,6 +3733,7 @@
       "Translation": "to carry; to wear; to take",
       "PresentConjugations": ["llevo", "llevas", "lleva", "llevamos", "llevan"],
       "PreteriteConjugations": ["llevé", "llevaste", "llevó", "llevamos", "llevaron"],
+      "ImperfectConjugations": ["llevaba", "llevabas", "llevaba", "llevábamos", "llevaban"],
       "NonPersonalGerund": "llevando"
     },
     {
@@ -3719,6 +3741,7 @@
       "Translation": "to leave; to let",
       "PresentConjugations": ["dejo", "dejas", "deja", "dejamos", "dejan"],
       "PreteriteConjugations": ["dejé", "dejaste", "dejó", "dejamos", "dejaron"],
+      "ImperfectConjugations": ["dejaba", "dejabas", "dejaba", "dejábamos", "dejaban"],
       "NonPersonalGerund": "dejando"
     },
     {
@@ -3726,6 +3749,7 @@
       "Translation": "to follow; to continue",
       "PresentConjugations": ["sigo", "sigues", "sigue", "seguimos", "siguen"],
       "PreteriteConjugations": ["seguí", "seguiste", "siguió", "seguimos", "siguieron"],
+      "ImperfectConjugations": ["seguía", "seguías", "seguía", "seguíamos", "seguían"],
       "NonPersonalGerund": "siguiendo"
     },
     {
@@ -3733,6 +3757,7 @@
       "Translation": "to find",
       "PresentConjugations": ["encuentro", "encuentras", "encuentra", "encontramos", "encuentran"],
       "PreteriteConjugations": ["encontré", "encontraste", "encontró", "encontramos", "encontraron"],
+      "ImperfectConjugations": ["encontraba", "encontrabas", "encontraba", "encontrábamos", "encontraban"],
       "NonPersonalGerund": "encontrando"
     },
     {
@@ -3740,6 +3765,7 @@
       "Translation": "to call",
       "PresentConjugations": ["llamo", "llamas", "llama", "llamamos", "llaman"],
       "PreteriteConjugations": ["llamé", "llamaste", "llamó", "llamamos", "llamaron"],
+      "ImperfectConjugations": ["llamaba", "llamabas", "llamaba", "llamábamos", "llamaban"],
       "NonPersonalGerund": "llamando"
     },
     {
@@ -3747,6 +3773,7 @@
       "Translation": "to come",
       "PresentConjugations": ["vengo", "vienes", "viene", "venimos", "vienen"],
       "PreteriteConjugations": ["vine", "viniste", "vino", "vinimos", "vinieron"],
+      "ImperfectConjugations": ["venía", "venías", "venía", "veníamos", "venían"],
       "NonPersonalGerund": "viniendo"
     },
     {
@@ -3754,6 +3781,7 @@
       "Translation": "to think",
       "PresentConjugations": ["pienso", "piensas", "piensa", "pensamos", "piensan"],
       "PreteriteConjugations": ["pensé", "pensaste", "pensó", "pensamos", "pensaron"],
+      "ImperfectConjugations": ["pensaba", "pensabas", "pensaba", "pensábamos", "pensaban"],
       "NonPersonalGerund": "pensando"
     },
     {
@@ -3761,6 +3789,7 @@
       "Translation": "to go out; to leave",
       "PresentConjugations": ["salgo", "sales", "sale", "salimos", "salen"],
       "PreteriteConjugations": ["salí", "saliste", "salió", "salimos", "salieron"],
+      "ImperfectConjugations": ["salía", "salías", "salía", "salíamos", "salían"],
       "NonPersonalGerund": "saliendo"
     },
     {
@@ -3768,6 +3797,7 @@
       "Translation": "to return; to come back; to go back",
       "PresentConjugations": ["vuelvo", "vuelves", "vuelve", "volvemos", "vuelven"],
       "PreteriteConjugations": ["volví", "volviste", "volvió", "volvimos", "volvieron"],
+      "ImperfectConjugations": ["volvía", "volvías", "volvía", "volvíamos", "volvían"],
       "NonPersonalGerund": "volviendo"
     },
     {
@@ -3775,6 +3805,7 @@
       "Translation": "to take; to drink",
       "PresentConjugations": ["tomo", "tomas", "toma", "tomamos", "toman"],
       "PreteriteConjugations": ["tomé", "tomaste", "tomó", "tomamos", "tomaron"],
+      "ImperfectConjugations": ["tomaba", "tomabas", "tomaba", "tomábamos", "tomaban"],
       "NonPersonalGerund": "tomando"
     },
     {
@@ -3782,6 +3813,7 @@
       "Translation": "to know (people, places); to meet",
       "PresentConjugations": ["conozco", "conoces", "conoce", "conocemos", "conocen"],
       "PreteriteConjugations": ["conocí", "conociste", "conoció", "conocimos", "conocieron"],
+      "ImperfectConjugations": ["conocía", "conocías", "conocía", "conocíamos", "conocían"],
       "NonPersonalGerund": "conociendo"
     },
     {
@@ -3789,6 +3821,7 @@
       "Translation": "to live",
       "PresentConjugations": ["vivo", "vives", "vive", "vivimos", "viven"],
       "PreteriteConjugations": ["viví", "viviste", "vivió", "vivimos", "vivieron"],
+      "ImperfectConjugations": ["vivía", "vivías", "vivía", "vivíamos", "vivían"],
       "NonPersonalGerund": "viviendo"
     },
     {
@@ -3796,6 +3829,7 @@
       "Translation": "to feel",
       "PresentConjugations": ["siento", "sientes", "siente", "sentimos", "sienten"],
       "PreteriteConjugations": ["sentí", "sentiste", "sintió", "sentimos", "sintieron"],
+      "ImperfectConjugations": ["sentía", "sentías", "sentía", "sentíamos", "sentían"],
       "NonPersonalGerund": "sintiendo"
     },
     {
@@ -3803,6 +3837,7 @@
       "Translation": "to try; to treat",
       "PresentConjugations": ["trato", "tratas", "trata", "tratamos", "tratan"],
       "PreteriteConjugations": ["traté", "trataste", "trató", "tratamos", "trataron"],
+      "ImperfectConjugations": ["trataba", "tratabas", "trataba", "tratábamos", "trataban"],
       "NonPersonalGerund": "tratando"
     },
     {
@@ -3810,6 +3845,7 @@
       "Translation": "to look at; to watch; to look",
       "PresentConjugations": ["miro", "miras", "mira", "miramos", "miran"],
       "PreteriteConjugations": ["miré", "miraste", "miró", "miramos", "miraron"],
+      "ImperfectConjugations": ["miraba", "mirabas", "miraba", "mirábamos", "miraban"],
       "NonPersonalGerund": "mirando"
     },
     {
@@ -3817,6 +3853,7 @@
       "Translation": "to count; to tell",
       "PresentConjugations": ["cuento", "cuentas", "cuenta", "contamos", "cuentan"],
       "PreteriteConjugations": ["conté", "contaste", "contó", "contamos", "contaron"],
+      "ImperfectConjugations": ["contaba", "contabas", "contaba", "contábamos", "contaban"],
       "NonPersonalGerund": "contando"
     },
     {
@@ -3824,6 +3861,7 @@
       "Translation": "to begin; to start",
       "PresentConjugations": ["empiezo", "empiezas", "empieza", "empezamos", "empiezan"],
       "PreteriteConjugations": ["empecé", "empezaste", "empezó", "empezamos", "empezaron"],
+      "ImperfectConjugations": ["empezaba", "empezabas", "empezaba", "empezábamos", "empezaban"],
       "NonPersonalGerund": "empezando"
     },
     {
@@ -3831,6 +3869,7 @@
       "Translation": "to wait; to hope; to expect; to wait for",
       "PresentConjugations": ["espero", "esperas", "espera", "esperamos", "esperan"],
       "PreteriteConjugations": ["esperé", "esperaste", "esperó", "esperamos", "esperaron"],
+      "ImperfectConjugations": ["esperaba", "esperabas", "esperaba", "esperábamos", "esperaban"],
       "NonPersonalGerund": "esperando"
     },
     {
@@ -3838,6 +3877,7 @@
       "Translation": "to look for; to search; to search for; to seek",
       "PresentConjugations": ["busco", "buscas", "busca", "buscamos", "buscan"],
       "PreteriteConjugations": ["busqué", "buscaste", "buscó", "buscamos", "buscaron"],
+      "ImperfectConjugations": ["buscaba", "buscabas", "buscaba", "buscábamos", "buscaban"],
       "NonPersonalGerund": "buscando"
     },
     {
@@ -3845,6 +3885,7 @@
       "Translation": "to enter; to go in",
       "PresentConjugations": ["entro", "entras", "entra", "entramos", "entran"],
       "PreteriteConjugations": ["entré", "entraste", "entró", "entramos", "entraron"],
+      "ImperfectConjugations": ["entraba", "entrabas", "entraba", "entrábamos", "entraban"],
       "NonPersonalGerund": "entrando"
     },
     {
@@ -3852,6 +3893,7 @@
       "Translation": "to work",
       "PresentConjugations": ["trabajo", "trabajas", "trabaja", "trabajamos", "trabajan"],
       "PreteriteConjugations": ["trabajé", "trabajaste", "trabajó", "trabajamos", "trabajaron"],
+      "ImperfectConjugations": ["trabajaba", "trabajabas", "trabajaba", "trabajábamos", "trabajaban"],
       "NonPersonalGerund": "trabajando"
     },
     {
@@ -3859,6 +3901,7 @@
       "Translation": "to write",
       "PresentConjugations": ["escribo", "escribes", "escribe", "escribimos", "escriben"],
       "PreteriteConjugations": ["escribí", "escribiste", "escribió", "escribimos", "escribieron"],
+      "ImperfectConjugations": ["escribía", "escribías", "escribía", "escribíamos", "escribían"],
       "NonPersonalGerund": "escribiendo"
     },
     {
@@ -3866,6 +3909,7 @@
       "Translation": "to lose; to miss",
       "PresentConjugations": ["pierdo", "pierdes", "pierde", "perdemos", "pierden"],
       "PreteriteConjugations": ["perdí", "perdiste", "perdió", "perdimos", "perdieron"],
+      "ImperfectConjugations": ["perdía", "perdías", "perdía", "perdíamos", "perdían"],
       "NonPersonalGerund": "perdiendo"
     },
     {
@@ -3873,6 +3917,7 @@
       "Translation": "to understand",
       "PresentConjugations": ["entiendo", "entiendes", "entiende", "entendemos", "entienden"],
       "PreteriteConjugations": ["entendí", "entendiste", "entendió", "entendimos", "entendieron"],
+      "ImperfectConjugations": ["entendía", "entendías", "entendía", "entendíamos", "entendían"],
       "NonPersonalGerund": "entendiendo"
     },
     {
@@ -3880,6 +3925,7 @@
       "Translation": "to ask for; to order; to request",
       "PresentConjugations": ["pido", "pides", "pide", "pedimos", "piden"],
       "PreteriteConjugations": ["pedí", "pediste", "pidió", "pedimos", "pidieron"],
+      "ImperfectConjugations": ["pedía", "pedías", "pedía", "pedíamos", "pedían"],
       "NonPersonalGerund": "pidiendo"
     },
     {
@@ -3887,6 +3933,7 @@
       "Translation": "to receive; to get",
       "PresentConjugations": ["recibo", "recibes", "recibe", "recibimos", "reciben"],
       "PreteriteConjugations": ["recibí", "recibiste", "recibió", "recibimos", "recibieron"],
+      "ImperfectConjugations": ["recibía", "recibías", "recibía", "recibíamos", "recibían"],
       "NonPersonalGerund": "recibiendo"
     },
     {
@@ -3894,6 +3941,7 @@
       "Translation": "to remember; to remind",
       "PresentConjugations": ["recuerdo", "recuerdas", "recuerda", "recordamos", "recuerdan"],
       "PreteriteConjugations": ["recordé", "recordaste", "recordó", "recordamos", "recordaron"],
+      "ImperfectConjugations": ["recordaba", "recordabas", "recordaba", "recordábamos", "recordaban"],
       "NonPersonalGerund": "recordando"
     },
     {
@@ -3901,6 +3949,7 @@
       "Translation": "to finish; to end",
       "PresentConjugations": ["termino", "terminas", "termina", "terminamos", "terminan"],
       "PreteriteConjugations": ["terminé", "terminaste", "terminó", "terminamos", "terminaron"],
+      "ImperfectConjugations": ["terminaba", "terminabas", "terminaba", "terminábamos", "terminaban"],
       "NonPersonalGerund": "terminando"
     },
     {
@@ -3908,6 +3957,7 @@
       "Translation": "to open",
       "PresentConjugations": ["abro", "abres", "abre", "abrimos", "abren"],
       "PreteriteConjugations": ["abrí", "abriste", "abrió", "abrimos", "abrieron"],
+      "ImperfectConjugations": ["abría", "abrías", "abría", "abríamos", "abrían"],
       "NonPersonalGerund": "abriendo"
     },
     {
@@ -3915,6 +3965,7 @@
       "Translation": "to close; to shut",
       "PresentConjugations": ["cierro", "cierras", "cierra", "cerramos", "cierran"],
       "PreteriteConjugations": ["cerré", "cerraste", "cerró", "cerramos", "cerraron"],
+      "ImperfectConjugations": ["cerraba", "cerrabas", "cerraba", "cerrábamos", "cerraban"],
       "NonPersonalGerund": "cerrando"
     },
     {
@@ -3922,6 +3973,7 @@
       "Translation": "to need",
       "PresentConjugations": ["necesito", "necesitas", "necesita", "necesitamos", "necesitan"],
       "PreteriteConjugations": ["necesité", "necesitaste", "necesitó", "necesitamos", "necesitaron"],
+      "ImperfectConjugations": ["necesitaba", "necesitabas", "necesitaba", "necesitábamos", "necesitaban"],
       "NonPersonalGerund": "necesitando"
     },
     {
@@ -3929,6 +3981,7 @@
       "Translation": "to read",
       "PresentConjugations": ["leo", "lees", "lee", "leemos", "leen"],
       "PreteriteConjugations": ["leí", "leíste", "leyó", "leímos", "leyeron"],
+      "ImperfectConjugations": ["leía", "leías", "leía", "leíamos", "leían"],
       "NonPersonalGerund": "leyendo"
     },
     {
@@ -3936,6 +3989,7 @@
       "Translation": "to fall",
       "PresentConjugations": ["caigo", "caes", "cae", "caemos", "caen"],
       "PreteriteConjugations": ["caí", "caíste", "cayó", "caímos", "cayeron"],
+      "ImperfectConjugations": ["caía", "caías", "caía", "caíamos", "caían"],
       "NonPersonalGerund": "cayendo"
     },
     {
@@ -3943,6 +3997,7 @@
       "Translation": "to change",
       "PresentConjugations": ["cambio", "cambias", "cambia", "cambiamos", "cambian"],
       "PreteriteConjugations": ["cambié", "cambiaste", "cambió", "cambiamos", "cambiaron"],
+      "ImperfectConjugations": ["cambiaba", "cambiabas", "cambiaba", "cambiábamos", "cambiaban"],
       "NonPersonalGerund": "cambiando"
     },
     {
@@ -3950,6 +4005,7 @@
       "Translation": "to hear",
       "PresentConjugations": ["oigo", "oyes", "oye", "oímos", "oyen"],
       "PreteriteConjugations": ["oí", "oíste", "oyó", "oímos", "oyeron"],
+      "ImperfectConjugations": ["oía", "oías", "oía", "oíamos", "oían"],
       "NonPersonalGerund": "oyendo"
     },
     {
@@ -3957,6 +4013,7 @@
       "Translation": "to bring",
       "PresentConjugations": ["traigo", "traes", "trae", "traemos", "traen"],
       "PreteriteConjugations": ["traje", "trajiste", "trajo", "trajimos", "trajeron"],
+      "ImperfectConjugations": ["traía", "traías", "traía", "traíamos", "traían"],
       "NonPersonalGerund": "trayendo"
     },
     {
@@ -3964,6 +4021,7 @@
       "Translation": "to die",
       "PresentConjugations": ["muero", "mueres", "muere", "morimos", "mueren"],
       "PreteriteConjugations": ["morí", "moriste", "murió", "morimos", "murieron"],
+      "ImperfectConjugations": ["moría", "morías", "moría", "moríamos", "morían"],
       "NonPersonalGerund": "muriendo"
     },
     {
@@ -3971,6 +4029,7 @@
       "Translation": "to play (games, sports)",
       "PresentConjugations": ["juego", "juegas", "juega", "jugamos", "juegan"],
       "PreteriteConjugations": ["jugué", "jugaste", "jugó", "jugamos", "jugaron"],
+      "ImperfectConjugations": ["jugaba", "jugabas", "jugaba", "jugábamos", "jugaban"],
       "NonPersonalGerund": "jugando"
     },
     {
@@ -3978,6 +4037,7 @@
       "Translation": "to pay; to pay for",
       "PresentConjugations": ["pago", "pagas", "paga", "pagamos", "pagan"],
       "PreteriteConjugations": ["pagué", "pagaste", "pagó", "pagamos", "pagaron"],
+      "ImperfectConjugations": ["pagaba", "pagabas", "pagaba", "pagábamos", "pagaban"],
       "NonPersonalGerund": "pagando"
     },
     {
@@ -3985,6 +4045,7 @@
       "Translation": "to help",
       "PresentConjugations": ["ayudo", "ayudas", "ayuda", "ayudamos", "ayudan"],
       "PreteriteConjugations": ["ayudé", "ayudaste", "ayudó", "ayudamos", "ayudaron"],
+      "ImperfectConjugations": ["ayudaba", "ayudabas", "ayudaba", "ayudábamos", "ayudaban"],
       "NonPersonalGerund": "ayudando"
     },
     {
@@ -3992,6 +4053,7 @@
       "Translation": "to like; to please",
       "PresentConjugations": ["gusto", "gustas", "gusta", "gustamos", "gustan"],
       "PreteriteConjugations": ["gusté", "gustaste", "gustó", "gustamos", "gustaron"],
+      "ImperfectConjugations": ["gustaba", "gustabas", "gustaba", "gustábamos", "gustaban"],
       "NonPersonalGerund": "gustando"
     },
     {
@@ -3999,6 +4061,7 @@
       "Translation": "to listen; to listen to",
       "PresentConjugations": ["escucho", "escuchas", "escucha", "escuchamos", "escuchan"],
       "PreteriteConjugations": ["escuché", "escuchaste", "escuchó", "escuchamos", "escucharon"],
+      "ImperfectConjugations": ["escuchaba", "escuchabas", "escuchaba", "escuchábamos", "escuchaban"],
       "NonPersonalGerund": "escuchando"
     },
     {
@@ -4006,6 +4069,7 @@
       "Translation": "to eat",
       "PresentConjugations": ["como", "comes", "come", "comemos", "comen"],
       "PreteriteConjugations": ["comí", "comiste", "comió", "comimos", "comieron"],
+      "ImperfectConjugations": ["comía", "comías", "comía", "comíamos", "comían"],
       "NonPersonalGerund": "comiendo"
     },
     {
@@ -4013,6 +4077,7 @@
       "Translation": "to drink",
       "PresentConjugations": ["bebo", "bebes", "bebe", "bebemos", "beben"],
       "PreteriteConjugations": ["bebí", "bebiste", "bebió", "bebimos", "bebieron"],
+      "ImperfectConjugations": ["bebía", "bebías", "bebía", "bebíamos", "bebían"],
       "NonPersonalGerund": "bebiendo"
     },
     {
@@ -4020,6 +4085,7 @@
       "Translation": "to sleep",
       "PresentConjugations": ["duermo", "duermes", "duerme", "dormimos", "duermen"],
       "PreteriteConjugations": ["dormí", "dormiste", "durmió", "dormimos", "durmieron"],
+      "ImperfectConjugations": ["dormía", "dormías", "dormía", "dormíamos", "dormían"],
       "NonPersonalGerund": "durmiendo"
     },
     {
@@ -4027,6 +4093,7 @@
       "Translation": "to buy; to purchase",
       "PresentConjugations": ["compro", "compras", "compra", "compramos", "compran"],
       "PreteriteConjugations": ["compré", "compraste", "compró", "compramos", "compraron"],
+      "ImperfectConjugations": ["compraba", "comprabas", "compraba", "comprábamos", "compraban"],
       "NonPersonalGerund": "comprando"
     },
     {
@@ -4034,6 +4101,7 @@
       "Translation": "to drive",
       "PresentConjugations": ["conduzco", "conduces", "conduce", "conducimos", "conducen"],
       "PreteriteConjugations": ["conduje", "condujiste", "condujo", "condujimos", "condujeron"],
+      "ImperfectConjugations": ["conducía", "conducías", "conducía", "conducíamos", "conducían"],
       "NonPersonalGerund": "conduciendo"
     },
     {
@@ -4041,6 +4109,7 @@
       "Translation": "to study",
       "PresentConjugations": ["estudio", "estudias", "estudia", "estudiamos", "estudian"],
       "PreteriteConjugations": ["estudié", "estudiaste", "estudió", "estudiamos", "estudiaron"],
+      "ImperfectConjugations": ["estudiaba", "estudiabas", "estudiaba", "estudiábamos", "estudiaban"],
       "NonPersonalGerund": "estudiando"
     },
     {
@@ -4048,6 +4117,7 @@
       "Translation": "to learn",
       "PresentConjugations": ["aprendo", "aprendes", "aprende", "aprendemos", "aprenden"],
       "PreteriteConjugations": ["aprendí", "aprendiste", "aprendió", "aprendimos", "aprendieron"],
+      "ImperfectConjugations": ["aprendía", "aprendías", "aprendía", "aprendíamos", "aprendían"],
       "NonPersonalGerund": "aprendiendo"
     },
     {
@@ -4055,6 +4125,7 @@
       "Translation": "to ask (a question)",
       "PresentConjugations": ["pregunto", "preguntas", "pregunta", "preguntamos", "preguntan"],
       "PreteriteConjugations": ["pregunté", "preguntaste", "preguntó", "preguntamos", "preguntaron"],
+      "ImperfectConjugations": ["preguntaba", "preguntabas", "preguntaba", "preguntábamos", "preguntaban"],
       "NonPersonalGerund": "preguntando"
     }
   ],
