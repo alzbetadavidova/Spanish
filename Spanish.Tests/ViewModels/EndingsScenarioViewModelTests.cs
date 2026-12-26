@@ -46,7 +46,7 @@ public class EndingsScenarioViewModelTests
             Assert.That(vm.Rows.Select(r => r.Person), Is.EqualTo(Verb.PersonLabels));
             Assert.That(vm.Rows.Select(r => r.Root), Is.All.EqualTo("habl"));
             Assert.That(vm.Rows.Select(r => r.Placeholder), Is.All.EqualTo("ending"));
-            Assert.That(vm.VerbForms!.Rows[0], Is.EqualTo(new VerbFormRow("yo", "yo", "hablo", "hablé", "hablaba")));
+            Assert.That(vm.VerbForms!.Rows[0], Is.EqualTo(new VerbFormRow("yo", "hablo", "hablé", "hablaba")));
             Assert.That(vm.IsChecked, Is.False);
             Assert.That(vm.IsCorrect, Is.False);
             Assert.That(vm.IsIncorrect, Is.False);

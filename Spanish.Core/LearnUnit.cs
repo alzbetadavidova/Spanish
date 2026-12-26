@@ -305,7 +305,8 @@ public class Verb : LearnUnit
     {
         VerbTense.Present => PresentConjugations,
         VerbTense.Preterite => PreteriteConjugations,
-        _ => ImperfectConjugations
+        VerbTense.Imperfect => ImperfectConjugations,
+        _ => throw new ArgumentOutOfRangeException(nameof(tense), tense, null)
     };
 
     protected override Dictionary<ScenarioType, LearnProgress> ProgressOf(ConjugationPart part) =>

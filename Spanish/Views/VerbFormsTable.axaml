@@ -4,24 +4,27 @@
              xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.VerbFormsTable"
              x:DataType="vm:VerbFormsTableViewModel"
-             views:Narrow.Below="480">
+             views:Narrow.Below="440">
 
     <UserControl.Styles>
         <!--
-        Three tenses beside "ellos / ellas / ustedes" leave a phone about 50px a form, less than
-        "estuvieron" needs. Narrow, the person column shows only the first subject (ellos), which
-        gives each tense the room back. Defaults come from styles: a local value would outrank the override.
+        A column per tense beside "ellos / ellas / ustedes" needs about 440px before "hablábamos" fits
+        its column; narrower, Wrap would break it mid-word ("hablába / mos"), which in a language app
+        reads as a wrong form. So a narrow table - every phone, and the typed exercise, whose card is
+        at most about 414px - lists each tense on a line instead, the forms in person order with " · "
+        between them, and the line breaks only between forms. Defaults come from styles: a local value
+        would outrank the narrow override.
         -->
-        <Style Selector="views|VerbFormsTable TextBlock.person">
+        <Style Selector="views|VerbFormsTable StackPanel#Columns">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="views|VerbFormsTable TextBlock.subject">
+        <Style Selector="views|VerbFormsTable ItemsControl#Lines">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="views|VerbFormsTable.narrow TextBlock.person">
+        <Style Selector="views|VerbFormsTable.narrow StackPanel#Columns">
             <Setter Property="IsVisible" Value="False" />
         </Style>
-        <Style Selector="views|VerbFormsTable.narrow TextBlock.subject">
+        <Style Selector="views|VerbFormsTable.narrow ItemsControl#Lines">
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </UserControl.Styles>
@@ -30,7 +33,7 @@
     <Border Background="{DynamicResource SubtleSurface}" CornerRadius="6" Padding="12,8">
         <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
             <TextBlock Text="All forms" FontWeight="SemiBold" />
-            <StackPanel Spacing="4">
+            <StackPanel x:Name="Columns" Spacing="4">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
@@ -52,8 +55,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Person}" Classes="label person" />
-                                <TextBlock Text="{Binding Subject}" Classes="label subject" />
+                                <TextBlock Text="{Binding Person}" Classes="label" />
                                 <TextBlock Grid.Column="1" Text="{Binding Present}" TextWrapping="Wrap" />
                                 <TextBlock Grid.Column="2" Text="{Binding Preterite}" TextWrapping="Wrap" />
                                 <TextBlock Grid.Column="3" Text="{Binding Imperfect}" TextWrapping="Wrap" />
@@ -62,6 +64,16 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
+            <ItemsControl x:Name="Lines" ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:VerbTenseLine">
+                        <StackPanel Margin="0,0,0,6" Spacing="1">
+                            <TextBlock Text="{Binding Tense}" Classes="muted" FontSize="11" />
+                            <TextBlock Text="{Binding Forms}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />

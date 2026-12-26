@@ -16,14 +16,30 @@ public class VerbFormsTableViewModelTests
         {
             Assert.That(table.Rows, Is.EqualTo(new[]
             {
-                new VerbFormRow("yo", "yo", "hablo", "hablé", "hablaba"),
-                new VerbFormRow("tú", "tú", "hablas", "hablaste", "hablabas"),
-                new VerbFormRow("él / ella / usted", "él", "habla", "habló", "hablaba"),
-                new VerbFormRow("nosotros / nosotras", "nosotros", "hablamos", "hablamos", "hablábamos"),
-                new VerbFormRow("ellos / ellas / ustedes", "ellos", "hablan", "hablaron", "hablaban")
+                new VerbFormRow("yo", "hablo", "hablé", "hablaba"),
+                new VerbFormRow("tú", "hablas", "hablaste", "hablabas"),
+                new VerbFormRow("él / ella / usted", "habla", "habló", "hablaba"),
+                new VerbFormRow("nosotros / nosotras", "hablamos", "hablamos", "hablábamos"),
+                new VerbFormRow("ellos / ellas / ustedes", "hablan", "hablaron", "hablaban")
             }));
             Assert.That(table.Gerund, Is.EqualTo("hablando"));
         });
+    }
+
+    [Test]
+    public void Constructor_LinesHoldEachTenseInPersonOrder()
+    {
+        var verb = TestData.Hablar();
+        verb.PreteriteConjugations = Verb.EmptyConjugations();
+
+        var table = new VerbFormsTableViewModel(verb);
+
+        Assert.That(table.Lines, Is.EqualTo(new[]
+        {
+            new VerbTenseLine("Present", "hablo · hablas · habla · hablamos · hablan"),
+            new VerbTenseLine("Preterite", $"{Missing} · {Missing} · {Missing} · {Missing} · {Missing}"),
+            new VerbTenseLine("Imperfect", "hablaba · hablabas · hablaba · hablábamos · hablaban")
+        }));
     }
 
     [Test]

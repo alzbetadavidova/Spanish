@@ -260,7 +260,7 @@ public partial class NounEditorViewModel : WordEditorViewModel
     }
 }
 
-public partial class ConjugationRow(string person, string present, string preterite, string imperfect = "") : ObservableObject
+public partial class ConjugationRow(string person, string present, string preterite, string imperfect) : ObservableObject
 {
     public string Person { get; } = person;
 

@@ -24,6 +24,10 @@ public class LearnLibrary : IJsonOnDeserialized
     /// <summary>Which verb tenses this library already had filled in; 0 for files from before the imperfect.</summary>
     public int FormsVersion { get; set; }
 
+    /// <summary>How the app brings a saved library up to date with the starter data when it loads it.</summary>
+    public static SeedUpgrade<LearnLibrary> StarterUpgrade { get; } =
+        new(library => library.NeedsUpgrade, (library, starter) => library.UpgradeFrom(starter));
+
     /// <summary>Whether the starter data has something this library still lacks; see <see cref="UpgradeFrom"/>.</summary>
     [JsonIgnore]
     public bool NeedsUpgrade => TranslationsVersion < CurrentTranslationsVersion || FormsVersion < CurrentFormsVersion;
@@ -152,22 +156,31 @@ public class LearnLibrary : IJsonOnDeserialized
 
     /// <summary>
     /// Fills in the imperfect of the verbs that have none, so that a library from before the tense can practice it.
-    /// A starter verb takes the starter's forms, which is how ser, ir and ver get theirs; any other verb takes the
-    /// forms the rules give, which is right for every verb but those three. A verb whose infinitive has no rule is
-    /// left empty, and an imperfect with any form filled in is the user's and is never touched.
+    /// A starter verb takes the starter's forms, which is how ser, ir and ver get theirs; any other single-word
+    /// infinitive takes the forms the rules give, which is right for every verb but those three. A phrase (ir a comer)
+    /// or a word without -ar, -er or -ir is left empty: the rules would conjugate its last letters. An imperfect with
+    /// any form filled in is the user's and is never touched.
     /// </summary>
+    /// <remarks>
+    /// Does nothing, and leaves the library out of date, when <paramref name="starter"/> has no verbs: without it ser,
+    /// ir and ver would get the regular forms, and a later load with the real starter could no longer put that right.
+    /// </remarks>
     public void AddMissingImperfect(LearnLibrary starter)
     {
         ArgumentNullException.ThrowIfNull(starter);
+        if (starter.Verbs.Count == 0)
+        {
+            return;
+        }
         var starters = starter.Verbs.ToLookup(v => v.BaseValue.Trim().ToLowerInvariant());
         foreach (var verb in Verbs.Where(v => v.ImperfectConjugations.All(string.IsNullOrWhiteSpace)))
         {
-            var forms = starters[verb.BaseValue.Trim().ToLowerInvariant()]
-                            .Select(s => s.ImperfectConjugations)
-                            .Where(Verb.IsComplete)
-                            .Cast<IReadOnlyList<string>>()
-                            .FirstOrDefault()
-                        ?? VerbFormSuggester.Suggest(verb.BaseValue)?.Imperfect;
+            var word = verb.BaseValue.Trim().ToLowerInvariant();
+            IReadOnlyList<string>? forms = starters[word].Select(s => s.ImperfectConjugations).FirstOrDefault(Verb.IsComplete);
+            if (forms is null && !word.Contains(' '))
+            {
+                forms = VerbFormSuggester.Suggest(word)?.Imperfect;
+            }
             if (forms is not null)
             {
                 verb.ImperfectConjugations = [..forms];

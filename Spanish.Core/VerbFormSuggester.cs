@@ -9,7 +9,8 @@ public record VerbForms(IReadOnlyList<string> Present, IReadOnlyList<string> Pre
     {
         VerbTense.Present => Present,
         VerbTense.Preterite => Preterite,
-        _ => Imperfect
+        VerbTense.Imperfect => Imperfect,
+        _ => throw new ArgumentOutOfRangeException(nameof(tense), tense, null)
     };
 }
 

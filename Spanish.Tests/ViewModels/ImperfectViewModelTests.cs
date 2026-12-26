@@ -97,22 +97,4 @@ public class ImperfectViewModelTests
             Assert.That(settings.Upgraded().VerbScenarioTypes, Does.Not.Contain(ScenarioType.Imperfect));
         });
     }
-
-    [Test]
-    public async Task MainWindow_SettingsSavedBeforeTheImperfect_OfferItInTheSession()
-    {
-        var settingsStore = new InMemoryStore<SessionSettings>(
-            new SessionSettings { VerbScenarioTypes = [ScenarioType.Card, ScenarioType.Present] });
-        var vm = new MainWindowViewModel(new InMemoryStore<LearnLibrary>(_library), settingsStore,
-            new InMemoryStore<AppPreferences>(new AppPreferences()), new FakeThemeHost(), new FakeReminderScheduler(),
-            new SuggestionRequests(), new FakeRandom(), new FakeClock());
-
-        await vm.InitializeAsync();
-
-        var learn = (LearnViewModel)vm.NavItems[0].Page;
-        Assert.That(learn.Settings.VerbScenarios.Where(s => s.IsSelected).Select(s => s.Value), Is.EqualTo(new[]
-        {
-            ScenarioType.Card, ScenarioType.Present, ScenarioType.Imperfect, ScenarioType.ImperfectEndings
-        }));
-    }
 }

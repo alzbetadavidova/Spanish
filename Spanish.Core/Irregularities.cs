@@ -149,11 +149,12 @@ public static class Irregularities
     }
 
     /// <summary>The kind of irregularity a tense breaks the rules with.</summary>
-    internal static IrregularityKind KindOf(VerbTense tense) => tense switch
+    public static IrregularityKind KindOf(VerbTense tense) => tense switch
     {
         VerbTense.Present => IrregularityKind.IrregularPresent,
         VerbTense.Preterite => IrregularityKind.IrregularPreterite,
-        _ => IrregularityKind.IrregularImperfect
+        VerbTense.Imperfect => IrregularityKind.IrregularImperfect,
+        _ => throw new ArgumentOutOfRangeException(nameof(tense), tense, null)
     };
 
     private static bool EndsWith(string word, char letter) => char.ToLowerInvariant(word[^1]) == letter;

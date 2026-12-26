@@ -101,10 +101,14 @@ public class ImperfectTenseTests
         });
     }
 
+    /// <summary>pedir with an imperfect entered wrongly in él and ellos, as a hand-edited file might hold it.</summary>
+    private static Verb PartlyIrregular() =>
+        WithImperfect("pedir", "pedía", "pedías", "pidía", "pedíamos", "pidían");
+
     [Test]
-    public void Verb_PartsOf_TheImperfectIsNeverSplit()
+    public void Verb_PartsOf_ImperfectBrokenInEveryPersonOrNone_IsWhole()
     {
-        // Its irregular verbs break the rule in every person, so there is no regular part to tell apart.
+        // ser, ir and ver break the rule in every person, so there is no regular part to tell apart.
         Assert.Multiple(() =>
         {
             Assert.That(TestData.Hablar().PartsOf(ScenarioType.Imperfect), Is.EqualTo(new[] { ConjugationPart.All }));
@@ -113,13 +117,36 @@ public class ImperfectTenseTests
     }
 
     [Test]
-    public void IsConjugation_TheImperfectScenarios()
+    public void Verb_PartsOf_ImperfectBrokenInSomePersons_IsSplitLikeTheOtherTenses()
     {
         Assert.Multiple(() =>
         {
-            Assert.That(ScenarioType.Imperfect.IsConjugation(), Is.True);
-            Assert.That(ScenarioType.ImperfectEndings.IsConjugation(), Is.True);
+            Assert.That(PartlyIrregular().PartsOf(ScenarioType.Imperfect),
+                Is.EqualTo(new[] { ConjugationPart.Regular, ConjugationPart.Irregular }));
+            // The endings drill asks every person at once, so it is never split.
+            Assert.That(PartlyIrregular().PartsOf(ScenarioType.ImperfectEndings), Is.EqualTo(new[] { ConjugationPart.All }));
         });
+    }
+
+    [Test]
+    public void VerbTenseSwitches_UnknownTense_Throw()
+    {
+        const VerbTense unknown = (VerbTense)99;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(() => VerbFormSuggester.Suggest("hablar")!.Of(unknown), Throws.TypeOf<ArgumentOutOfRangeException>());
+            Assert.That(() => TestData.Hablar().ConjugationsOf(unknown), Throws.TypeOf<ArgumentOutOfRangeException>());
+            Assert.That(() => Irregularities.KindOf(unknown), Throws.TypeOf<ArgumentOutOfRangeException>());
+        });
+    }
+
+    [TestCase(VerbTense.Present, IrregularityKind.IrregularPresent)]
+    [TestCase(VerbTense.Preterite, IrregularityKind.IrregularPreterite)]
+    [TestCase(VerbTense.Imperfect, IrregularityKind.IrregularImperfect)]
+    public void KindOf_EachTense(VerbTense tense, IrregularityKind expected)
+    {
+        Assert.That(Irregularities.KindOf(tense), Is.EqualTo(expected));
     }
 
     // --- Families and rules ---
@@ -165,6 +192,21 @@ public class ImperfectTenseTests
     public void Of_RegularImperfect_IsNull()
     {
         Assert.That(VerbFamilies.Of(TestData.Hablar(), VerbTense.Imperfect), Is.Null);
+    }
+
+    [TestCase("tener", "tuve tuviste tuvo tuvimos tuvieron")] // reads as the strong preterite
+    [TestCase("pedir", "pedía pedías pidía pedíamos pidían")] // reads as a stem change in él and ellos
+    public void Of_ImperfectThatLooksLikeAFamily_IsStillNull(string infinitive, string forms)
+    {
+        // The imperfect has no families, so a form entered wrongly must not borrow a preterite family's note.
+        var verb = WithImperfect(infinitive, forms.Split(' '));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(VerbFamilies.Of(verb, VerbTense.Imperfect), Is.Null);
+            Assert.That(Factory(verb).Create(verb, ScenarioType.ImperfectEndings, Direction.Mixed).Notes.Select(n => n.Kind),
+                Is.All.EqualTo(IrregularityKind.IrregularImperfect));
+        });
     }
 
     [Test]
@@ -233,6 +275,20 @@ public class ImperfectTenseTests
             Assert.That(scenario.PromptDetail, Is.EqualTo("yo"));
             Assert.That(scenario.ExpectedAnswers, Is.EqualTo(new[] { "hablaba", "Yo hablaba" }));
             Assert.That(scenario.Notes, Is.Empty);
+        });
+    }
+
+    [Test]
+    public void Create_ImperfectIrregularPart_AsksOnlyAPersonThatBreaksTheRule()
+    {
+        var pedir = PartlyIrregular();
+
+        var scenario = (TypedScenario)Factory(pedir).Create(pedir, ScenarioType.Imperfect, Direction.Mixed, ConjugationPart.Irregular);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(scenario.Part, Is.EqualTo(ConjugationPart.Irregular));
+            Assert.That(scenario.ExpectedAnswers[0], Is.EqualTo("pidía"));
         });
     }
 
@@ -375,7 +431,7 @@ public class ImperfectTenseTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(library.Verbs[0].Translation.Contains("to talk"), Is.EqualTo(translationsAdded));
+            Assert.That(library.Verbs[0].Translation, Is.EqualTo(translationsAdded ? "to speak; to talk" : "to speak"));
             Assert.That(Verb.IsComplete(library.Verbs[1].ImperfectConjugations), Is.EqualTo(formsAdded));
             Assert.That(library.NeedsUpgrade, Is.False);
         });
@@ -390,6 +446,9 @@ public class ImperfectTenseTests
             Assert.That(() => new LearnLibrary().AddMissingImperfect(null!), Throws.ArgumentNullException);
         });
     }
+
+    /// <summary>A starter with ser, the least a real starter has.</summary>
+    private static LearnLibrary Starter() => new() { Verbs = [WithImperfect("ser", Era)] };
 
     [Test]
     public void AddMissingImperfect_StarterVerb_TakesTheStartersForms()
@@ -412,7 +471,7 @@ public class ImperfectTenseTests
     {
         var library = new LearnLibrary { Verbs = [new Verb { BaseValue = "bailar", Translation = "to dance" }] };
 
-        library.AddMissingImperfect(new LearnLibrary());
+        library.AddMissingImperfect(Starter());
 
         Assert.That(library.Verbs[0].ImperfectConjugations,
             Is.EqualTo(new[] { "bailaba", "bailabas", "bailaba", "bailábamos", "bailaban" }));
@@ -430,11 +489,77 @@ public class ImperfectTenseTests
     }
 
     [Test]
+    public void AddMissingImperfect_WhitespaceOnlyImperfect_TakesTheRegularForms()
+    {
+        var library = new LearnLibrary { Verbs = [WithImperfect("bailar", " ", "", "", "", "")] };
+
+        library.AddMissingImperfect(Starter());
+
+        Assert.That(library.Verbs[0].ImperfectConjugations[0], Is.EqualTo("bailaba"));
+    }
+
+    [TestCase("ir a comer")]
+    [TestCase("dejar de fumar")]
+    public void AddMissingImperfect_Phrase_StaysEmpty(string phrase)
+    {
+        // The rules would conjugate the phrase's last letters: "ir a comía".
+        var library = new LearnLibrary { Verbs = [new Verb { BaseValue = phrase }] };
+
+        library.AddMissingImperfect(Starter());
+
+        Assert.That(library.Verbs[0].ImperfectConjugations, Is.EqualTo(Verb.EmptyConjugations()));
+    }
+
+    [Test]
+    public void AddMissingImperfect_StarterWithoutVerbs_ChangesNothingAndStaysOutOfDate()
+    {
+        var library = new LearnLibrary { Verbs = [new Verb { BaseValue = "ser" }] };
+
+        library.AddMissingImperfect(new LearnLibrary());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(library.Verbs[0].ImperfectConjugations, Is.EqualTo(Verb.EmptyConjugations()));
+            Assert.That(library.FormsVersion, Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task StarterUpgrade_ALibraryFileFromBeforeTheImperfect_IsFilledInWhenLoaded()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"spanish-imperfect-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var file = Path.Combine(directory, "library.json");
+            await File.WriteAllTextAsync(file, $$"""
+                {"TranslationsVersion":{{LearnLibrary.CurrentTranslationsVersion}},
+                 "Verbs":[{"BaseValue":"ser","Translation":"to be"},{"BaseValue":"bailar","Translation":"to dance"}]}
+                """);
+            var store = new JsonFileStore<LearnLibrary>(file, () => File.OpenRead(SeedLibrary.Path), () => new LearnLibrary(),
+                _clock, LearnLibrary.StarterUpgrade);
+
+            var library = (await store.LoadAsync()).Value;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(library.Verbs[0].ImperfectConjugations, Is.EqualTo(Era));
+                Assert.That(library.Verbs[1].ImperfectConjugations[3], Is.EqualTo("bailábamos"));
+                Assert.That(library.FormsVersion, Is.EqualTo(LearnLibrary.CurrentFormsVersion));
+            });
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Test]
     public void AddMissingImperfect_NoInfinitive_StaysEmpty()
     {
         var library = new LearnLibrary { Verbs = [new Verb { BaseValue = "llamarse" }] };
 
-        library.AddMissingImperfect(new LearnLibrary());
+        library.AddMissingImperfect(Starter());
 
         Assert.That(library.Verbs[0].ImperfectConjugations, Is.EqualTo(Verb.EmptyConjugations()));
     }
@@ -445,7 +570,7 @@ public class ImperfectTenseTests
         string[] started = ["hablaba", "", "", "", ""];
         var library = new LearnLibrary { Verbs = [WithImperfect("hablar", started)] };
 
-        library.AddMissingImperfect(new LearnLibrary());
+        library.AddMissingImperfect(Starter());
 
         Assert.That(library.Verbs[0].ImperfectConjugations, Is.EqualTo(started));
     }
@@ -459,6 +584,7 @@ public class ImperfectTenseTests
 
         Assert.Multiple(() =>
         {
+            Assert.That(seed.Verbs, Has.Count.EqualTo(70));
             Assert.That(seed.FormsVersion, Is.EqualTo(LearnLibrary.CurrentFormsVersion));
             Assert.That(seed.NeedsUpgrade, Is.False);
             Assert.That(seed.Verbs.Where(v => !v.CanPractice(ScenarioType.Imperfect)).Select(v => v.BaseValue), Is.Empty);
@@ -490,51 +616,77 @@ public class ImperfectTenseTests
         Assert.That(settings.Upgraded(), Is.SameAs(settings));
     }
 
-    [Test]
-    public void Upgraded_SettingsThatPracticeTenses_AddTheImperfectOnce()
+    [TestCase(new[] { ScenarioType.Card, ScenarioType.Present, ScenarioType.PresentEndings },
+        new[] { ScenarioType.Card, ScenarioType.Present, ScenarioType.PresentEndings, ScenarioType.Imperfect, ScenarioType.ImperfectEndings })]
+    [TestCase(new[] { ScenarioType.Preterite }, new[] { ScenarioType.Preterite, ScenarioType.Imperfect })]
+    [TestCase(new[] { ScenarioType.PreteriteEndings }, new[] { ScenarioType.PreteriteEndings, ScenarioType.ImperfectEndings })]
+    [TestCase(new[] { ScenarioType.Present, ScenarioType.Imperfect }, new[] { ScenarioType.Present, ScenarioType.Imperfect })]
+    [TestCase(new[] { ScenarioType.Card, ScenarioType.Gerund }, new[] { ScenarioType.Card, ScenarioType.Gerund })]
+    public void Upgraded_AddsEachNewScenarioOnlyWhereItsSkillIsPracticed(ScenarioType[] saved, ScenarioType[] expected)
     {
-        var settings = new SessionSettings { VerbScenarioTypes = [ScenarioType.Card, ScenarioType.Present, ScenarioType.Imperfect] };
-
-        var upgraded = settings.Upgraded();
+        // Someone who turned off every endings drill, or every tense, said they don't want one.
+        var upgraded = new SessionSettings { VerbScenarioTypes = saved }.Upgraded();
 
         Assert.Multiple(() =>
         {
-            Assert.That(upgraded.VerbScenarioTypes, Is.EqualTo(new[]
-            {
-                ScenarioType.Card, ScenarioType.Present, ScenarioType.Imperfect, ScenarioType.ImperfectEndings
-            }));
+            Assert.That(upgraded.VerbScenarioTypes, Is.EqualTo(expected));
             Assert.That(upgraded.ScenariosVersion, Is.EqualTo(SessionSettings.CurrentScenariosVersion));
             Assert.That(upgraded.Upgraded(), Is.SameAs(upgraded));
         });
     }
 
     [Test]
-    public void Upgraded_SettingsThatPracticeNoTense_StayWithoutConjugation()
+    public void Deserialize_ASettingsFileWrittenBeforeTheImperfect_GetsIt()
     {
-        var settings = new SessionSettings { VerbScenarioTypes = [ScenarioType.Card, ScenarioType.Gerund] };
-
-        var upgraded = settings.Upgraded();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(upgraded.VerbScenarioTypes, Is.EqualTo(new[] { ScenarioType.Card, ScenarioType.Gerund }));
-            Assert.That(upgraded.ScenariosVersion, Is.EqualTo(SessionSettings.CurrentScenariosVersion));
-        });
-    }
-
-    [Test]
-    public void Deserialize_ASettingsFileWrittenBeforeTheImperfect_GetsItWhenUpgraded()
-    {
-        // What every settings.json already on disk looks like: its own verb list and no version.
+        // What every settings.json already on disk looks like: its own verb list and no version. The app and the
+        // phone's reminder both read it, so the upgrade happens as it is read.
         const string json = """{"VerbScenarioTypes":["Card","Fill","Present","Preterite"]}""";
 
         var settings = JsonSerializer.Deserialize<SessionSettings>(json, JsonFileStore<SessionSettings>.Options)!;
 
         Assert.Multiple(() =>
         {
-            Assert.That(settings.ScenariosVersion, Is.Zero);
-            Assert.That(settings.Upgraded().VerbScenarioTypes, Does.Contain(ScenarioType.Imperfect));
+            Assert.That(settings.VerbScenarioTypes, Is.EqualTo(new[]
+            {
+                ScenarioType.Card, ScenarioType.Fill, ScenarioType.Present, ScenarioType.Preterite, ScenarioType.Imperfect
+            }));
+            Assert.That(settings.ScenariosVersion, Is.EqualTo(SessionSettings.CurrentScenariosVersion));
         });
+    }
+
+    [Test]
+    public void Deserialize_SettingsSavedAfterTheImperfectWithoutIt_StayWithoutIt()
+    {
+        var saved = new SessionSettings
+        {
+            VerbScenarioTypes = [ScenarioType.Present],
+            ScenariosVersion = SessionSettings.CurrentScenariosVersion
+        };
+
+        var json = JsonSerializer.Serialize(saved, JsonFileStore<SessionSettings>.Options);
+        var read = JsonSerializer.Deserialize<SessionSettings>(json, JsonFileStore<SessionSettings>.Options)!;
+
+        Assert.That(read.VerbScenarioTypes, Is.EqualTo(new[] { ScenarioType.Present }));
+    }
+
+    [Test]
+    public void Session_AKnownWordsNewImperfect_ComesWhenNothingIsDue()
+    {
+        // hablar was met by its card: the imperfect costs no new word, so even a day with no room for new words asks it.
+        var hablar = TestData.Hablar();
+        hablar.RecordAnswer(ScenarioType.Card, true, _clock.Now);
+        var library = new LearnLibrary { Verbs = [hablar] };
+        var settings = new SessionSettings
+        {
+            IncludeNumerals = false,
+            VerbScenarioTypes = [ScenarioType.Card, ScenarioType.Imperfect],
+            NewWordsPerDay = 0
+        };
+        var random = new FakeRandom();
+
+        var next = new LearnSession(library, settings, new ScenarioFactory(random, library), random, _clock).Next();
+
+        Assert.That(next!.Type, Is.EqualTo(ScenarioType.Imperfect));
     }
 
     [Test]

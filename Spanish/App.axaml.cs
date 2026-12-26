@@ -47,9 +47,7 @@ public partial class App : Application
             OpenSeedLibrary,
             () => new LearnLibrary(),
             clock,
-            new SeedUpgrade<LearnLibrary>(
-                library => library.NeedsUpgrade,
-                (library, starter) => library.UpgradeFrom(starter)));
+            LearnLibrary.StarterUpgrade);
         var preferencesStore = new JsonFileStore<AppPreferences>(
             AppPaths.Preferences,
             openSeed: null,
