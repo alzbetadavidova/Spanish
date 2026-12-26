@@ -9,7 +9,8 @@ public enum IrregularityKind
     IrregularAdjectiveForms, // española
     IrregularPresent, // tengo
     IrregularPreterite, // tuve
-    IrregularGerund // yendo
+    IrregularGerund, // yendo
+    IrregularImperfect // era
 }
 
 /// <summary>A way a word breaks the usual rules, with the reason shown to the learner.</summary>
@@ -55,6 +56,7 @@ public static class Irregularities
         ScenarioType.Plural => kind == IrregularityKind.IrregularPlural,
         ScenarioType.Present or ScenarioType.PresentEndings => kind == IrregularityKind.IrregularPresent,
         ScenarioType.Preterite or ScenarioType.PreteriteEndings => kind == IrregularityKind.IrregularPreterite,
+        ScenarioType.Imperfect or ScenarioType.ImperfectEndings => kind == IrregularityKind.IrregularImperfect,
         ScenarioType.Gerund => kind == IrregularityKind.IrregularGerund,
         ScenarioType.PairWithNoun => kind == IrregularityKind.IrregularAdjectiveForms,
         _ => false
@@ -116,8 +118,10 @@ public static class Irregularities
             return result;
         }
 
-        AddTense(result, IrregularityKind.IrregularPresent, "present", verb.PresentConjugations, regular.Present);
-        AddTense(result, IrregularityKind.IrregularPreterite, "preterite", verb.PreteriteConjugations, regular.Preterite);
+        foreach (var tense in Enum.GetValues<VerbTense>())
+        {
+            AddTense(result, KindOf(tense), tense.ToString().ToLowerInvariant(), verb.ConjugationsOf(tense), regular.Of(tense));
+        }
         var gerund = verb.NonPersonalGerund.Trim();
         if (gerund.Length > 0 && !MatchesRule(gerund, regular.Gerund))
         {
@@ -143,6 +147,14 @@ public static class Irregularities
             result.Add(new(kind, $"Irregular {tense}: {string.Join(" · ", irregular)}."));
         }
     }
+
+    /// <summary>The kind of irregularity a tense breaks the rules with.</summary>
+    internal static IrregularityKind KindOf(VerbTense tense) => tense switch
+    {
+        VerbTense.Present => IrregularityKind.IrregularPresent,
+        VerbTense.Preterite => IrregularityKind.IrregularPreterite,
+        _ => IrregularityKind.IrregularImperfect
+    };
 
     private static bool EndsWith(string word, char letter) => char.ToLowerInvariant(word[^1]) == letter;
 

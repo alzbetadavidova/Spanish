@@ -32,6 +32,7 @@ public static class DisplayNames
         ScenarioType.TextToNumber => "To digits",
         ScenarioType.PresentEndings => "Present endings",
         ScenarioType.PreteriteEndings => "Preterite endings",
+        ScenarioType.ImperfectEndings => "Imperfect endings",
         _ => type.ToString()
     };
 }

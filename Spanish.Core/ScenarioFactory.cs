@@ -7,6 +7,9 @@ public class ScenarioFactory(IRandomSource random, LearnLibrary library)
     public const string NumberToTextInstruction = "Write it in Spanish words";
     public const string TextToNumberInstruction = "Write it in digits";
 
+    /// <summary>Names what the tense says, since "imperfect" alone tells a learner little.</summary>
+    public const string ImperfectInstruction = "Conjugate · imperfect (was …ing, used to)";
+
     /// <summary>How many other verbs of a family a note names.</summary>
     public const int MaxAlikeVerbs = 3;
 
@@ -41,6 +44,9 @@ public class ScenarioFactory(IRandomSource random, LearnLibrary library)
                 verb.PresentConjugations, VerbFormSuggester.Suggest(verb.BaseValue)?.Present),
             (Verb verb, ScenarioType.PreteriteEndings) => CreateEndings(verb, type, "Fill in the endings · preterite (past)",
                 verb.PreteriteConjugations, VerbFormSuggester.Suggest(verb.BaseValue)?.Preterite),
+            (Verb verb, ScenarioType.Imperfect) => CreateConjugation(verb, type, ImperfectInstruction, verb.ImperfectConjugations, part),
+            (Verb verb, ScenarioType.ImperfectEndings) => CreateEndings(verb, type, "Fill in the endings · imperfect",
+                verb.ImperfectConjugations, VerbFormSuggester.Suggest(verb.BaseValue)?.Imperfect),
             (Adjective adjective, ScenarioType.PairWithNoun) => CreatePair(adjective),
             (Preposition preposition, ScenarioType.PairWithNoun) => CreatePrepositionPair(preposition),
             (Numeral numeral, ScenarioType.NumberToText or ScenarioType.TextToNumber) => CreateNumeral(numeral, type),
@@ -70,8 +76,7 @@ public class ScenarioFactory(IRandomSource random, LearnLibrary library)
             .Take(MaxAlikeVerbs)
             .ToList();
         var like = alike.Count == 0 ? string.Empty : $", like {string.Join(", ", alike)}";
-        var kind = tense == VerbTense.Present ? IrregularityKind.IrregularPresent : IrregularityKind.IrregularPreterite;
-        return [new Irregularity(kind, $"{family.Description}{like}.")];
+        return [new Irregularity(Irregularities.KindOf(tense), $"{family.Description}{like}.")];
     }
 
     private Direction Resolve(Direction direction) => direction == Direction.Mixed

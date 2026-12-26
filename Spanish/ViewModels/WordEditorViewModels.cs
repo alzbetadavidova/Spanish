@@ -260,7 +260,7 @@ public partial class NounEditorViewModel : WordEditorViewModel
     }
 }
 
-public partial class ConjugationRow(string person, string present, string preterite) : ObservableObject
+public partial class ConjugationRow(string person, string present, string preterite, string imperfect = "") : ObservableObject
 {
     public string Person { get; } = person;
 
@@ -269,6 +269,9 @@ public partial class ConjugationRow(string person, string present, string preter
 
     [ObservableProperty]
     private string _preterite = preterite;
+
+    [ObservableProperty]
+    private string _imperfect = imperfect;
 }
 
 public partial class VerbEditorViewModel : WordEditorViewModel
@@ -278,9 +281,10 @@ public partial class VerbEditorViewModel : WordEditorViewModel
     {
         var present = existing?.PresentConjugations ?? Verb.EmptyConjugations();
         var preterite = existing?.PreteriteConjugations ?? Verb.EmptyConjugations();
+        var imperfect = existing?.ImperfectConjugations ?? Verb.EmptyConjugations();
         for (var i = 0; i < Verb.PersonCount; i++)
         {
-            Conjugations.Add(new ConjugationRow(Verb.PersonLabels[i], At(present, i), At(preterite, i)));
+            Conjugations.Add(new ConjugationRow(Verb.PersonLabels[i], At(present, i), At(preterite, i), At(imperfect, i)));
         }
         _gerund = existing?.NonPersonalGerund ?? string.Empty;
     }
@@ -299,6 +303,7 @@ public partial class VerbEditorViewModel : WordEditorViewModel
     {
         PresentConjugations = Conjugations.Select(c => c.Present.Trim()).ToArray(),
         PreteriteConjugations = Conjugations.Select(c => c.Preterite.Trim()).ToArray(),
+        ImperfectConjugations = Conjugations.Select(c => c.Imperfect.Trim()).ToArray(),
         NonPersonalGerund = Gerund.Trim()
     };
 
@@ -308,7 +313,8 @@ public partial class VerbEditorViewModel : WordEditorViewModel
         var messages = new[]
             {
                 Message(errors, nameof(Verb.PresentConjugations)),
-                Message(errors, nameof(Verb.PreteriteConjugations))
+                Message(errors, nameof(Verb.PreteriteConjugations)),
+                Message(errors, nameof(Verb.ImperfectConjugations))
             }
             .OfType<string>()
             .ToList();

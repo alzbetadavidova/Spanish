@@ -1,7 +1,17 @@
 namespace Spanish.Core;
 
 /// <summary>The forms of a verb in the order of <see cref="Verb.PersonLabels"/>.</summary>
-public record VerbForms(IReadOnlyList<string> Present, IReadOnlyList<string> Preterite, string Gerund);
+public record VerbForms(IReadOnlyList<string> Present, IReadOnlyList<string> Preterite, IReadOnlyList<string> Imperfect,
+    string Gerund)
+{
+    /// <summary>The forms of <paramref name="tense"/>.</summary>
+    public IReadOnlyList<string> Of(VerbTense tense) => tense switch
+    {
+        VerbTense.Present => Present,
+        VerbTense.Preterite => Preterite,
+        _ => Imperfect
+    };
+}
 
 /// <summary>
 /// Conjugates a spanish verb with the regular rules. The spelling changes -car → qué, -gar → gué and
@@ -43,11 +53,14 @@ public static class VerbFormSuggester
         return new VerbForms(
             [stem + "o", stem + "as", stem + "a", stem + "amos", stem + "an"],
             [preteriteYo, stem + "aste", stem + "ó", stem + "amos", stem + "aron"],
+            [stem + "aba", stem + "abas", stem + "aba", stem + "ábamos", stem + "aban"],
             stem + "ando");
     }
 
+    /// <summary>-er and -ir verbs share the preterite and the imperfect; only nosotros of the present tells them apart.</summary>
     private static VerbForms ErIr(string stem, string nosotros) => new(
         [stem + "o", stem + "es", stem + "e", stem + nosotros, stem + "en"],
         [stem + "í", stem + "iste", stem + "ió", stem + "imos", stem + "ieron"],
+        [stem + "ía", stem + "ías", stem + "ía", stem + "íamos", stem + "ían"],
         stem + "iendo");
 }

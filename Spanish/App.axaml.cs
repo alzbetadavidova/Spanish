@@ -48,8 +48,8 @@ public partial class App : Application
             () => new LearnLibrary(),
             clock,
             new SeedUpgrade<LearnLibrary>(
-                library => library.TranslationsVersion < LearnLibrary.CurrentTranslationsVersion,
-                (library, starter) => library.AddMissingTranslations(starter)));
+                library => library.NeedsUpgrade,
+                (library, starter) => library.UpgradeFrom(starter)));
         var preferencesStore = new JsonFileStore<AppPreferences>(
             AppPaths.Preferences,
             openSeed: null,

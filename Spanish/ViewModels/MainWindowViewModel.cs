@@ -89,7 +89,8 @@ public partial class MainWindowViewModel(
         }
 
         Context = new LibraryContext(library.Value, libraryStore);
-        var learn = new LearnViewModel(Context, settingsStore, settings.Value, random, clock, appearance, reminder);
+        // Upgraded on every load rather than saved straight away: it changes nothing once the user saves their choice.
+        var learn = new LearnViewModel(Context, settingsStore, settings.Value.Upgraded(), random, clock, appearance, reminder);
         NavItems =
         [
             new("Learn", "M12 3L1 9l11 6 9-4.9V17h2V9L12 3z", learn),

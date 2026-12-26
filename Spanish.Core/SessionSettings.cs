@@ -10,8 +10,18 @@ public record SessionSettings
     public static readonly IReadOnlyList<ScenarioType> DefaultVerbScenarioTypes =
     [
         ScenarioType.Card, ScenarioType.Fill, ScenarioType.Present, ScenarioType.Preterite,
-        ScenarioType.PresentEndings, ScenarioType.PreteriteEndings
+        ScenarioType.PresentEndings, ScenarioType.PreteriteEndings, ScenarioType.Imperfect, ScenarioType.ImperfectEndings
     ];
+
+    /// <summary>
+    /// Raise it, and add the step to <see cref="Upgraded"/>, when a new scenario should reach the settings people
+    /// already saved. Settings files keep the chosen scenarios as a list, so a new default would otherwise never
+    /// reach them.
+    /// </summary>
+    public const int CurrentScenariosVersion = 1;
+
+    /// <summary>The verb scenarios added in version 1: the imperfect, mixed into every session like the other tenses.</summary>
+    private static readonly ScenarioType[] AddedInVersion1 = [ScenarioType.Imperfect, ScenarioType.ImperfectEndings];
 
     public static readonly IReadOnlyList<ScenarioType> DefaultAdjectiveScenarioTypes =
         [ScenarioType.Card, ScenarioType.Fill, ScenarioType.PairWithNoun];
@@ -74,6 +84,12 @@ public record SessionSettings
         init => _topics = value ?? [];
     }
 
+    /// <summary>
+    /// Which new scenarios these settings were already offered; 0 for files from before the imperfect. Whoever saves
+    /// settings the user chose sets it to <see cref="CurrentScenariosVersion"/>, so that a scenario turned off stays off.
+    /// </summary>
+    public int ScenariosVersion { get; init; }
+
     public SessionOrder Order { get; init; } = SessionOrder.LeastLearned;
     public Direction Direction { get; init; } = Direction.Mixed;
 
@@ -113,6 +129,25 @@ public record SessionSettings
         WordKind.Numeral => NumeralScenarioTypes,
         _ => []
     };
+
+    /// <summary>
+    /// Turns on the scenarios added since these settings were saved, once: the imperfect joins the verb scenarios
+    /// unless verbs are practiced in none of the tenses. Returns this instance when it is up to date.
+    /// </summary>
+    public SessionSettings Upgraded()
+    {
+        if (ScenariosVersion >= CurrentScenariosVersion)
+        {
+            return this;
+        }
+        // Someone who practices verbs only by meaning has said they don't want conjugation in their sessions.
+        var practicesTenses = VerbScenarioTypes.Any(t => VerbFamilies.TenseOf(t) is not null);
+        return this with
+        {
+            VerbScenarioTypes = practicesTenses ? VerbScenarioTypes.Union(AddedInVersion1).ToList() : VerbScenarioTypes,
+            ScenariosVersion = CurrentScenariosVersion
+        };
+    }
 
     /// <summary>
     /// Drops topics the library no longer has and uses the library's spelling.

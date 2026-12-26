@@ -1,8 +1,30 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Spanish.ViewModels"
+             xmlns:views="using:Spanish.Views"
              x:Class="Spanish.Views.VerbFormsTable"
-             x:DataType="vm:VerbFormsTableViewModel">
+             x:DataType="vm:VerbFormsTableViewModel"
+             views:Narrow.Below="480">
+
+    <UserControl.Styles>
+        <!--
+        Three tenses beside "ellos / ellas / ustedes" leave a phone about 50px a form, less than
+        "estuvieron" needs. Narrow, the person column shows only the first subject (ellos), which
+        gives each tense the room back. Defaults come from styles: a local value would outrank the override.
+        -->
+        <Style Selector="views|VerbFormsTable TextBlock.person">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="views|VerbFormsTable TextBlock.subject">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|VerbFormsTable.narrow TextBlock.person">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="views|VerbFormsTable.narrow TextBlock.subject">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
 
     <!-- All forms of a verb, laid out like the verb editor; the host decides when it is shown. -->
     <Border Background="{DynamicResource SubtleSurface}" CornerRadius="6" Padding="12,8">
@@ -14,9 +36,11 @@
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="1" Text="Present" Classes="muted" TextWrapping="Wrap" />
                     <TextBlock Grid.Column="2" Text="Preterite" Classes="muted" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="3" Text="Imperfect" Classes="muted" TextWrapping="Wrap" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemTemplate>
@@ -26,10 +50,13 @@
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="Person" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Person}" Classes="label" />
+                                <TextBlock Text="{Binding Person}" Classes="label person" />
+                                <TextBlock Text="{Binding Subject}" Classes="label subject" />
                                 <TextBlock Grid.Column="1" Text="{Binding Present}" TextWrapping="Wrap" />
                                 <TextBlock Grid.Column="2" Text="{Binding Preterite}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="3" Text="{Binding Imperfect}" TextWrapping="Wrap" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

@@ -97,6 +97,7 @@ public static class TestData
         Translation = "to speak; talk",
         PresentConjugations = ["hablo", "hablas", "habla", "hablamos", "hablan"],
         PreteriteConjugations = ["hablé", "hablaste", "habló", "hablamos", "hablaron"],
+        ImperfectConjugations = ["hablaba", "hablabas", "hablaba", "hablábamos", "hablaban"],
         NonPersonalGerund = "hablando",
         Topics = ["city"]
     };

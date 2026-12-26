@@ -197,7 +197,7 @@ public class ScenarioTypeExtensionsTests
         Assert.That(Enum.GetValues<ScenarioType>().Where(t => t.IsConjugation()), Is.EquivalentTo(new[]
         {
             ScenarioType.Present, ScenarioType.Preterite, ScenarioType.Gerund,
-            ScenarioType.PresentEndings, ScenarioType.PreteriteEndings
+            ScenarioType.PresentEndings, ScenarioType.PreteriteEndings, ScenarioType.Imperfect, ScenarioType.ImperfectEndings
         }));
     }
 }

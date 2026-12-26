@@ -107,6 +107,8 @@ public partial class SessionSettingsViewModel : ObservableObject
         AdjectiveScenarioTypes = Selected(AdjectiveScenarios),
         PrepositionScenarioTypes = Selected(PrepositionScenarios),
         NumeralScenarioTypes = Selected(NumeralScenarios),
+        // Every scenario was on offer here, so a new one left unticked stays unticked.
+        ScenariosVersion = SessionSettings.CurrentScenariosVersion,
         Topics = Selected(Topics),
         Order = SelectedOrder.Value,
         NewWordsPerDay = SelectedNewWordLimit.Value,

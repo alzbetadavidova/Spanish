@@ -232,7 +232,7 @@ public class Verb : LearnUnit
     private static readonly ScenarioType[] Scenarios =
     [
         ScenarioType.Card, ScenarioType.Fill, ScenarioType.Present, ScenarioType.Preterite, ScenarioType.Gerund,
-        ScenarioType.PresentEndings, ScenarioType.PreteriteEndings
+        ScenarioType.PresentEndings, ScenarioType.PreteriteEndings, ScenarioType.Imperfect, ScenarioType.ImperfectEndings
     ];
 
     /// <summary>Maps each subject to its index in the conjugation arrays.</summary>
@@ -258,6 +258,8 @@ public class Verb : LearnUnit
     public string[] PresentConjugations { get => _presentConjugations; set => _presentConjugations = value ?? EmptyConjugations(); }
     private string[] _preteriteConjugations = EmptyConjugations();
     public string[] PreteriteConjugations { get => _preteriteConjugations; set => _preteriteConjugations = value ?? EmptyConjugations(); }
+    private string[] _imperfectConjugations = EmptyConjugations();
+    public string[] ImperfectConjugations { get => _imperfectConjugations; set => _imperfectConjugations = value ?? EmptyConjugations(); }
     private string _nonPersonalGerund = string.Empty;
     public string NonPersonalGerund { get => _nonPersonalGerund; set => _nonPersonalGerund = value ?? string.Empty; }
 
@@ -294,7 +296,16 @@ public class Verb : LearnUnit
     {
         ScenarioType.Present => VerbFamilies.PartsOf(this, VerbTense.Present),
         ScenarioType.Preterite => VerbFamilies.PartsOf(this, VerbTense.Preterite),
+        ScenarioType.Imperfect => VerbFamilies.PartsOf(this, VerbTense.Imperfect),
         _ => base.PartsOf(type)
+    };
+
+    /// <summary>The stored forms of <paramref name="tense"/>.</summary>
+    public string[] ConjugationsOf(VerbTense tense) => tense switch
+    {
+        VerbTense.Present => PresentConjugations,
+        VerbTense.Preterite => PreteriteConjugations,
+        _ => ImperfectConjugations
     };
 
     protected override Dictionary<ScenarioType, LearnProgress> ProgressOf(ConjugationPart part) =>
@@ -309,6 +320,7 @@ public class Verb : LearnUnit
     {
         ScenarioType.Present or ScenarioType.PresentEndings => IsComplete(PresentConjugations),
         ScenarioType.Preterite or ScenarioType.PreteriteEndings => IsComplete(PreteriteConjugations),
+        ScenarioType.Imperfect or ScenarioType.ImperfectEndings => IsComplete(ImperfectConjugations),
         ScenarioType.Gerund => !string.IsNullOrWhiteSpace(NonPersonalGerund),
         _ => base.HasDataFor(type)
     };
@@ -319,6 +331,7 @@ public class Verb : LearnUnit
         var verb = (Verb)other;
         PresentConjugations = [..verb.PresentConjugations];
         PreteriteConjugations = [..verb.PreteriteConjugations];
+        ImperfectConjugations = [..verb.ImperfectConjugations];
         NonPersonalGerund = verb.NonPersonalGerund;
     }
 }
